@@ -1,5 +1,5 @@
-import Link from "next/link";
-import styles from "./FranchiseCtaSection.module.css";
+import Link from 'next/link';
+import styles from './FranchiseCtaSection.module.css';
 
 export default function FranchiseCtaSection() {
   return (
@@ -7,41 +7,19 @@ export default function FranchiseCtaSection() {
       className={styles.section}
       aria-labelledby="franchise-cta-title"
     >
-      <span className={`${styles.sparkle} ${styles.sparkleLeft}`} aria-hidden="true">
-        ✦
-      </span>
-      <span className={`${styles.sparkle} ${styles.sparkleTop}`} aria-hidden="true">
-        ✦
-      </span>
-      <div className={styles.card}>
+      <div className={styles.arch}>
         <h2 id="franchise-cta-title" className={styles.title}>
-          Let&apos;s Make Life a
-          <span>Little Sweeter!</span>
+          <span className={styles.titleBlack}>Let&apos;s Make Life a</span>{' '}
+          <span className={styles.titleOrange}>Little Sweeter!</span>
         </h2>
         <p className={styles.description}>
-          Got a sweet tooth for success? Let&apos;s spread the Rainbow magic
-          together and serve up smiles, one scoop at a time.
+          Got a sweet tooth for success? Open a 51 Rainbow in your city and
+          serve up smiles, one scoop at a time.
         </p>
         <Link href="/franchise" className={styles.button}>
-          Join the Rainbow Family
-          <span aria-hidden="true">→</span>
+          Open a 51 Rainbow
         </Link>
       </div>
-      <span
-        className={`${styles.sparkle} ${styles.sparkleUpperRight}`}
-        aria-hidden="true"
-      >
-        ✦
-      </span>
-      <span
-        className={`${styles.sparkle} ${styles.sparkleBottomLeft}`}
-        aria-hidden="true"
-      >
-        ✦
-      </span>
-      <span className={`${styles.sparkle} ${styles.sparkleRight}`} aria-hidden="true">
-        ✦
-      </span>
     </section>
   );
 }

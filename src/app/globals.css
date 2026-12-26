@@ -26,6 +26,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+@media (max-width: 1024px) {
+  html {
+    scroll-padding-top: 76px;
+  }
 }
 
 /* Route transition scroll offset: clears sticky navbar (120px) and lands cleanly at top */

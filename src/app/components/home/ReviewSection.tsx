@@ -1,104 +1,150 @@
+'use client';
 
-"use client";
+import { useCallback, useEffect, useState } from 'react';
+import { REVIEWS } from '@/data/reviews';
+import styles from './ReviewSection.module.css';
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import styles from "./ReviewSection.module.css";
-
-const reviewPeople = [
-  {
-    src: "/home/review-1.gif",
-    leftQuote: "The kunafa brownie made our catch-up extra special.",
-    rightQuote: "Warm, rich, and perfect to share with a friend.",
-  },
-  {
-    src: "/home/review-2.gif",
-    leftQuote: "A lovely treat to share on a relaxed afternoon.",
-    rightQuote: "We both found a flavour to love, and we’ll be back.",
-  },
-  {
-    src: "/home/review-3.gif",
-    leftQuote: "Our sweet stop after a long day—those scoops hit the spot.",
-    rightQuote: "A lovely place for a dessert date and a few laughs.",
-  },
-  {
-    src: "/home/review-4.gif",
-    leftQuote: "Great chocolate drinks and even better company.",
-    rightQuote: "The perfect place to recharge and catch up with friends.",
-  },
-  {
-    src: "/home/review-5.gif",
-    leftQuote: "The kids loved choosing their own treats.",
-    rightQuote: "A sweet little family outing with smiles all around.",
-  },
-  {
-    src: "/home/review-6.gif",
-    leftQuote: "Everyone found a favourite at the table.",
-    rightQuote: "Our whole family left happy and already planning a return.",
-  },
-];
+const AUTO_ADVANCE_MS = 7000;
 
 export default function ReviewSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeReview = reviewPeople[activeIndex];
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const count = REVIEWS.length;
+  const activeReview = REVIEWS[activeIndex];
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % reviewPeople.length);
-    }, 5000);
-
-    return () => window.clearInterval(intervalId);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const apply = () => setReducedMotion(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, []);
 
+  const goPrev = useCallback(() => {
+    setActiveIndex((i) => (i - 1 + count) % count);
+  }, [count]);
+
+  const goNext = useCallback(() => {
+    setActiveIndex((i) => (i + 1) % count);
+  }, [count]);
+
+  useEffect(() => {
+    if (paused || hovered || focused || reducedMotion) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) setActiveIndex((i) => (i + 1) % count);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(id);
+  }, [paused, hovered, focused, reducedMotion, count]);
+
+  const showName = activeReview.name && activeReview.name !== 'TODO';
+  const showArea = activeReview.area && activeReview.area !== 'TODO';
+  const hasAttribution = showName || showArea;
+
   return (
-    <section className={styles.section} aria-labelledby="review-title">
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>The scoop, in their words</p>
-        <h2 id="review-title" className={styles.title}>
-          Big smiles.
-          <span>Even bigger cravings.</span>
-        </h2>
-      </header>
+    <section
+      className={styles.section}
+      aria-labelledby="review-title"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocused(false);
+        }
+      }}
+    >
+      <div className={styles.grid}>
+        <div className={styles.copyCol}>
+          <h2 id="review-title" className={styles.title}>
+            <span className={styles.titleLineTop}>Big smiles.</span>{' '}
+            <span className={styles.titleLineBottom}>Even bigger cravings.</span>
+          </h2>
 
-      <div className={styles.reviews} aria-live="polite" aria-atomic="true">
-        <blockquote className={`${styles.review} ${styles.reviewLeft}`}>
-          <p>“{activeReview.leftQuote}”</p>
-        </blockquote>
+          <div className={styles.quoteBlock} aria-live="polite" aria-atomic="true">
+            <blockquote className={styles.quote}>
+              <p>“{activeReview.quote}”</p>
+            </blockquote>
 
-        <blockquote className={`${styles.review} ${styles.reviewRight}`}>
-          <p>“{activeReview.rightQuote}”</p>
-        </blockquote>
+            {hasAttribution && (
+              <p className={styles.attribution}>
+                {showName && <span className={styles.attrName}>{activeReview.name}</span>}
+                {showName && showArea && ' · '}
+                {showArea && <span className={styles.attrArea}>{activeReview.area}</span>}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.controls} role="group" aria-label="Review controls">
+            <button
+              type="button"
+              className={styles.controlBtn}
+              onClick={goPrev}
+              aria-label="Previous review"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className={styles.controlBtn}
+              onClick={goNext}
+              aria-label="Next review"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+
+            {!reducedMotion && (
+              <button
+                type="button"
+                className={styles.pauseBtn}
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? 'Play reviews automatically' : 'Pause reviews'}
+                aria-pressed={paused}
+              >
+                <svg viewBox="0 0 14 14" aria-hidden="true">
+                  <path d={paused ? 'M3 1l10 6-10 6z' : 'M2 1h3.5v12H2zM8.5 1H12v12H8.5z'} />
+                </svg>
+                <span>{paused ? 'Play' : 'Pause'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.peopleCol}>
+          {reducedMotion ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={activeReview.image}
+              src={`${activeReview.image}-poster.webp`}
+              alt={activeReview.alt}
+              className={styles.peopleMedia}
+            />
+          ) : (
+            <video
+              key={activeReview.image}
+              className={styles.peopleMedia}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={`${activeReview.image}-poster.webp`}
+              aria-label={activeReview.alt}
+            >
+              <source src={`${activeReview.image}.webm`} type="video/webm" />
+              <source src={`${activeReview.image}.mp4`} type="video/mp4" />
+            </video>
+          )}
+        </div>
       </div>
-
-      <div className={styles.people} aria-hidden="true">
-        <Image
-          key={activeReview.src}
-          src={activeReview.src}
-          alt=""
-          fill
-          unoptimized
-          sizes="(max-width: 700px) 100vw, 58vw"
-          className={styles.personImage}
-        />
-      </div>
-
-      <span
-        className={`${styles.sparkle} ${styles.sparkleOne}`}
-        aria-hidden="true"
-      >
-        ✦
-      </span>
-
-      <span
-        className={`${styles.sparkle} ${styles.sparkleTwo}`}
-        aria-hidden="true"
-      >
-        ✦
-      </span>
     </section>
   );
 }

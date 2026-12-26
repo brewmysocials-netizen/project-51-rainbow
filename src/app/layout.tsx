@@ -61,8 +61,22 @@ const recoletaFull = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Rainbow | Delightful Moments",
-  description: "A warm and vibrant lifestyle brand experience with playful design and joyful color.",
+  title: "51 Rainbow Ice Cream | Surat, since 1980",
+  description:
+    "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+  openGraph: {
+    title: "51 Rainbow Ice Cream | Surat, since 1980",
+    description:
+      "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+    images: [
+      {
+        url: "/home/bento/merchandise.webp",
+        width: 1672,
+        height: 941,
+        alt: "51 Rainbow Ice Cream",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

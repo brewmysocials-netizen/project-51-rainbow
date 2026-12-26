@@ -1,776 +1,139 @@
-/* =========================================
-   HERO SECTION
-========================================= */
+.track {
+  position: relative;
+  height: 170svh;
+}
 
 .hero {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  max-width: none;
-  height: max(calc(100svh - 74px), 720px);
-  min-height: 780px;
-
-  margin: 0;
-  padding: 0;
-
-  overflow: hidden;
-  background: var(--brand-cream);
-}
-
-.hero::after {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: clamp(72px, 12vh, 128px);
-  background: linear-gradient(180deg, transparent, var(--brand-cream) 90%);
-  content: "";
-  pointer-events: none;
-}
-
-.heroCollection {
-  position: relative;
-  z-index: 0;
-
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-
-  margin: 0;
+  /* These three are set by HeroSection.tsx when the hero is measured */
+  --counter: 22px;
+  --machine-top: 94px;
+  --u: 1;
+  position: sticky;
+  top: 0;
+  /* Full viewport height because the navbar is hidden while on the hero */
+  height: 100svh;
+  min-height: 540px;
   overflow: hidden;
   isolation: isolate;
-
-  background: var(--brand-cream);
-}
-
-
-/* =========================================
-   DESSERT SLIDES
-========================================= */
-
-.dessertHero {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-
-  padding: 55px 6%;
-
-  isolation: isolate;
-  overflow: hidden;
-
-  background: transparent;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-
-  transform: translateX(35px);
-
-  transition:
-    opacity 900ms ease,
-    transform 1000ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 1000ms;
-}
-
-.dessertHeroActive {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-
-  transform: translateX(0);
-
-  transition:
-    opacity 900ms ease,
-    transform 1000ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s;
-}
-
-.heroCopy {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: clamp(24px, 7vw, 100px);
-  width: min(340px, 30vw);
+  background: var(--brand-purple);
   color: var(--brand-purple);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.heroCopy h1 {
-  margin: 0 0 16px;
-  font-family: var(--font-shrikhand), serif;
-  font-size: clamp(2.5rem, 4vw, 3.8rem);
-  font-weight: 500;
-  line-height: 1.04;
-  color: var(--brand-orange);
-}
-
-.heroCopy p {
-  max-width: 32ch;
-  margin: 0;
-  color: var(--brand-purple);
-  font-size: clamp(1.3rem, 1.3vw, 1.5rem);
-  line-height: 1.6;
+  font-family: var(--font-recoleta-full), Georgia, serif;
   font-weight: 600;
+  user-select: none;
 }
+.hero button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.hero :focus-visible { outline: 3px solid var(--brand-black); outline-offset: 3px; box-shadow: 0 0 0 3px var(--brand-cream); }
 
-.heroElements {
+.awning { position: absolute; inset: -1px 0 auto; z-index: 7; display: flex; height: 74px; }
+.awning i { flex: 1; border-radius: 0 0 99px 99px; background: var(--brand-cream); }
+.awning i:nth-child(odd) { background: var(--brand-orange); }
+
+.machine {
   position: absolute;
-  z-index: 3;
-  top: 50%;
-  right: clamp(20px, 5vw, 72px);
-  width: min(270px, 23vw);
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  transform: translateY(-50%);
+  top: var(--machine-top);
+  left: 50%;
+  z-index: 5;
+  width: 440px;
+  margin-left: -220px;
+  transform: scale(var(--u));
+  transform-origin: 50% 0;
 }
+.machine > svg { position: absolute; top: -60px; left: 0; width: 440px; height: 220px; overflow: visible; }
+.orange { fill: var(--brand-orange); }
+.cream { fill: var(--brand-cream); }
+.sand { fill: var(--brand-sand); }
+.black { fill: var(--brand-black); }
+.lineOrange { stroke: var(--brand-orange); }
+.lineSand { stroke: var(--brand-sand); stroke-linecap: round; }
+.lineCream { stroke: var(--brand-cream); stroke-linecap: round; }
+.lever { transform: rotate(14deg); transform-origin: 322px 162px; transition: transform 0.25s; }
+.hero[data-pouring] .lever { transform: rotate(58deg); }
+.hero[data-pouring] .machine { animation: shake 0.12s linear infinite alternate; }
+@keyframes shake { from { margin-left: -220.8px; } to { margin-left: -219.2px; } }
 
-.heroElement {
-  min-height: 62px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--brand-purple);
-  box-shadow:
-    0 14px 28px rgb(17 17 17 / 10%),
-    0 5px 14px rgb(109 86 134 / 15%);
-  color: var(--brand-cream);
-}
-
-.heroElement:nth-child(2) {
-  background: var(--brand-orange);
-}
-
-.heroElement:nth-child(3) {
-  background: var(--brand-purple);
-}
-
-.heroElementImage {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+.sign {
+  position: relative;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
+  height: 80px;
   overflow: hidden;
-  border-radius: 50%;
+  border: 7px solid var(--brand-orange);
+  border-radius: 18px;
   background: var(--brand-cream);
-  padding: 4px;
+  white-space: nowrap;
+}
+.sign span { font: 400 38px/1 var(--font-shrikhand), serif; }
+.sign i { position: absolute; bottom: 0; left: 0; width: 100%; height: 7px; background: var(--brand-purple); transform: scaleX(0); transform-origin: 0 0; }
+
+.beam { position: absolute; left: 50%; background: var(--brand-cream); opacity: 0.2; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+.flow { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+.hero .glass { position: absolute; top: 0; left: 0; z-index: 3; transform-origin: 50% 100%; will-change: transform; }
+.glass img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+
+.counter {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: var(--counter);
+}
+.belt {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  height: 22px;
+  border-block: 3px solid var(--brand-sand);
+  background: linear-gradient(90deg, var(--brand-purple) 4px, var(--brand-sand) 0) 0 0 / 44px 22px;
 }
 
-.heroElementImage img {
+.hero .door {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: 100%;
+  border-bottom: 16px solid var(--brand-cream);
+  background: repeating-linear-gradient(var(--brand-purple) 0 44px, var(--brand-orange) 44px 88px);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+.hero[data-open] .door { transform: translate3d(0, -100%, 0); }
+.doorBox {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 3vw, 38px) clamp(32px, 4vw, 56px);
+  border-radius: 28px;
+  background: var(--brand-cream);
+}
+.doorBox img {
+  display: block;
+  width: min(56vw, 285px);
+  height: auto;
   object-fit: contain;
 }
-
-.heroElementName {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
+.scrollPrompt {
+  position: absolute;
+  bottom: clamp(28px, 4.5vh, 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: var(--brand-cream);
+  color: var(--brand-purple);
+  font: 400 clamp(18px, 1.8vw, 24px)/1.2 var(--font-shrikhand), serif;
   white-space: nowrap;
 }
 
-/* =========================================
-   BACKGROUND IMAGES
-========================================= */
+.srOnly { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
-.heroBackground {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 50%;
-  width: 390px;
-  height: 550px;
-  overflow: hidden;
-  border-radius: 999px;
-  box-shadow:
-    0 24px 60px rgb(109 86 134 / 34%),
-    0 8px 24px rgb(241 89 43 / 22%);
-  filter:
-    drop-shadow(0 12px 20px rgb(109 86 134 / 24%))
-    drop-shadow(0 4px 10px rgb(241 89 43 / 18%));
-
-  background-position: right center;
-  background-size: cover;
-  background-repeat: no-repeat;
-
-  opacity: 0;
-  pointer-events: none;
-
-  transition:
-    opacity 1400ms ease,
-    transform 1800ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-position 1400ms cubic-bezier(0.22, 1, 0.36, 1);
-
-  transform: translate(-50%, -50%) scale(1.015);
+@media (max-width: 860px) {
+  .awning { height: 60px; }
+  .awning i:nth-child(n + 10) { display: none; }
 }
-
-.heroBackgroundActive {
-  opacity: 1;
-  background-position: center center;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-/* =========================================
-   CENTER PRODUCT IMAGE
-========================================= */
-
-.heroProduct {
-  position: relative;
-  z-index: 2;
-
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  pointer-events: none;
-}
-
-.productGlow {
-  position: absolute;
-  z-index: -1;
-
-  width: 70%;
-  aspect-ratio: 1;
-
-  display: block;
-
-  border-radius: 50%;
-
-  background: radial-gradient(
-    circle,
-    rgba(241, 89, 43, 0.12),
-    rgba(109, 86, 134, 0.06) 45%,
-    transparent 72%
-  );
-
-  filter: blur(20px);
-}
-
-.dessertImage {
-  position: relative;
-
-  width: 100%;
-  height: 100%;
-
-  max-width: min(650px, 45vw);
-  max-height: 450px;
-
-  object-fit: contain;
-  object-position: center;
-
-  filter:
-    drop-shadow(0 0 14px rgba(255, 220, 145, 0.55))
-    drop-shadow(0 0 32px rgba(241, 89, 43, 0.28))
-    drop-shadow(0 25px 25px rgba(40, 25, 20, 0.15));
-
-  opacity: 0;
-
-  transform: translateY(30px) scale(0.94);
-
-  transition:
-    opacity 900ms ease,
-    transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dessertHeroActive .dessertImage {
-  opacity: 1;
-
-  transform: translateY(100px) scale(1);
-
-  transition-delay: 150ms;
-}
-
-
-/* =========================================
-   SLIDE NUMBER
-========================================= */
-
-.heroIndex {
-  position: absolute;
-
-  right: 6%;
-  bottom: 25px;
-
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-
-  color: #6d5686;
-}
-
-.heroIndex span {
-  opacity: 0.45;
-}
-
-
-/* =========================================
-   SLIDE INDICATORS
-========================================= */
-
-.heroDots {
-  position: absolute;
-  z-index: 10;
-
-  bottom: 25px;
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.heroDot {
-  width: 8px;
-  height: 8px;
-
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-
-  background: #6d5686;
-  opacity: 0.3;
-
-  cursor: pointer;
-
-  transition:
-    width 350ms ease,
-    opacity 350ms ease,
-    background 350ms ease;
-}
-
-.heroDotActive {
-  width: 28px;
-
-  border-radius: 20px;
-
-  background: #f1592b;
-  opacity: 1;
-}
-
-
-/* =========================================
-   TABLET RESPONSIVE
-========================================= */
-
-@media (max-width: 1100px) {
-
-  .heroBackground {
-    top: 58%;
-    width: 320px;
-    height: 440px;
-  }
-
-  .hero {
-    height: 1100;
-    min-height: 0;
-  }
-
-  .heroCollection {
-    height: auto;
-    min-height: 0;
-  }
-
-  .dessertHero {
-    position: relative;
-    inset: auto;
-
-    display: none;
-
-    height: auto;
-    min-height: 0;
-
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto clamp(320px, 50vw, 520px) auto;
-
-    align-content: center;
-    gap: clamp(18px, 3vw, 28px);
-
-    padding: clamp(120px, 5vw, 56px) 5% 72px;
-
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-
-    transform: translateY(12px);
-    transition: none;
-  }
-
-  .dessertHeroActive {
-    display: grid;
-  }
-
-  .heroCopy {
-    position: relative;
-    top: auto;
-    left: auto;
-    grid-row: 1;
-    width: min(100%, 620px);
-    margin: 0 auto;
-    display: grid;
-    gap: 16px;
-    text-align: center;
-    transform: none;
-  }
-
-  .heroCopy h1 {
-    margin-bottom: 0;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-  }
-
-  .heroCopy p {
-    margin: 0 auto;
-    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
-  }
-
-  .heroProduct {
-    grid-row: 2;
-    height: 100%;
-    min-height: 0;
-    transform: none;
-  }
-
-  .heroElements {
-    position: relative;
-    top: auto;
-    right: auto;
-    grid-row: 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    width: min(100%, 680px);
-    margin: 16px auto 0;
-    transform: translateY(12px);
-  }
-
-  .heroElement {
-    min-width: 0;
-    min-height: 62px;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 8px 10px;
-    text-align: left;
-  }
-
-  .heroElementImage {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
-  }
-
-  .heroElementName {
-    width: auto;
-    flex: 1;
-    font-size: clamp(0.65rem, 1.5vw, 0.8rem);
-    line-height: 1.2;
-    white-space: normal;
-    text-align: left;
-  }
-
-  .dessertImage {
-    width: min(50vw, 230px);
-    max-width: 300px;
-    max-height: 86%;
-  }
-
-  .dessertHeroActive .dessertImage {
-    transform: translateY(130px);
-  }
-
-  .heroIndex {
-    right: 5%;
-    bottom: 24px;
-  }
-
-  .heroDots {
-    bottom: 24px;
-  }
-}
-
-
-/* =========================================
-   MOBILE RESPONSIVE
-========================================= */
-
-@media (max-width: 700px) {
-
-  .heroBackground {
-    top: 60%;
-    width: 210px;
-    height: 300px;
-  }
-
-  .dessertHero {
-    grid-template-rows: auto clamp(270px, 75vw, 380px) auto;
-
-    gap: 20px;
-    padding: 100px 20px 64px;
-  }
-
-  .heroElements {
-    gap: 8px;
-    margin-top: 80px;
-  }
-
-  .heroElement {
-    min-height: 60px;
-    padding: 7px 8px;
-  }
-
-  .heroCopy h1 {
-    margin-bottom: 0;
-    font-size: clamp(1.7rem, 5vw, 2.4rem);
-  }
-
-  .heroCopy p {
-    font-size: clamp(0.9rem, 3.2vw, 1rem);
-  }
-
-  .heroElementImage {
-    width: 28px;
-    height: 28px;
-    flex-basis: 28px;
-  }
-
-  .heroElementName {
-    font-size: clamp(0.58rem, 2.8vw, 0.72rem);
-  }
-
-  .dessertImage {
-    width: min(48vw, 220px);
-    max-width: 170px;
-  }
-
-  .dessertHeroActive .dessertImage {
-    transform: translateY(140px);
-  }
-
-  .heroIndex {
-    right: 20px;
-    bottom: 18px;
-  }
-
-  .heroDots {
-    bottom: 18px;
-  }
-}
-
-
-/* =========================================
-   SMALL MOBILE
-========================================= */
-
-@media (max-width: 380px) {
-
-  .dessertHero {
-    padding-right: 14px;
-    padding-left: 14px;
-  }
-
-  .dessertImage {
-    width: min(42vw, 200px);
-    max-width: 200px;
-  }
-
-  .heroBackground {
-    width: 220px;
-    height: 290px;
-  }
-
-}
-
-
-/* =========================================
-   REDUCED MOTION
-========================================= */
-
 @media (prefers-reduced-motion: reduce) {
-
-  .dessertHero,
-  .dessertImage,
-  .heroBackground,
-  .heroDot {
-
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-
-  }
-
-}
-
-.mainFoodElements {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.mainFoodElement {
-  position: absolute;
-  display: block;
-  width: clamp(72px, 10vw, 142px);
-  aspect-ratio: 1;
-  filter: drop-shadow(0 10px 12px rgb(40 25 20 / 16%));
-  animation: ingredientFloat 6s ease-in-out infinite;
-}
-
-.mainFoodElement img {
-  object-fit: contain;
-}
-
-.mainFoodElement:nth-child(1) {
-  top: 21%;
-  left: 21%;
-  --element-rotation: -16deg;
-}
-
-.mainFoodElement:nth-child(2) {
-  top: 34%;
-  right: 17%;
-  width: clamp(78px, 11vw, 152px);
-  --element-rotation: 13deg;
-  animation-delay: -1.5s;
-}
-
-.mainFoodElement:nth-child(3) {
-  bottom: 17%;
-  left: 20%;
-  width: clamp(92px, 13vw, 176px);
-  --element-rotation: 12deg;
-  filter: blur(1px) drop-shadow(0 10px 12px rgb(40 25 20 / 16%));
-  animation-delay: -3s;
-}
-
-.mainFoodElement:nth-child(4) {
-  top: 10%;
-  right: 7%;
-  width: clamp(100px, 14vw, 190px);
-  opacity: 0.78;
-  --element-rotation: -10deg;
-  filter: blur(2px) drop-shadow(0 10px 12px rgb(40 25 20 / 16%));
-  animation-delay: -4s;
-}
-
-.mainFoodElement:nth-child(5) {
-  right: 25%;
-  bottom: 19%;
-  width: clamp(66px, 8vw, 112px);
-  --element-rotation: -12deg;
-  animation-delay: -2s;
-}
-
-@keyframes ingredientFloat {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(var(--element-rotation));
-  }
-
-  50% {
-    transform: translate3d(0, -12px, 0) rotate(calc(var(--element-rotation) + 5deg));
-  }
-}
-
-.mainFoodSlider {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.mainFoodFrame {
-  position: absolute;
-  width: min(52vw, 650px);
-  height: min(72svh, 560px);
-}
-
-.mainFoodItem {
-  object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgb(40 25 20 / 18%));
-  opacity: 0;
-  transform: translateY(14px) scale(0.96);
-  transition:
-    opacity 650ms ease,
-    transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mainFoodItemActive {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-@media (max-width: 1100px) {
-  .mainFoodFrame {
-    width: min(62vw, 580px);
-    height: min(66svh, 500px);
-  }
-}
-
-@media (max-width: 700px) {
-  .mainFoodElement:nth-child(1) {
-    top: 24%;
-    left: 2%;
-    width: clamp(58px, 16vw, 84px);
-  }
-
-  .mainFoodElement:nth-child(2) {
-    top: 27%;
-    right: 1%;
-    width: clamp(60px, 17vw, 90px);
-  }
-
-  .mainFoodElement:nth-child(3) {
-    bottom: 17%;
-    left: 0;
-    width: clamp(72px, 20vw, 108px);
-  }
-
-  .mainFoodElement:nth-child(4) {
-    top: 11%;
-    right: 0;
-    width: clamp(78px, 22vw, 118px);
-  }
-
-  .mainFoodElement:nth-child(5) {
-    right: 4%;
-    bottom: 19%;
-    width: clamp(52px, 14vw, 76px);
-  }
-
-  .mainFoodFrame {
-    width: min(88vw, 460px);
-    height: min(58svh, 440px);
-    min-height: 300px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mainFoodItem,
-  .mainFoodElement {
-    transition-duration: 0.01ms;
-    animation: none;
-  }
+  .track { height: 100svh; }
+  .hero .door, .lever { transition: none; }
+  .hero[data-pouring] .machine { animation: none; }
 }

@@ -1,317 +1,313 @@
-/* =========================================
-   PRODUCT MARQUEE
-========================================= */
-
-.productMarqueeSection {
-  --product-gap: clamp(10px, 1.2vw, 20px);
-
-  position: relative;
-  width: 100%;
-  height: clamp(800px, 100vh, 1000px);
-  overflow: hidden;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    var(--brand-purple) 18%,
-    var(--brand-purple) 100%
-  );
-  color: var(--brand-cream);
-}
-
-.productMarqueeSection::after {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: clamp(96px, 18vh, 180px);
-  background: linear-gradient(
-    to top,
-    rgba(67, 45, 86, 0.62),
-    rgba(67, 45, 86, 0)
-  );
-  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
-  content: "";
-  pointer-events: none;
-}
-
-.productMarqueeHeader {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  width: 100%;
-  margin: 0;
-  padding: clamp(80px, 10vh, 112px) clamp(18px, 5vw, 72px)
-    clamp(24px, 3vw, 40px);
+.section {
   background: var(--brand-purple);
-  text-align: center;
+  color: var(--brand-cream);
+  padding-block: clamp(72px, 9vw, 136px);
+  overflow-x: clip;
 }
 
-.productMarqueeHeader::after {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: clamp(48px, 8vh, 96px);
-  background: linear-gradient(
-    to bottom,
-    rgba(67, 45, 86, 0.38),
-    rgba(67, 45, 86, 0)
-  );
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  content: "";
-  pointer-events: none;
+.container {
+  width: min(1240px, 100% - 40px);
+  margin-inline: auto;
 }
 
-.productMarqueeEyebrow {
-  margin: 0 0 12px;
-  color: var(--brand-orange);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
 }
 
-.productMarqueeTitle {
+.title {
   margin: 0;
   color: var(--brand-cream);
   font-family: var(--font-shrikhand), serif;
-  font-size: clamp(2.2rem, 5.2vw, 4.5rem);
-  letter-spacing: 0.02em;
-  line-height: 1.08;
+  font-weight: 400;
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 1.02;
+  letter-spacing: 0;
+  text-wrap: balance;
+  max-width: 14ch;
 }
 
-.productMarqueeDescription {
-  margin: 14px 0 0;
-  color: rgba(255, 252, 238, 0.82);
-  font-size: clamp(0.95rem, 1.35vw, 1.15rem);
-}
-
-/* =========================================
-   CAPSULE GRID AND SCROLLING
-========================================= */
-
-.productColumns {
-  --capsule-height: clamp(360px, 32vw, 480px);
-  --scroll-distance: calc(
-    var(--capsule-height) + var(--product-gap) +
-    var(--capsule-height) + var(--product-gap) +
-    var(--capsule-height) + var(--product-gap) +
-    var(--capsule-height) + var(--product-gap) +
-    var(--capsule-height) + var(--product-gap)
-  );
-
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(10, var(--capsule-height));
-  gap: var(--product-gap);
-  width: 100%;
-  height: 100%;
-  padding: 0 clamp(10px, 1.5vw, 24px);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 12%,
-    #000 88%,
-    transparent 100%
-  );
-  border-radius: 0;
-  background: var(--brand-purple);
-}
-
-/* =========================================
-   PRODUCT CAPSULES
-========================================= */
-
-.productCapsule {
-  display: flex;
-  flex-direction: column;
+.menuLink {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 0;
-  width: min(82%, 350px);
-  justify-self: center;
-  height: var(--capsule-height);
-  overflow: hidden;
-  padding: clamp(14px, 2vw, 30px) 10px;
-  border-radius: 999px;
-  text-align: center;
-  animation: productMarqueeUp 28s linear infinite;
-  will-change: transform;
-}
-
-.productTrackUp {
-  animation-name: productMarqueeUp;
-}
-
-.productTrackDown {
-  animation-name: productMarqueeDown;
-}
-
-/* Alternating colors */
-
-.productCapsuleOrange {
-  background: var(--brand-orange);
+  min-height: 44px;
   color: var(--brand-cream);
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  white-space: nowrap;
 }
 
-.productCapsuleCream {
+.menuLink:hover {
+  text-decoration-thickness: 4px;
+}
+
+.menuLink:focus-visible {
+  outline: 3px solid var(--brand-cream);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(28px, 3.5vw, 44px);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filterBtn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid var(--brand-cream);
+  background: transparent;
+  color: var(--brand-cream);
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.filterBtn:hover {
   background: var(--brand-cream);
   color: var(--brand-purple);
 }
 
-/* =========================================
-   PRODUCT IMAGE
-========================================= */
+.filterBtnActive {
+  background: var(--brand-cream);
+  color: var(--brand-purple);
+}
 
-.productImageFrame {
+.filterBtn:focus-visible {
+  outline: 3px solid var(--brand-cream);
+  outline-offset: 3px;
+}
+
+.arrows {
   display: flex;
-  flex: 1 1 auto;
-
   align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  min-height: 0;
+  gap: 10px;
 }
 
-.productCapsuleImage {
+.arrowBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-cream);
+  color: var(--brand-purple);
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.arrowBtn:hover {
+  transform: scale(1.06);
+}
+
+.arrowBtn:focus-visible {
+  outline: 3px solid var(--brand-cream);
+  outline-offset: 3px;
+}
+
+.arrowBtn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Horizontal shelf bleeding off the right edge */
+
+.scroller {
+  margin-top: clamp(20px, 2.5vw, 36px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-cream) transparent;
+  -webkit-overflow-scrolling: touch;
+  /* Extra top room so the +40px breakout cups + 10px hover lift never clip */
+  padding-top: 56px;
+  padding-bottom: 12px;
+  /* Align first card with .container while bleeding to right viewport edge */
+  padding-left: max(20px, calc((100% - 1240px) / 2));
+  scroll-padding-left: max(20px, calc((100% - 1240px) / 2));
+}
+
+.scroller::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scroller::-webkit-scrollbar-thumb {
+  background: var(--brand-cream);
+  border-radius: 99px;
+}
+
+.track {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+  padding-right: 40px;
+}
+
+.item {
+  flex: 0 0 auto;
+  width: 308px;
+  scroll-snap-align: start;
+}
+
+.cardLink {
   display: block;
+  text-decoration: none;
+  color: inherit;
+}
 
-  width: 88%;
-  height: 88%;
+.cardLink:focus-visible {
+  outline: none;
+}
 
+.cardLink:focus-visible .name {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 3px;
+}
+
+.cardLink:focus-visible .niche {
+  outline: 3px solid var(--brand-cream);
+  outline-offset: 6px;
+}
+
+.archStage {
+  position: relative;
+  width: 280px;
+  height: 380px;
+  margin-inline: 0;
+}
+
+.niche {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 0 0;
+}
+
+.nicheOrange {
+  background: var(--brand-orange);
+}
+
+.nicheCream {
+  background: var(--brand-cream);
+}
+
+.cupWrap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 260px;
+  height: calc(100% + 40px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cup {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
   object-fit: contain;
-
-  filter:
-    drop-shadow(0 14px 18px rgba(38, 22, 52, 0.34))
-    drop-shadow(0 5px 8px rgba(38, 22, 52, 0.24));
+  object-position: bottom center;
+  transition: transform 220ms ease;
 }
 
-/* =========================================
-   PRODUCT NAME
-========================================= */
-
-.productCapsuleName {
-  max-width: 14ch;
-
-  margin: 10px 0 0;
-
-  font-family: var(--font-recoleta-full), "Recoleta", Georgia, serif;
-  font-size: clamp(0.85rem, 1.25vw, 1.2rem);
-
-  letter-spacing: 0.02em;
-  line-height: 1.15;
+.cardLink:hover .cup,
+.cardLink:focus-visible .cup {
+  transform: translateY(-10px);
 }
 
-/* =========================================
-   KEYFRAMES
-========================================= */
-
-@keyframes productMarqueeUp {
-  from { transform: translateY(0); }
-  to { transform: translateY(calc(0px - var(--scroll-distance))); }
+/* Continuous 6px cream shelf spanning item width + gap */
+.shelfLine {
+  width: calc(100% + 1px);
+  height: 6px;
+  background: var(--brand-cream);
 }
 
-@keyframes productMarqueeDown {
-  from { transform: translateY(calc(0px - var(--scroll-distance))); }
-  to { transform: translateY(0); }
+.name {
+  margin: 16px 28px 0 0;
+  color: var(--brand-cream);
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
 }
-
-/* =========================================
-   TABLET
-========================================= */
-
-@media (max-width: 900px) {
-  .productColumns {
-    --capsule-height: clamp(250px, 32vw, 340px);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0 12px;
-    gap: 10px;
-  }
-
-  .productCapsule {
-    width: 86%;
-    padding: 14px 6px;
-  }
-
-  .productCapsuleName {
-    font-size: clamp(0.72rem, 1.5vw, 0.95rem);
-  }
-}
-
-/* =========================================
-   MOBILE
-========================================= */
 
 @media (max-width: 700px) {
-  .productMarqueeSection {
-    --product-gap: 10px;
-
-    height: clamp(720px, 100vh, 900px);
+  .controlsRow {
+    align-items: flex-start;
   }
 
-  .productMarqueeHeader {
-    top: 0;
-    width: 100%;
-    padding: 82px 14px 22px;
+  .arrows {
+    display: none;
   }
 
-  .productMarqueeEyebrow {
-    margin-bottom: 8px;
-    font-size: 0.68rem;
+  .scroller {
+    padding-left: 20px;
+    scroll-padding-left: 20px;
   }
 
-  .productMarqueeTitle {
-    font-size: clamp(1.9rem, 8vw, 3rem);
+  .track {
+    padding-right: 20px;
   }
 
-  .productMarqueeDescription {
-    max-width: 300px;
-    margin: 10px auto 0;
-    font-size: 0.88rem;
-    line-height: 1.4;
+  .item {
+    width: 240px;
   }
 
-  .productColumns {
-    --capsule-height: clamp(200px, 44vw, 290px);
-    padding: 0 6px;
-    gap: 6px;
+  .archStage {
+    width: 220px;
+    height: 310px;
   }
 
-  .productCapsule {
-    width: 94%;
-    padding: 12px 4px;
+  .cupWrap {
+    width: 204px;
   }
 
-  .productCapsuleName {
-    max-width: 13ch;
-    margin-top: 5px;
-    font-size: clamp(0.62rem, 2vw, 0.78rem);
-    line-height: 1.1;
+  .name {
+    margin-right: 20px;
+    font-size: 18px;
   }
 }
 
-/* =========================================
-   REDUCED MOTION
-========================================= */
-
 @media (prefers-reduced-motion: reduce) {
-  .productCapsule {
-    animation: none;
+  .cup,
+  .filterBtn,
+  .arrowBtn {
+    transition: none;
+  }
+
+  .scroller {
+    scroll-behavior: auto;
   }
 }
