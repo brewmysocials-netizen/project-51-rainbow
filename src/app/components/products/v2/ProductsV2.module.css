@@ -41,24 +41,40 @@
 }
 
 /* ==========================================================================
-   1. HERO: 13-CATEGORY FLAVOUR WHEEL
+   1. HERO: 13-CATEGORY FLAVOUR WHEEL (FULL-SCREEN 100svh)
    ========================================================================== */
 .wheelHero {
+  --wheel-nav-offset: 130px;
+  --wheel-scroll-h: 54px;
+  --wheel-max-h: max(
+    255px,
+    calc(100svh - var(--wheel-nav-offset) - var(--wheel-scroll-h) - 10px)
+  );
+  --wheel-arch-w: min(98vw, calc(var(--wheel-max-h) * 2));
+
   position: relative;
   width: 100%;
-  padding: clamp(12px, 2vw, 26px) 0 clamp(8px, 1.4vw, 18px);
+  min-height: calc(100svh - var(--wheel-nav-offset));
+  padding: 6px 0 0;
   background-color: var(--v2-cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: hidden;
 }
 
 .wheelStageShell {
   position: relative;
-  width: min(1400px, 100%);
+  width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(14px, 3vw, 40px);
+  padding: 0 clamp(12px, 2vw, 32px);
   outline: none;
   touch-action: pan-y;
   user-select: none;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .wheelStageShell:focus-visible {
@@ -71,11 +87,12 @@
   width: 100%;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 }
 
 .wheelBackdropWrap {
   position: relative;
-  width: min(100%, 920px);
+  width: var(--wheel-arch-w);
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -92,8 +109,8 @@
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: min(100%, 920px);
-  height: 55%;
+  width: var(--wheel-arch-w);
+  height: 56%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -104,7 +121,7 @@
 .wheelCupSlot {
   position: absolute;
   bottom: 0;
-  width: clamp(175px, 18.5vw, 248px);
+  width: 24%;
   height: 100%;
   display: flex;
   align-items: flex-end;
@@ -133,10 +150,8 @@
 
 .wheelCupImg {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 12px 18px rgba(40, 30, 25, 0.14));
@@ -227,6 +242,56 @@
   height: 1px;
   overflow: hidden;
   opacity: 0.001;
+  pointer-events: none;
+}
+
+.wheelBottomBar {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: var(--wheel-scroll-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.scrollCueBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--v2-purple);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.88;
+  transform: translateY(0);
+  transition: opacity 240ms ease, transform 240ms ease, color 160ms ease;
+}
+
+.scrollCueBtn:hover {
+  color: var(--v2-orange);
+  opacity: 1;
+}
+
+.scrollCueBtn:focus-visible {
+  outline: 3px solid var(--v2-orange);
+  outline-offset: 2px;
+}
+
+.scrollCueHidden,
+.scrollCueHidden:hover {
+  color: var(--v2-purple);
+  opacity: 0;
+  transform: translateY(6px);
   pointer-events: none;
 }
 
@@ -1784,32 +1849,17 @@
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (1024px Tablet, 600px Mobile, 390px / 320px Small)
    ========================================================================== */
-@media (max-width: 1180px) {
-  .wheelCtaCol {
-    position: static;
-    max-width: none;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 20px;
-  }
-
-  .wheelPrimaryCta {
-    white-space: nowrap;
-  }
-}
-
 @media (max-width: 1024px) {
+  .wheelHero {
+    --wheel-nav-offset: 108px;
+  }
+
   .stickyBarWrap {
     top: var(--v2-sticky-top, 108px);
   }
 
   .categorySection {
     scroll-margin-top: calc(var(--v2-sticky-bottom, 175px) + 14px);
-  }
-
-  .wheelCupSlot {
-    width: clamp(160px, 22vw, 215px);
   }
 
   .productGrid {
@@ -1821,30 +1871,87 @@
   }
 }
 
-@media (max-width: 600px) {
+/* Portrait Tablet & Mid Screens: full-bleed wheel bands + tall centered treat + CTAs below */
+@media (max-width: 900px) and (min-height: 521px) {
   .wheelHero {
-    padding: 8px 0 8px;
+    --wheel-arch-w: min(132vw, calc((100svh - var(--wheel-nav-offset) - 150px) * 2));
   }
 
   .wheelStageShell {
-    padding: 0 12px;
-  }
-
-  .wheelVisualWrap {
-    overflow: hidden;
-  }
-
-  .wheelBackdropWrap {
-    width: 116%;
+    justify-content: center;
+    padding-top: 12px;
   }
 
   .wheelCupsStage {
     width: 100%;
-    height: 60%;
+    height: 62%;
   }
 
   .wheelCupSlot {
-    width: clamp(148px, 44vw, 185px);
+    width: 31%;
+  }
+
+  .wheelCtaCol {
+    position: static;
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 26px;
+  }
+
+  .wheelPrimaryCta {
+    white-space: nowrap;
+  }
+}
+
+/* Short / Landscape Screens (e.g., 844x390 landscape phone): keep everything fitting without overlap */
+@media (max-height: 520px) and (min-width: 601px) {
+  .wheelHero {
+    --wheel-scroll-h: 46px;
+    --wheel-max-h: clamp(238px, calc(100svh - var(--wheel-nav-offset) - 52px), 340px);
+    --wheel-arch-w: min(74vw, calc(var(--wheel-max-h) * 2));
+  }
+
+  .wheelCupSlot {
+    width: 24%;
+  }
+
+  .wheelCtaCol {
+    right: 14px;
+    bottom: 8px;
+    gap: 7px;
+    max-width: 195px;
+  }
+
+  .wheelPrimaryCta,
+  .wheelSecondaryCta {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wheelHero {
+    --wheel-nav-offset: 104px;
+    --wheel-scroll-h: 48px;
+    --wheel-arch-w: 150vw;
+    padding-top: 8px;
+  }
+
+  .wheelStageShell {
+    padding: 0 12px;
+    justify-content: center;
+  }
+
+  .wheelCupsStage {
+    width: 100%;
+    height: 70%;
+  }
+
+  .wheelCupSlot {
+    width: clamp(205px, 60vw, 260px);
   }
 
   .wheelBaselineRule {
@@ -1852,7 +1959,9 @@
   }
 
   .wheelCtaCol {
-    margin-top: 16px;
+    position: static;
+    max-width: none;
+    margin-top: 20px;
     flex-direction: column;
     align-items: center;
     gap: 10px;
@@ -2061,6 +2170,7 @@
 
   .wheelPrimaryCta,
   .wheelSecondaryCta,
+  .scrollCueBtn,
   .stickyBarWrap,
   .glidingPill,
   .railArrowBtn,

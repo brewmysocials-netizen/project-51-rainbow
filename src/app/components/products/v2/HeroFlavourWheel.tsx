@@ -53,9 +53,9 @@ const RIM_PHRASES = [
 // Circle center & concentric band radii inside SVG viewBox="0 0 1200 600"
 const CX = 600;
 const CY = 600;
-const R_RIM_TEXT = 553;
-const R_ORANGE_TEXT = 469;
-const R_SAND_TEXT = 394;
+const R_RIM_TEXT = 561;
+const R_ORANGE_TEXT = 474;
+const R_SAND_TEXT = 398;
 
 export interface HeroWheelGroup {
   category: ProductCategory;
@@ -66,6 +66,7 @@ export interface HeroWheelGroup {
 export interface HeroFlavourWheelProps {
   items: HeroWheelGroup[];
   onSeeAllCategory: (slug: string) => void;
+  onScrollNext: () => void;
 }
 
 function wrapSignedDeg(deg: number): number {
@@ -84,9 +85,11 @@ function getOrangeTitleSize(name: string): number {
 export default function HeroFlavourWheel({
   items,
   onSeeAllCategory,
+  onScrollNext,
 }: HeroFlavourWheelProps) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const cupsStageRef = useRef<HTMLDivElement>(null);
   const rimGroupRef = useRef<SVGGElement>(null);
   const rimPhraseRefs = useRef<(SVGGElement | null)[]>([]);
   const nameGroupRefs = useRef<(SVGGElement | null)[]>([]);
@@ -97,6 +100,7 @@ export default function HeroFlavourWheel({
   const stepDeg = 360 / total;
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
   // Single spring-driven angle state (degrees) & interaction flags
   const angleRef = useRef(0);
@@ -128,7 +132,7 @@ export default function HeroFlavourWheel({
     (currentAngle: number) => {
       const mobileViewport = typeof window !== 'undefined' && window.innerWidth <= 600;
       const tabletViewport =
-        typeof window !== 'undefined' && window.innerWidth > 600 && window.innerWidth <= 960;
+        typeof window !== 'undefined' && window.innerWidth > 600 && window.innerWidth <= 900;
       const showSides = SHOW_SIDE_CUPS && !mobileViewport;
 
       // 1. Purple outer rim counter-rotates slowly and fades phrases cleanly before horizon clip
@@ -149,7 +153,7 @@ export default function HeroFlavourWheel({
       });
 
       // 2. Curved category titles (orange band) + counts (sand band) cross-fade while sliding
-      const titleSpread = mobileViewport ? 1.88 : 2.18;
+      const titleSpread = mobileViewport ? 1.78 : tabletViewport ? 1.92 : 2.18;
       items.forEach((_, idx) => {
         const diffDeg = wrapSignedDeg(idx * stepDeg - currentAngle);
         const absDiff = Math.abs(diffDeg);
@@ -158,7 +162,7 @@ export default function HeroFlavourWheel({
         if (nameEl) {
           const visualDeg = diffDeg * titleSpread;
           const absV = Math.abs(visualDeg);
-          const fadeStart = mobileViewport ? 54 : 64;
+          const fadeStart = mobileViewport ? 54 : tabletViewport ? 56 : 64;
           const fadeSpan = mobileViewport ? 22 : 24;
           const opacity =
             absV <= fadeStart
@@ -194,11 +198,12 @@ export default function HeroFlavourWheel({
             return;
           }
 
+          // Measure actual cups stage & viewport width so side treats stay balanced cleanly
+          const cupsWidth = cupsStageRef.current?.clientWidth ?? 920;
+          const winW = typeof window !== 'undefined' ? window.innerWidth : cupsWidth;
           const arcSpanX = mobileViewport
             ? 140
-            : tabletViewport
-              ? 150
-              : Math.min(196, Math.max(152, (stageRef.current?.clientWidth ?? 920) * 0.145));
+            : Math.min(390, Math.min(cupsWidth * 0.205, winW * 0.245));
           const theta = stepDiff * (Math.PI / 6); // +/- 30 deg at stepDiff = +/- 1
           const x = 2 * Math.sin(theta) * arcSpanX;
           const y = -(1 - Math.cos(theta)) * (mobileViewport ? 12 : 24);
@@ -296,13 +301,43 @@ export default function HeroFlavourWheel({
     [total, ensureSpringRunning]
   );
 
-  // Initial sync & resize listener
+  // Sync nav + drip offset so 100svh hero fills exact viewport below navbar, & fade Scroll cue
   useEffect(() => {
+    const syncNavOffset = () => {
+      const heroEl = heroRef.current;
+      const hdr = document.querySelector<HTMLElement>('header');
+      if (!heroEl || !hdr) return;
+
+      const hdrH = Math.round(hdr.getBoundingClientRect().height);
+      const navMarginBottom = parseFloat(window.getComputedStyle(hdr).marginBottom) || 56;
+      const offsetPx = Math.round(hdrH + navMarginBottom);
+      heroEl.style.setProperty('--wheel-nav-offset', `${offsetPx}px`);
+    };
+
+    let rafScrollId: number | null = null;
+    const handleScrollFade = () => {
+      if (rafScrollId !== null) return;
+      rafScrollId = window.requestAnimationFrame(() => {
+        rafScrollId = null;
+        setHasScrolled(window.scrollY > 40);
+      });
+    };
+
+    syncNavOffset();
+    handleScrollFade();
     syncVisualsFromAngle(angleRef.current);
-    const handleResize = () => syncVisualsFromAngle(angleRef.current);
+
+    const handleResize = () => {
+      syncNavOffset();
+      syncVisualsFromAngle(angleRef.current);
+    };
+
     window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScrollFade, { passive: true });
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScrollFade);
+      if (rafScrollId !== null) window.cancelAnimationFrame(rafScrollId);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, [syncVisualsFromAngle]);
@@ -565,13 +600,13 @@ export default function HeroFlavourWheel({
 
             <g clipPath="url(#wheel-upper-clip)">
               {/* Purple Outer Rim */}
-              <circle cx={CX} cy={CY} r={584} fill="#6D5686" />
+              <circle cx={CX} cy={CY} r={592} fill="#6D5686" />
               {/* Orange Category Ring */}
-              <circle cx={CX} cy={CY} r={534} fill="#F1592B" />
+              <circle cx={CX} cy={CY} r={540} fill="#F1592B" />
               {/* Sand Flavour-Count Ring */}
-              <circle cx={CX} cy={CY} r={428} fill="#F6E9D5" />
+              <circle cx={CX} cy={CY} r={432} fill="#F6E9D5" />
               {/* Cream Stage Center */}
-              <circle cx={CX} cy={CY} r={374} fill="#FFFCEE" />
+              <circle cx={CX} cy={CY} r={378} fill="#FFFCEE" />
 
               {/* Counter-rotating Purple Outer Rim Labels */}
               <g ref={rimGroupRef}>
@@ -660,7 +695,7 @@ export default function HeroFlavourWheel({
         </div>
 
         {/* Upright Product Slots Moving Along Arc on One Baseline */}
-        <div className={styles.wheelCupsStage}>
+        <div ref={cupsStageRef} className={styles.wheelCupsStage}>
           {items.map((item, idx) => {
             const isCenter = idx === activeIndex;
             const dims = HERO_WHEEL_DIMS[item.category.slug] ?? { w: 720, h: 900 };
@@ -697,11 +732,12 @@ export default function HeroFlavourWheel({
                     }
                     width={dims.w}
                     height={dims.h}
+                    unoptimized
                     priority={idx < 3}
                     loading={shouldEagerLoad ? 'eager' : 'lazy'}
                     draggable={false}
                     className={styles.wheelCupImg}
-                    sizes="(max-width: 600px) 220px, (max-width: 1024px) 240px, 295px"
+                    sizes="(max-width: 600px) 320px, (max-width: 1024px) 380px, 520px"
                   />
                 </button>
               </div>
@@ -744,13 +780,41 @@ export default function HeroFlavourWheel({
                 alt=""
                 width={dims.w}
                 height={dims.h}
+                unoptimized
                 priority
                 loading="eager"
-                sizes="295px"
+                sizes="520px"
               />
             );
           })}
         </div>
+      </div>
+
+      {/* Bottom-centre Scroll arrow (fades cleanly after scrolling) */}
+      <div className={styles.wheelBottomBar}>
+        <button
+          type="button"
+          onClick={onScrollNext}
+          className={`${styles.scrollCueBtn} ${
+            hasScrolled ? styles.scrollCueHidden : ''
+          }`}
+          aria-label="Scroll to pick your mood and explore all flavours"
+        >
+          <span>Scroll</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
       </div>
     </section>
   );
