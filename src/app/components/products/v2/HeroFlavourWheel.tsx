@@ -2,18 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ProductCategory } from '@/data/categories';
 import { Product } from '@/data/products';
 import styles from './ProductsV2.module.css';
 
-// Pause duration (ms) between automatic 1-category advances (360 / 13 deg per step).
+// Pause duration (ms) between automatic category steps (360 / 13 deg per step).
 const AUTO_TURN_INTERVAL_MS = 2000;
 
 // Target settle duration (~800ms) for a spring-driven turn with a subtle playful overshoot.
 const SPRING_TURN_DURATION_MS = 800;
 
-// Toggle previous/next side treats on desktop and tablet (mobile <= 600px always displays 1).
+// Toggle previous/next side treats across desktop, tablet, and phone. Set false to show 1.
 const SHOW_SIDE_CUPS = true;
 
 const STEP_COUNT = 13;
@@ -50,12 +49,20 @@ const RIM_PHRASES = [
   "Surat's own since 1980",
 ];
 
-// Circle center & concentric band radii inside SVG viewBox="0 0 1200 600"
-const CX = 600;
-const CY = 600;
-const R_RIM_TEXT = 561;
-const R_ORANGE_TEXT = 474;
-const R_SAND_TEXT = 398;
+// Desktop wide arch geometry (viewBox="0 0 1440 544"): center sits below screen so purple outer
+// ring hits exact left (0) and right (1440) viewport edges with generous inner cream headroom.
+const D_CX = 720;
+const D_CY = 760;
+const D_R_RIM_TEXT = 729;
+const D_R_ORANGE_TEXT = 651;
+const D_R_SAND_TEXT = 577;
+
+// Portrait arch geometry (top semicircle dome viewBox="0 0 600 310" + seamless vertical legs below)
+const P_CX = 300;
+const P_CY = 310;
+const P_R_RIM_TEXT = 281;
+const P_R_ORANGE_TEXT = 229;
+const P_R_SAND_TEXT = 179;
 
 export interface HeroWheelGroup {
   category: ProductCategory;
@@ -66,7 +73,6 @@ export interface HeroWheelGroup {
 export interface HeroFlavourWheelProps {
   items: HeroWheelGroup[];
   onSeeAllCategory: (slug: string) => void;
-  onScrollNext: () => void;
 }
 
 function wrapSignedDeg(deg: number): number {
@@ -75,40 +81,71 @@ function wrapSignedDeg(deg: number): number {
   return d;
 }
 
-function getOrangeTitleSize(name: string): number {
+function getDesktopOrangeSize(name: string): number {
   const len = name.length;
-  if (len <= 16) return 43;
-  if (len <= 22) return 36;
-  return 29.5;
+  if (len <= 16) return 46;
+  if (len <= 22) return 39;
+  return 32;
+}
+
+function getPortraitOrangeSize(name: string): number {
+  const len = name.length;
+  if (len <= 16) return 30;
+  if (len <= 22) return 25;
+  return 20.5;
+}
+
+function getSsrArcClass(idx: number, total: number, isDesktop: boolean): string {
+  if (idx === 0) return styles.ssrArcCenter;
+  if (idx === 1) return isDesktop ? styles.ssrArcNext : styles.ssrArcHidden;
+  if (idx === total - 1) return isDesktop ? styles.ssrArcPrev : styles.ssrArcHidden;
+  return styles.ssrArcHidden;
+}
+
+function getSsrCountClass(idx: number): string {
+  return idx === 0 ? styles.ssrCountCenter : styles.ssrCountHidden;
+}
+
+function getSsrSlotClass(idx: number, total: number): string {
+  if (idx === 0) return styles.ssrSlotCenter;
+  if (idx === 1) return SHOW_SIDE_CUPS ? styles.ssrSlotNext : styles.ssrSlotHidden;
+  if (idx === total - 1) return SHOW_SIDE_CUPS ? styles.ssrSlotPrev : styles.ssrSlotHidden;
+  return styles.ssrSlotHidden;
 }
 
 export default function HeroFlavourWheel({
   items,
   onSeeAllCategory,
-  onScrollNext,
 }: HeroFlavourWheelProps) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cupsStageRef = useRef<HTMLDivElement>(null);
-  const rimGroupRef = useRef<SVGGElement>(null);
-  const rimPhraseRefs = useRef<(SVGGElement | null)[]>([]);
-  const nameGroupRefs = useRef<(SVGGElement | null)[]>([]);
-  const countGroupRefs = useRef<(SVGGElement | null)[]>([]);
+
+  const dRimGroupRef = useRef<SVGGElement>(null);
+  const dRimPhraseRefs = useRef<(SVGGElement | null)[]>([]);
+  const dNameRefs = useRef<(SVGGElement | null)[]>([]);
+  const dCountRefs = useRef<(SVGGElement | null)[]>([]);
+
+  const pRimGroupRef = useRef<SVGGElement>(null);
+  const pRimPhraseRefs = useRef<(SVGGElement | null)[]>([]);
+  const pNameRefs = useRef<(SVGGElement | null)[]>([]);
+  const pCountRefs = useRef<(SVGGElement | null)[]>([]);
+
   const cupSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const total = items.length || STEP_COUNT;
   const stepDeg = 360 / total;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hasScrolled, setHasScrolled] = useState(false);
 
-  // Single spring-driven angle state (degrees) & interaction flags
+  // Single spring-driven angle state (degrees) & interaction / readiness flags
   const angleRef = useRef(0);
   const velocityRef = useRef(0);
   const targetStepRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
 
+  const isAssetsReadyRef = useRef(false);
   const isHoveredRef = useRef(false);
   const isFocusedRef = useRef(false);
   const hasUserStoppedRef = useRef(false);
@@ -130,67 +167,95 @@ export default function HeroFlavourWheel({
 
   const syncVisualsFromAngle = useCallback(
     (currentAngle: number) => {
-      const mobileViewport = typeof window !== 'undefined' && window.innerWidth <= 600;
-      const tabletViewport =
-        typeof window !== 'undefined' && window.innerWidth > 600 && window.innerWidth <= 900;
-      const showSides = SHOW_SIDE_CUPS && !mobileViewport;
+      const winW = typeof window !== 'undefined' ? window.innerWidth : 1440;
+      const winH = typeof window !== 'undefined' ? window.innerHeight : 900;
+      const isPortrait = winW <= 900 && winH > winW;
+      const isPhone = winW <= 600;
 
-      // 1. Purple outer rim counter-rotates slowly and fades phrases cleanly before horizon clip
       const rimDeg = -currentAngle * 0.45;
-      if (rimGroupRef.current) {
-        rimGroupRef.current.setAttribute(
-          'transform',
-          `rotate(${rimDeg.toFixed(3)} ${CX} ${CY})`
-        );
+
+      // 1. Purple outer rims (desktop & portrait) rotate gently in reverse & fade before edges
+      if (dRimGroupRef.current) {
+        dRimGroupRef.current.style.transform = `rotate(${rimDeg.toFixed(3)}deg)`;
       }
       RIM_PHRASES.forEach((_, idx) => {
-        const phraseEl = rimPhraseRefs.current[idx];
-        if (!phraseEl) return;
-        const absRimPos = Math.abs(wrapSignedDeg(idx * 45 + rimDeg));
-        const rimOpacity =
-          absRimPos <= 62 ? 1 : Math.max(0, 1 - (absRimPos - 62) / 18);
-        phraseEl.style.opacity = rimOpacity.toFixed(3);
+        const dPhrase = dRimPhraseRefs.current[idx];
+        if (dPhrase) {
+          const absRimPos = Math.abs(wrapSignedDeg(idx * 45 + rimDeg));
+          const rimOpacity =
+            absRimPos <= 48 ? 1 : Math.max(0, 1 - (absRimPos - 48) / 16);
+          dPhrase.style.opacity = rimOpacity.toFixed(3);
+        }
+
+        const pPhrase = pRimPhraseRefs.current[idx];
+        if (pPhrase) {
+          const absRimPos = Math.abs(wrapSignedDeg(idx * 45 + rimDeg));
+          const rimOpacity =
+            absRimPos <= 60 ? 1 : Math.max(0, 1 - (absRimPos - 60) / 18);
+          pPhrase.style.opacity = rimOpacity.toFixed(3);
+        }
       });
 
-      // 2. Curved category titles (orange band) + counts (sand band) cross-fade while sliding
-      const titleSpread = mobileViewport ? 1.78 : tabletViewport ? 1.92 : 2.18;
+      // Portrait rim has tighter top arc: counter-rotate gently around portrait dome center
+      if (pRimGroupRef.current) {
+        pRimGroupRef.current.style.transform = `rotate(${rimDeg.toFixed(3)}deg)`;
+      }
+
+      // 2. Category names & flavour counts cross-fade while sliding
       items.forEach((_, idx) => {
         const diffDeg = wrapSignedDeg(idx * stepDeg - currentAngle);
         const absDiff = Math.abs(diffDeg);
 
-        const nameEl = nameGroupRefs.current[idx];
-        if (nameEl) {
-          const visualDeg = diffDeg * titleSpread;
+        // Desktop wide arch name & count
+        const dNameEl = dNameRefs.current[idx];
+        if (dNameEl) {
+          const visualDeg = diffDeg * 1.66; // ~46 deg flanks keep longest neighbor titles unclipped above horizon
           const absV = Math.abs(visualDeg);
-          const fadeStart = mobileViewport ? 54 : tabletViewport ? 56 : 64;
-          const fadeSpan = mobileViewport ? 22 : 24;
           const opacity =
-            absV <= fadeStart
-              ? 1 - 0.14 * Math.min(1, absV / fadeStart)
-              : Math.max(0, 0.86 * (1 - (absV - fadeStart) / fadeSpan));
-
-          nameEl.setAttribute('transform', `rotate(${visualDeg.toFixed(3)} ${CX} ${CY})`);
-          nameEl.style.opacity = opacity.toFixed(3);
-          nameEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
+            absV <= 48
+              ? 1 - 0.14 * Math.min(1, absV / 48)
+              : Math.max(0, 0.86 * (1 - (absV - 48) / 14));
+          dNameEl.style.transform = `rotate(${visualDeg.toFixed(3)}deg)`;
+          dNameEl.style.opacity = opacity.toFixed(3);
+          dNameEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
         }
 
-        const countEl = countGroupRefs.current[idx];
-        if (countEl) {
-          const countDeg = diffDeg * 1.45;
+        const dCountEl = dCountRefs.current[idx];
+        if (dCountEl) {
+          const countDeg = diffDeg * 1.4;
           const countOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.52));
-          countEl.setAttribute('transform', `rotate(${countDeg.toFixed(3)} ${CX} ${CY})`);
-          countEl.style.opacity = countOpacity.toFixed(3);
-          countEl.style.visibility = countOpacity > 0.02 ? 'visible' : 'hidden';
+          dCountEl.style.transform = `rotate(${countDeg.toFixed(3)}deg)`;
+          dCountEl.style.opacity = countOpacity.toFixed(3);
+          dCountEl.style.visibility = countOpacity > 0.02 ? 'visible' : 'hidden';
         }
 
-        // 3. Products move along the arc on a shared base line, staying upright
+        // Portrait full-arch name (strict cross-fade cleanly inside dome) & count
+        const pNameEl = pNameRefs.current[idx];
+        if (pNameEl) {
+          const pVisualDeg = diffDeg * 1.25;
+          const pOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.62));
+          pNameEl.style.transform = `rotate(${pVisualDeg.toFixed(3)}deg)`;
+          pNameEl.style.opacity = pOpacity.toFixed(3);
+          pNameEl.style.visibility = pOpacity > 0.02 ? 'visible' : 'hidden';
+        }
+
+        const pCountEl = pCountRefs.current[idx];
+        if (pCountEl) {
+          const pCountDeg = diffDeg * 1.15;
+          const pCountOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.55));
+          pCountEl.style.transform = `rotate(${pCountDeg.toFixed(3)}deg)`;
+          pCountEl.style.opacity = pCountOpacity.toFixed(3);
+          pCountEl.style.visibility = pCountOpacity > 0.02 ? 'visible' : 'hidden';
+        }
+
+        // 3. Products move along the arc on shared baseline and stay upright
         const slotEl = cupSlotRefs.current[idx];
         if (slotEl) {
           const continuousStep = currentAngle / stepDeg;
           const stepDiff = wrapSignedDeg((idx - continuousStep) * stepDeg) / stepDeg;
           const absStep = Math.abs(stepDiff);
 
-          const maxVisible = showSides ? 1.55 : 0.65;
+          const maxVisible = SHOW_SIDE_CUPS ? 1.55 : 0.65;
           if (absStep >= maxVisible) {
             slotEl.style.visibility = 'hidden';
             slotEl.style.opacity = '0';
@@ -198,26 +263,27 @@ export default function HeroFlavourWheel({
             return;
           }
 
-          // Measure actual cups stage & viewport width so side treats stay balanced cleanly
-          const cupsWidth = cupsStageRef.current?.clientWidth ?? 920;
-          const winW = typeof window !== 'undefined' ? window.innerWidth : cupsWidth;
-          const arcSpanX = mobileViewport
-            ? 140
-            : Math.min(390, Math.min(cupsWidth * 0.205, winW * 0.245));
-          const theta = stepDiff * (Math.PI / 6); // +/- 30 deg at stepDiff = +/- 1
-          const x = 2 * Math.sin(theta) * arcSpanX;
-          const y = -(1 - Math.cos(theta)) * (mobileViewport ? 12 : 24);
-          const scale = showSides ? Math.max(0.46, 1 - 0.44 * absStep) : 1 - 0.14 * absStep;
+          const cupsWidth = cupsStageRef.current?.clientWidth ?? winW;
+          const arcSpanX = isPortrait
+            ? cupsWidth * 0.172
+            : Math.min(410, cupsWidth * 0.21);
 
-          const opacity = showSides
+          const theta = stepDiff * (Math.PI / 6);
+          const x = 2 * Math.sin(theta) * arcSpanX;
+          const y = -(1 - Math.cos(theta)) * (isPhone ? 6 : 10);
+          const sideMinScale = isPortrait ? 0.48 : 0.56;
+          const scale = SHOW_SIDE_CUPS
+            ? Math.max(sideMinScale, 1 - (1 - sideMinScale) * absStep)
+            : 1 - 0.14 * absStep;
+
+          const opacity = SHOW_SIDE_CUPS
             ? absStep <= 1.08
-              ? 1 - 0.16 * absStep
-              : Math.max(0, 0.84 * (1 - (absStep - 1.08) / 0.47))
+              ? 1 - 0.14 * absStep
+              : Math.max(0, 0.86 * (1 - (absStep - 1.08) / 0.47))
             : Math.max(0, 1 - absStep / 0.62);
 
           slotEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
-          slotEl.style.pointerEvents =
-            opacity > 0.35 && (showSides || absStep < 0.45) ? 'auto' : 'none';
+          slotEl.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';
           slotEl.style.zIndex = `${20 - Math.round(absStep * 6)}`;
           slotEl.style.opacity = opacity.toFixed(3);
           slotEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(
@@ -301,7 +367,7 @@ export default function HeroFlavourWheel({
     [total, ensureSpringRunning]
   );
 
-  // Sync nav + drip offset so 100svh hero fills exact viewport below navbar, & fade Scroll cue
+  // Sync nav + drip offset & wheel geometry cleanly from mount & resize
   useEffect(() => {
     const syncNavOffset = () => {
       const heroEl = heroRef.current;
@@ -314,17 +380,7 @@ export default function HeroFlavourWheel({
       heroEl.style.setProperty('--wheel-nav-offset', `${offsetPx}px`);
     };
 
-    let rafScrollId: number | null = null;
-    const handleScrollFade = () => {
-      if (rafScrollId !== null) return;
-      rafScrollId = window.requestAnimationFrame(() => {
-        rafScrollId = null;
-        setHasScrolled(window.scrollY > 40);
-      });
-    };
-
     syncNavOffset();
-    handleScrollFade();
     syncVisualsFromAngle(angleRef.current);
 
     const handleResize = () => {
@@ -333,19 +389,19 @@ export default function HeroFlavourWheel({
     };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScrollFade, { passive: true });
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScrollFade);
-      if (rafScrollId !== null) window.cancelAnimationFrame(rafScrollId);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, [syncVisualsFromAngle]);
 
-  // Pause when off-screen or tab hidden; automatic 2s advance unless stopped/paused
+  // Wait for fonts & the first 3 eager images (prev, center, next) before starting auto-turn
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
+
+    let cancelled = false;
+    let timerId: number | null = null;
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -360,37 +416,75 @@ export default function HeroFlavourWheel({
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
-    const timer = window.setInterval(() => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (
-        reduced ||
-        hasUserStoppedRef.current ||
-        isHoveredRef.current ||
-        isFocusedRef.current ||
-        isDraggingRef.current ||
-        isOffscreenRef.current ||
-        isTabHiddenRef.current
-      ) {
-        return;
+    const startAfterReady = async () => {
+      try {
+        if (document.fonts?.ready) {
+          await document.fonts.ready;
+        }
+        const eagerIndices = [0, 1, items.length - 1];
+        await Promise.all(
+          eagerIndices.map((idx) => {
+            const img = cupSlotRefs.current[idx]?.querySelector('img');
+            if (!img) return Promise.resolve();
+            if (img.complete && img.naturalWidth > 0) {
+              return typeof img.decode === 'function'
+                ? img.decode().catch(() => {})
+                : Promise.resolve();
+            }
+            return new Promise<void>((resolve) => {
+              const finish = () => {
+                if (typeof img.decode === 'function') {
+                  img.decode().catch(() => {}).finally(resolve);
+                } else {
+                  resolve();
+                }
+              };
+              img.addEventListener('load', finish, { once: true });
+              img.addEventListener('error', () => resolve(), { once: true });
+            });
+          })
+        );
+      } finally {
+        if (!cancelled) {
+          isAssetsReadyRef.current = true;
+          syncVisualsFromAngle(angleRef.current);
+          timerId = window.setInterval(() => {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (
+              !isAssetsReadyRef.current ||
+              reduced ||
+              hasUserStoppedRef.current ||
+              isHoveredRef.current ||
+              isFocusedRef.current ||
+              isDraggingRef.current ||
+              isOffscreenRef.current ||
+              isTabHiddenRef.current
+            ) {
+              return;
+            }
+            stepToTarget(targetStepRef.current + 1, false);
+          }, AUTO_TURN_INTERVAL_MS);
+        }
       }
-      stepToTarget(targetStepRef.current + 1, false);
-    }, AUTO_TURN_INTERVAL_MS);
+    };
+
+    startAfterReady();
 
     return () => {
+      cancelled = true;
       io.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.clearInterval(timer);
+      if (timerId !== null) window.clearInterval(timerId);
     };
-  }, [stepToTarget]);
+  }, [items.length, stepToTarget, syncVisualsFromAngle]);
 
   const stopAutoOnEngage = useCallback(() => {
     hasUserStoppedRef.current = true;
   }, []);
 
-  // Drag / Swipe handlers along the turntable stage (never hijack CTA buttons/links)
+  // Drag / Swipe handlers along the turntable stage
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement).closest(`.${styles.wheelCtaCol}`)) return;
     hasUserStoppedRef.current = true;
 
     if (rafRef.current !== null) {
@@ -430,7 +524,6 @@ export default function HeroFlavourWheel({
           // Safe fallback if capture is unavailable
         }
       } else if (e.pointerType !== 'mouse') {
-        // Yield vertical touch gesture to page scroll
         isDraggingRef.current = false;
         dragStateRef.current = null;
         ensureSpringRunning();
@@ -447,7 +540,7 @@ export default function HeroFlavourWheel({
 
     const now = performance.now();
     const dt = Math.max(0.008, (now - ds.lastTime) / 1000);
-    const pixelsPerStep = typeof window !== 'undefined' && window.innerWidth <= 600 ? 130 : 195;
+    const pixelsPerStep = typeof window !== 'undefined' && window.innerWidth <= 600 ? 115 : 190;
     const nextAngle = ds.angleAtStart - (dx / pixelsPerStep) * stepDeg;
     velocityRef.current = -((e.clientX - ds.lastX) / pixelsPerStep) * (stepDeg / dt);
     ds.lastX = e.clientX;
@@ -477,7 +570,6 @@ export default function HeroFlavourWheel({
       return;
     }
 
-    // Add slight flick projection from release velocity so quick swipes turn one step cleanly
     const projectedAngle = angleRef.current + velocityRef.current * 0.14;
     const snappedStep = Math.round(projectedAngle / stepDeg);
     stepToTarget(snappedStep, true);
@@ -548,7 +640,7 @@ export default function HeroFlavourWheel({
         }
       }}
     >
-      {/* Single stable H1 for SEO (does not re-announce when decorative wheel auto-turns) */}
+      {/* Single stable H1 for SEO (auto-turns stay silent for screen readers) */}
       <h1 className={styles.srOnly}>
         51 Rainbow Ice Cream — 13 Handcrafted Collections, Surat&apos;s Own Since 1980
       </h1>
@@ -559,7 +651,7 @@ export default function HeroFlavourWheel({
         tabIndex={0}
         role="region"
         aria-roledescription="category turntable"
-        aria-label="Browse 13 flavour collections with left and right arrow keys or by dragging"
+        aria-label="Browse 13 flavour collections with arrow keys, drag, or tapping treats"
         onKeyDown={handleWheelKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -567,206 +659,325 @@ export default function HeroFlavourWheel({
         onPointerCancel={handlePointerFinish}
       >
         <div className={styles.wheelVisualWrap}>
-          {/* Concentric Arch Artwork (aria-hidden so auto-turns are silent for screen readers) */}
-          <div className={styles.wheelBackdropWrap} aria-hidden="true">
-          <svg
-            viewBox="0 0 1200 600"
-            className={styles.wheelArchSvg}
-            preserveAspectRatio="xMidYMax meet"
-          >
-            <defs>
-              <path
-                id="wheel-rim-arc"
-                d={`M ${CX - R_RIM_TEXT} ${CY} A ${R_RIM_TEXT} ${R_RIM_TEXT} 0 0 1 ${
-                  CX + R_RIM_TEXT
-                } ${CY}`}
-              />
-              <path
-                id="wheel-orange-arc"
-                d={`M ${CX - R_ORANGE_TEXT} ${CY} A ${R_ORANGE_TEXT} ${R_ORANGE_TEXT} 0 0 1 ${
-                  CX + R_ORANGE_TEXT
-                } ${CY}`}
-              />
-              <path
-                id="wheel-sand-arc"
-                d={`M ${CX - R_SAND_TEXT} ${CY} A ${R_SAND_TEXT} ${R_SAND_TEXT} 0 0 1 ${
-                  CX + R_SAND_TEXT
-                } ${CY}`}
-              />
-              <clipPath id="wheel-upper-clip">
-                <rect x="0" y="0" width="1200" height="600" />
-              </clipPath>
-            </defs>
+          {/* 1A. Desktop / Landscape Wide Arch (outer ring touches left & right screen edges) */}
+          <div className={styles.wheelDesktopArchWrap} aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 544"
+              className={styles.wheelArchSvg}
+              preserveAspectRatio="xMidYMax meet"
+            >
+              <defs>
+                <path
+                  id="wheel-d-rim-arc"
+                  d={`M ${D_CX - D_R_RIM_TEXT} ${D_CY} A ${D_R_RIM_TEXT} ${D_R_RIM_TEXT} 0 0 1 ${
+                    D_CX + D_R_RIM_TEXT
+                  } ${D_CY}`}
+                />
+                <path
+                  id="wheel-d-orange-arc"
+                  d={`M ${D_CX - D_R_ORANGE_TEXT} ${D_CY} A ${D_R_ORANGE_TEXT} ${D_R_ORANGE_TEXT} 0 0 1 ${
+                    D_CX + D_R_ORANGE_TEXT
+                  } ${D_CY}`}
+                />
+                <path
+                  id="wheel-d-sand-arc"
+                  d={`M ${D_CX - D_R_SAND_TEXT} ${D_CY} A ${D_R_SAND_TEXT} ${D_R_SAND_TEXT} 0 0 1 ${
+                    D_CX + D_R_SAND_TEXT
+                  } ${D_CY}`}
+                />
+                <clipPath id="wheel-d-upper-clip">
+                  <rect x="0" y="0" width="1440" height="544" />
+                </clipPath>
+              </defs>
 
-            <g clipPath="url(#wheel-upper-clip)">
-              {/* Purple Outer Rim */}
-              <circle cx={CX} cy={CY} r={592} fill="#6D5686" />
-              {/* Orange Category Ring */}
-              <circle cx={CX} cy={CY} r={540} fill="#F1592B" />
-              {/* Sand Flavour-Count Ring */}
-              <circle cx={CX} cy={CY} r={432} fill="#F6E9D5" />
-              {/* Cream Stage Center */}
-              <circle cx={CX} cy={CY} r={378} fill="#FFFCEE" />
+              <g clipPath="url(#wheel-d-upper-clip)">
+                <circle cx={D_CX} cy={D_CY} r={752} fill="#6D5686" />
+                <circle cx={D_CX} cy={D_CY} r={706} fill="#F1592B" />
+                <circle cx={D_CX} cy={D_CY} r={604} fill="#F6E9D5" />
+                <circle cx={D_CX} cy={D_CY} r={554} fill="#FFFCEE" />
 
-              {/* Counter-rotating Purple Outer Rim Labels */}
-              <g ref={rimGroupRef}>
-                {RIM_PHRASES.map((phrase, idx) => (
+                <g ref={dRimGroupRef} className={styles.svgRimDesktopOrigin}>
+                  {RIM_PHRASES.map((phrase, idx) => (
+                    <g
+                      key={`d-rim-phrase-${idx}`}
+                      ref={(el) => {
+                        dRimPhraseRefs.current[idx] = el;
+                      }}
+                      className={styles.svgRimDesktopOrigin}
+                      transform={`rotate(${idx * 45} ${D_CX} ${D_CY})`}
+                    >
+                      <text
+                        fill="#FFFCEE"
+                        fontSize="19"
+                        fontWeight="700"
+                        letterSpacing="0.02em"
+                        style={{
+                          fontFamily:
+                            'var(--font-recoleta-full), "Recoleta", Georgia, serif',
+                        }}
+                      >
+                        <textPath
+                          href="#wheel-d-rim-arc"
+                          startOffset="50%"
+                          textAnchor="middle"
+                        >
+                          {phrase}
+                        </textPath>
+                      </text>
+                    </g>
+                  ))}
+                </g>
+
+                {items.map((item, idx) => (
                   <g
-                    key={`rim-phrase-${idx}`}
+                    key={`d-cat-name-${item.category.slug}`}
                     ref={(el) => {
-                      rimPhraseRefs.current[idx] = el;
+                      dNameRefs.current[idx] = el;
                     }}
-                    transform={`rotate(${idx * 45} ${CX} ${CY})`}
+                    className={`${styles.svgDesktopArcOrigin} ${getSsrArcClass(
+                      idx,
+                      items.length,
+                      true
+                    )}`}
                   >
                     <text
                       fill="#FFFCEE"
-                      fontSize="18"
-                      fontWeight="700"
-                      letterSpacing="0.02em"
-                      style={{
-                        fontFamily:
-                          'var(--font-recoleta-full), "Recoleta", Georgia, serif',
-                      }}
+                      fontSize={getDesktopOrangeSize(item.category.name)}
+                      fontWeight="400"
+                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
                     >
                       <textPath
-                        href="#wheel-rim-arc"
+                        href="#wheel-d-orange-arc"
                         startOffset="50%"
                         textAnchor="middle"
                       >
-                        {phrase}
+                        {item.category.name}
+                      </textPath>
+                    </text>
+                  </g>
+                ))}
+
+                {items.map((item, idx) => (
+                  <g
+                    key={`d-cat-count-${item.category.slug}`}
+                    ref={(el) => {
+                      dCountRefs.current[idx] = el;
+                    }}
+                    className={`${styles.svgDesktopArcOrigin} ${getSsrCountClass(idx)}`}
+                  >
+                    <text
+                      fill="#6D5686"
+                      fontSize="26"
+                      fontWeight="400"
+                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                    >
+                      <textPath
+                        href="#wheel-d-sand-arc"
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {item.productCount}{' '}
+                        {item.productCount === 1 ? 'flavour' : 'flavours'}
                       </textPath>
                     </text>
                   </g>
                 ))}
               </g>
+            </svg>
+          </div>
 
-              {/* Sliding & Cross-fading Category Names along Orange Band */}
-              {items.map((item, idx) => (
-                <g
-                  key={`cat-arc-name-${item.category.slug}`}
-                  ref={(el) => {
-                    nameGroupRefs.current[idx] = el;
-                  }}
-                >
-                  <text
-                    fill="#FFFCEE"
-                    fontSize={getOrangeTitleSize(item.category.name)}
-                    fontWeight="400"
-                    style={{ fontFamily: 'var(--font-shrikhand), serif' }}
-                  >
-                    <textPath
-                      href="#wheel-orange-arc"
-                      startOffset="50%"
-                      textAnchor="middle"
+          {/* 1B. Portrait Mobile / Tablet Full-Height U-Arch (whole top + sides inside screen) */}
+          <div className={styles.wheelPortraitArchWrap} aria-hidden="true">
+            <svg
+              viewBox="0 0 600 310"
+              className={styles.wheelPortraitDomeSvg}
+              preserveAspectRatio="xMidYMax meet"
+            >
+              <defs>
+                <path
+                  id="wheel-p-rim-arc"
+                  d={`M ${P_CX - P_R_RIM_TEXT} ${P_CY} A ${P_R_RIM_TEXT} ${P_R_RIM_TEXT} 0 0 1 ${
+                    P_CX + P_R_RIM_TEXT
+                  } ${P_CY}`}
+                />
+                <path
+                  id="wheel-p-orange-arc"
+                  d={`M ${P_CX - P_R_ORANGE_TEXT} ${P_CY} A ${P_R_ORANGE_TEXT} ${P_R_ORANGE_TEXT} 0 0 1 ${
+                    P_CX + P_R_ORANGE_TEXT
+                  } ${P_CY}`}
+                />
+                <path
+                  id="wheel-p-sand-arc"
+                  d={`M ${P_CX - P_R_SAND_TEXT} ${P_CY} A ${P_R_SAND_TEXT} ${P_R_SAND_TEXT} 0 0 1 ${
+                    P_CX + P_R_SAND_TEXT
+                  } ${P_CY}`}
+                />
+                <clipPath id="wheel-p-upper-clip">
+                  <rect x="0" y="0" width="600" height="310" />
+                </clipPath>
+              </defs>
+
+              <g clipPath="url(#wheel-p-upper-clip)">
+                <circle cx={P_CX} cy={P_CY} r={300} fill="#6D5686" />
+                <circle cx={P_CX} cy={P_CY} r={270} fill="#F1592B" />
+                <circle cx={P_CX} cy={P_CY} r={206} fill="#F6E9D5" />
+                <circle cx={P_CX} cy={P_CY} r={170} fill="#FFFCEE" />
+
+                <g ref={pRimGroupRef} className={styles.svgPortraitArcOrigin}>
+                  {RIM_PHRASES.map((phrase, idx) => (
+                    <g
+                      key={`p-rim-phrase-${idx}`}
+                      ref={(el) => {
+                        pRimPhraseRefs.current[idx] = el;
+                      }}
+                      className={styles.svgPortraitArcOrigin}
+                      transform={`rotate(${idx * 45} ${P_CX} ${P_CY})`}
                     >
-                      {item.category.name}
-                    </textPath>
-                  </text>
+                      <text
+                        fill="#FFFCEE"
+                        fontSize="13.5"
+                        fontWeight="700"
+                        letterSpacing="0.02em"
+                        style={{
+                          fontFamily:
+                            'var(--font-recoleta-full), "Recoleta", Georgia, serif',
+                        }}
+                      >
+                        <textPath
+                          href="#wheel-p-rim-arc"
+                          startOffset="50%"
+                          textAnchor="middle"
+                        >
+                          {phrase}
+                        </textPath>
+                      </text>
+                    </g>
+                  ))}
                 </g>
-              ))}
 
-              {/* Sliding & Cross-fading Flavour Counts along Sand Band */}
-              {items.map((item, idx) => (
-                <g
-                  key={`cat-arc-count-${item.category.slug}`}
-                  ref={(el) => {
-                    countGroupRefs.current[idx] = el;
-                  }}
-                >
-                  <text
-                    fill="#6D5686"
-                    fontSize="24"
-                    fontWeight="400"
-                    style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                {items.map((item, idx) => (
+                  <g
+                    key={`p-cat-name-${item.category.slug}`}
+                    ref={(el) => {
+                      pNameRefs.current[idx] = el;
+                    }}
+                    className={`${styles.svgPortraitArcOrigin} ${getSsrArcClass(
+                      idx,
+                      items.length,
+                      false
+                    )}`}
                   >
-                    <textPath
-                      href="#wheel-sand-arc"
-                      startOffset="50%"
-                      textAnchor="middle"
+                    <text
+                      fill="#FFFCEE"
+                      fontSize={getPortraitOrangeSize(item.category.name)}
+                      fontWeight="400"
+                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
                     >
-                      {item.productCount}{' '}
-                      {item.productCount === 1 ? 'flavour' : 'flavours'}
-                    </textPath>
-                  </text>
-                </g>
-              ))}
-            </g>
-          </svg>
-        </div>
+                      <textPath
+                        href="#wheel-p-orange-arc"
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {item.category.name}
+                      </textPath>
+                    </text>
+                  </g>
+                ))}
 
-        {/* Upright Product Slots Moving Along Arc on One Baseline */}
-        <div ref={cupsStageRef} className={styles.wheelCupsStage}>
-          {items.map((item, idx) => {
-            const isCenter = idx === activeIndex;
-            const dims = HERO_WHEEL_DIMS[item.category.slug] ?? { w: 720, h: 900 };
-            const imgSrc = `/images/products-hero-wheel/${item.category.slug}.webp`;
-            const shouldEagerLoad =
-              idx < 3 || idx === prevIdx || idx === nextIdx || idx === nextNextIdx;
+                {items.map((item, idx) => (
+                  <g
+                    key={`p-cat-count-${item.category.slug}`}
+                    ref={(el) => {
+                      pCountRefs.current[idx] = el;
+                    }}
+                    className={`${styles.svgPortraitArcOrigin} ${getSsrCountClass(idx)}`}
+                  >
+                    <text
+                      fill="#6D5686"
+                      fontSize="18"
+                      fontWeight="400"
+                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                    >
+                      <textPath
+                        href="#wheel-p-sand-arc"
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {item.productCount}{' '}
+                        {item.productCount === 1 ? 'flavour' : 'flavours'}
+                      </textPath>
+                    </text>
+                  </g>
+                ))}
+              </g>
+            </svg>
 
-            return (
-              <div
-                key={`wheel-cup-slot-${item.category.slug}`}
-                ref={(el) => {
-                  cupSlotRefs.current[idx] = el;
-                }}
-                className={styles.wheelCupSlot}
-                aria-hidden={isCenter ? undefined : true}
-              >
-                <button
-                  type="button"
-                  onClick={() => handleCupClick(idx)}
-                  tabIndex={isCenter || idx === prevIdx || idx === nextIdx ? 0 : -1}
-                  aria-label={
-                    isCenter
-                      ? `See all ${item.productCount} ${item.category.name} treats`
-                      : `Show ${item.category.name}`
-                  }
-                  className={styles.wheelCupBtn}
+            {/* Straight vertical band extensions connecting seamlessly to bottom edge */}
+            <div className={styles.wheelPortraitLegs}>
+              <span className={styles.legPurple} />
+              <span className={styles.legOrange} />
+              <span className={styles.legSand} />
+              <span className={styles.legCream} />
+              <span className={styles.legSand} />
+              <span className={styles.legOrange} />
+              <span className={styles.legPurple} />
+            </div>
+          </div>
+
+          {/* 2. Upright Product Slots Moving Along Arc on Exact Bottom Baseline */}
+          <div ref={cupsStageRef} className={styles.wheelCupsStage}>
+            {items.map((item, idx) => {
+              const isCenter = idx === activeIndex;
+              const dims = HERO_WHEEL_DIMS[item.category.slug] ?? { w: 720, h: 900 };
+              const imgSrc = `/images/products-hero-wheel/${item.category.slug}.webp`;
+              const shouldEagerLoad =
+                idx < 3 ||
+                idx === items.length - 1 ||
+                idx === prevIdx ||
+                idx === nextIdx ||
+                idx === nextNextIdx;
+
+              return (
+                <div
+                  key={`wheel-cup-slot-${item.category.slug}`}
+                  ref={(el) => {
+                    cupSlotRefs.current[idx] = el;
+                  }}
+                  className={`${styles.wheelCupSlot} ${getSsrSlotClass(idx, items.length)}`}
+                  aria-hidden={isCenter ? undefined : true}
                 >
-                  <Image
-                    src={imgSrc}
-                    alt={
+                  <button
+                    type="button"
+                    onClick={() => handleCupClick(idx)}
+                    tabIndex={isCenter || idx === prevIdx || idx === nextIdx ? 0 : -1}
+                    aria-label={
                       isCenter
-                        ? `${item.leadProduct.name} from ${item.category.name}`
-                        : ''
+                        ? `Explore ${item.category.name} (${item.productCount} treats)`
+                        : `Show ${item.category.name}`
                     }
-                    width={dims.w}
-                    height={dims.h}
-                    unoptimized
-                    priority={idx < 3}
-                    loading={shouldEagerLoad ? 'eager' : 'lazy'}
-                    draggable={false}
-                    className={styles.wheelCupImg}
-                    sizes="(max-width: 600px) 320px, (max-width: 1024px) 380px, 520px"
-                  />
-                </button>
-              </div>
-            );
-          })}
-          <div className={styles.wheelBaselineRule} aria-hidden="true" />
-        </div>
-        </div>
-
-        {/* Bottom-Right CTAs on Desktop / Centered Below Cup on Tablet & Phone */}
-        <div className={styles.wheelCtaCol}>
-          <button
-            type="button"
-            className={styles.wheelPrimaryCta}
-            onClick={() => {
-              stopAutoOnEngage();
-              onSeeAllCategory(activeItem.category.slug);
-            }}
-          >
-            See all {activeItem.productCount} {activeItem.category.name}
-          </button>
-
-          <Link
-            href="/storelocator"
-            className={styles.wheelSecondaryCta}
-            onClick={stopAutoOnEngage}
-          >
-            Find a parlour
-          </Link>
+                    className={styles.wheelCupBtn}
+                  >
+                    <Image
+                      src={imgSrc}
+                      alt={
+                        isCenter
+                          ? `${item.leadProduct.name} from ${item.category.name}`
+                          : ''
+                      }
+                      width={dims.w}
+                      height={dims.h}
+                      unoptimized
+                      priority={idx < 3 || idx === items.length - 1}
+                      loading={shouldEagerLoad ? 'eager' : 'lazy'}
+                      draggable={false}
+                      className={styles.wheelCupImg}
+                      sizes="(max-width: 600px) 220px, (max-width: 1024px) 340px, 500px"
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Hidden preload cache for upcoming step targets so transitions never flash blank */}
@@ -783,38 +994,11 @@ export default function HeroFlavourWheel({
                 unoptimized
                 priority
                 loading="eager"
-                sizes="520px"
+                sizes="500px"
               />
             );
           })}
         </div>
-      </div>
-
-      {/* Bottom-centre Scroll arrow (fades cleanly after scrolling) */}
-      <div className={styles.wheelBottomBar}>
-        <button
-          type="button"
-          onClick={onScrollNext}
-          className={`${styles.scrollCueBtn} ${
-            hasScrolled ? styles.scrollCueHidden : ''
-          }`}
-          aria-label="Scroll to pick your mood and explore all flavours"
-        >
-          <span>Scroll</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
       </div>
     </section>
   );

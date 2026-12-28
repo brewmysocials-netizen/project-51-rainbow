@@ -263,19 +263,6 @@ export default function ProductsV2Client({
     [selectedMood, searchQuery, scrollToCategorySection]
   );
 
-  const handleScrollToNextSection = useCallback(() => {
-    const moodEl = document.querySelector<HTMLElement>('[aria-label="Pick your mood filter"]');
-    if (!moodEl) return;
-    const hdr = document.querySelector<HTMLElement>('header');
-    const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 74;
-    const drip = window.innerWidth <= 1024 ? 58 : 56;
-    const targetY = Math.max(
-      0,
-      moodEl.getBoundingClientRect().top + window.scrollY - (hdrH + drip) + 4
-    );
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }, []);
-
   const handleResetFilters = () => {
     setSelectedMood(null);
     setSearchQuery('');
@@ -321,7 +308,6 @@ export default function ProductsV2Client({
       <HeroFlavourWheel
         items={heroWheelItems}
         onSeeAllCategory={handleSeeAllFromHero}
-        onScrollNext={handleScrollToNextSection}
       />
 
       <MoodPickerBar

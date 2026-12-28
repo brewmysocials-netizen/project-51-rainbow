@@ -45,17 +45,11 @@
    ========================================================================== */
 .wheelHero {
   --wheel-nav-offset: 130px;
-  --wheel-scroll-h: 54px;
-  --wheel-max-h: max(
-    255px,
-    calc(100svh - var(--wheel-nav-offset) - var(--wheel-scroll-h) - 10px)
-  );
-  --wheel-arch-w: min(98vw, calc(var(--wheel-max-h) * 2));
 
   position: relative;
   width: 100%;
   min-height: calc(100svh - var(--wheel-nav-offset));
-  padding: 6px 0 0;
+  padding: 0;
   background-color: var(--v2-cream);
   display: flex;
   flex-direction: column;
@@ -67,7 +61,7 @@
   position: relative;
   width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(12px, 2vw, 32px);
+  padding: 0;
   outline: none;
   touch-action: pan-y;
   user-select: none;
@@ -79,7 +73,6 @@
 
 .wheelStageShell:focus-visible {
   box-shadow: inset 0 0 0 3px var(--v2-purple);
-  border-radius: 18px;
 }
 
 .wheelVisualWrap {
@@ -87,12 +80,13 @@
   width: 100%;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   overflow: hidden;
 }
 
-.wheelBackdropWrap {
-  position: relative;
-  width: var(--wheel-arch-w);
+.wheelDesktopArchWrap {
+  display: block;
+  width: 100%;
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -104,13 +98,92 @@
   overflow: hidden;
 }
 
+.wheelPortraitArchWrap {
+  display: none;
+  flex-direction: column;
+  width: calc(100% - 8px);
+  height: calc(100svh - var(--wheel-nav-offset) - 8px);
+  min-height: 460px;
+  pointer-events: none;
+}
+
+.wheelPortraitDomeSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.wheelPortraitLegs {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 120px;
+  margin-top: -2px;
+  display: grid;
+  grid-template-columns: 5% 10.67% 6% 56.66% 6% 10.67% 5%;
+}
+
+.legPurple {
+  background-color: #6D5686;
+}
+
+.legOrange {
+  background-color: #F1592B;
+}
+
+.legSand {
+  background-color: #F6E9D5;
+}
+
+.legCream {
+  background-color: #FFFCEE;
+}
+
+/* SVG Transform Origins + Initial SSR Visibility Classes (zero first-load pileup) */
+.svgRimDesktopOrigin,
+.svgDesktopArcOrigin {
+  transform-box: view-box;
+  transform-origin: 720px 760px;
+}
+
+.svgPortraitArcOrigin {
+  transform-box: view-box;
+  transform-origin: 300px 310px;
+}
+
+.ssrArcHidden,
+.ssrCountHidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ssrArcCenter,
+.ssrCountCenter {
+  opacity: 1;
+  visibility: visible;
+  transform: rotate(0deg);
+}
+
+.ssrArcPrev {
+  opacity: 0.86;
+  visibility: visible;
+  transform: rotate(-46deg);
+}
+
+.ssrArcNext {
+  opacity: 0.86;
+  visibility: visible;
+  transform: rotate(46deg);
+}
+
 .wheelCupsStage {
   position: absolute;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: var(--wheel-arch-w);
-  height: 56%;
+  width: 100%;
+  height: 50%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -128,6 +201,33 @@
   justify-content: center;
   transform-origin: center bottom;
   will-change: transform, opacity;
+}
+
+.ssrSlotHidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ssrSlotCenter {
+  opacity: 1;
+  visibility: visible;
+  z-index: 20;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ssrSlotPrev {
+  opacity: 0.86;
+  visibility: visible;
+  z-index: 14;
+  transform: translate3d(-21vw, -3px, 0) scale(0.56);
+}
+
+.ssrSlotNext {
+  opacity: 0.86;
+  visibility: visible;
+  z-index: 14;
+  transform: translate3d(21vw, -3px, 0) scale(0.56);
 }
 
 .wheelCupBtn {
@@ -157,141 +257,12 @@
   filter: drop-shadow(0 12px 18px rgba(40, 30, 25, 0.14));
 }
 
-.wheelBaselineRule {
-  position: relative;
-  width: min(64%, 640px);
-  height: 2px;
-  border-radius: 9999px;
-  background-color: rgba(109, 86, 134, 0.16);
-}
-
-.wheelCtaCol {
-  position: absolute;
-  right: clamp(12px, 2vw, 28px);
-  bottom: 14px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  max-width: 230px;
-}
-
-.wheelPrimaryCta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 11px 20px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--v2-purple);
-  background-color: var(--v2-purple);
-  color: #FFFCEE;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: center;
-  cursor: pointer;
-  white-space: normal;
-  box-shadow: 0 10px 22px rgba(109, 86, 134, 0.22);
-  transition: background-color 160ms ease, transform 160ms ease;
-}
-
-.wheelPrimaryCta:hover {
-  background-color: #56416E;
-  transform: translateY(-2px);
-}
-
-.wheelPrimaryCta:focus-visible {
-  outline: 3px solid var(--v2-orange);
-  outline-offset: 3px;
-}
-
-.wheelSecondaryCta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 10px 22px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--v2-purple);
-  background-color: var(--v2-cream);
-  color: var(--v2-purple);
-  font-size: 14.5px;
-  font-weight: 800;
-  line-height: 1.25;
-  text-decoration: none;
-  text-align: center;
-  white-space: nowrap;
-  transition: background-color 160ms ease, transform 160ms ease;
-}
-
-.wheelSecondaryCta:hover {
-  background-color: var(--v2-sand);
-  transform: translateY(-2px);
-}
-
-.wheelSecondaryCta:focus-visible {
-  outline: 3px solid var(--v2-orange);
-  outline-offset: 3px;
-}
-
 .wheelPreloadCache {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   opacity: 0.001;
-  pointer-events: none;
-}
-
-.wheelBottomBar {
-  position: relative;
-  z-index: 6;
-  width: 100%;
-  height: var(--wheel-scroll-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.scrollCueBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 16px;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
-  color: var(--v2-purple);
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  opacity: 0.88;
-  transform: translateY(0);
-  transition: opacity 240ms ease, transform 240ms ease, color 160ms ease;
-}
-
-.scrollCueBtn:hover {
-  color: var(--v2-orange);
-  opacity: 1;
-}
-
-.scrollCueBtn:focus-visible {
-  outline: 3px solid var(--v2-orange);
-  outline-offset: 2px;
-}
-
-.scrollCueHidden,
-.scrollCueHidden:hover {
-  color: var(--v2-purple);
-  opacity: 0;
-  transform: translateY(6px);
   pointer-events: none;
 }
 
@@ -1871,106 +1842,51 @@
   }
 }
 
-/* Portrait Tablet & Mid Screens: full-bleed wheel bands + tall centered treat + CTAs below */
-@media (max-width: 900px) and (min-height: 521px) {
-  .wheelHero {
-    --wheel-arch-w: min(132vw, calc((100svh - var(--wheel-nav-offset) - 150px) * 2));
+/* Portrait Tablets & Phones: show full U-arch top + both vertical sides inside screen + 3 products */
+@media (max-width: 900px) and (orientation: portrait) {
+  .wheelDesktopArchWrap {
+    display: none;
   }
 
-  .wheelStageShell {
-    justify-content: center;
-    padding-top: 12px;
+  .wheelPortraitArchWrap {
+    display: flex;
   }
 
   .wheelCupsStage {
-    width: 100%;
-    height: 62%;
+    width: calc(100% - 8px);
+    height: clamp(260px, 52svh, 490px);
   }
 
   .wheelCupSlot {
-    width: 31%;
+    width: 44%;
   }
 
-  .wheelCtaCol {
-    position: static;
-    max-width: none;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 26px;
+  .ssrSlotPrev {
+    transform: translate3d(-17.2vw, -2px, 0) scale(0.48);
   }
 
-  .wheelPrimaryCta {
-    white-space: nowrap;
+  .ssrSlotNext {
+    transform: translate3d(17.2vw, -2px, 0) scale(0.48);
   }
 }
 
-/* Short / Landscape Screens (e.g., 844x390 landscape phone): keep everything fitting without overlap */
+/* Very short landscape screens (e.g. 844x390): shrink arch height slightly instead of overlapping */
 @media (max-height: 520px) and (min-width: 601px) {
-  .wheelHero {
-    --wheel-scroll-h: 46px;
-    --wheel-max-h: clamp(238px, calc(100svh - var(--wheel-nav-offset) - 52px), 340px);
-    --wheel-arch-w: min(74vw, calc(var(--wheel-max-h) * 2));
+  .wheelDesktopArchWrap {
+    width: min(100%, calc((100svh - var(--wheel-nav-offset)) * 2.3));
+    min-width: 580px;
   }
 
-  .wheelCupSlot {
-    width: 24%;
-  }
-
-  .wheelCtaCol {
-    right: 14px;
-    bottom: 8px;
-    gap: 7px;
-    max-width: 195px;
-  }
-
-  .wheelPrimaryCta,
-  .wheelSecondaryCta {
-    min-height: 44px;
-    padding: 8px 14px;
-    font-size: 13px;
+  .wheelCupsStage {
+    width: min(100%, calc((100svh - var(--wheel-nav-offset)) * 2.3));
+    min-width: 580px;
+    height: 46%;
   }
 }
 
 @media (max-width: 600px) {
   .wheelHero {
     --wheel-nav-offset: 104px;
-    --wheel-scroll-h: 48px;
-    --wheel-arch-w: 150vw;
-    padding-top: 8px;
-  }
-
-  .wheelStageShell {
-    padding: 0 12px;
-    justify-content: center;
-  }
-
-  .wheelCupsStage {
-    width: 100%;
-    height: 70%;
-  }
-
-  .wheelCupSlot {
-    width: clamp(205px, 60vw, 260px);
-  }
-
-  .wheelBaselineRule {
-    width: 72%;
-  }
-
-  .wheelCtaCol {
-    position: static;
-    max-width: none;
-    margin-top: 20px;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .wheelPrimaryCta,
-  .wheelSecondaryCta {
-    width: min(100%, 300px);
-    white-space: normal;
   }
 
   .stickyBarWrap {
@@ -2168,9 +2084,6 @@
     transform: none !important;
   }
 
-  .wheelPrimaryCta,
-  .wheelSecondaryCta,
-  .scrollCueBtn,
   .stickyBarWrap,
   .glidingPill,
   .railArrowBtn,
