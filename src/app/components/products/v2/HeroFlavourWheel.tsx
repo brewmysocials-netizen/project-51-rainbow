@@ -1,10 +1,23 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Image from 'next/image';
 import { ProductCategory } from '@/data/categories';
 import { Product } from '@/data/products';
 import styles from './ProductsV2.module.css';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+const BOTTOM_RIM_PHRASE = "Scoop happiness \u2726 Surat's own since 1980";
+const BOTTOM_RIM_REPEAT_COUNT = 7;
 
 // Pause duration (ms) between automatic category steps (360 / 13 deg per step).
 const AUTO_TURN_INTERVAL_MS = 2000;
@@ -25,7 +38,9 @@ const SAND_RING_DIRECTION = 1; // Inner sand ring & flavour counts move RIGHT (c
 // Ring rotation speeds & angular spread constants.
 const PURPLE_RING_SPEED_DEG_PER_SEC = 6; // Slow continuous clockwise turn for outer purple ring
 const PURPLE_RING_DRAG_COUPLING = 0.28; // Additional purple follow ratio during drag, swipe & key turns
-const ORANGE_DESKTOP_SPREAD = 1.66; // Flank spread keeping adjacent desktop titles legible above horizon
+const BOTTOM_RIM_SCROLL_DIRECTION = 1; // +1 scrolls bottom purple motto rightwards with the outer ring
+const BOTTOM_RIM_SPEED_PX_PER_SEC = 48; // Gentle rightwards marquee speed matching the outer purple ring
+const ORANGE_DESKTOP_SPREAD = 1.52; // Flank spread keeping long adjacent titles clear of bottom rim on 1366px
 const ORANGE_PORTRAIT_SPREAD = 1.25;
 const SAND_DESKTOP_SPREAD = 1.4; // Flavour count step spread opposite the category ring
 const SAND_PORTRAIT_SPREAD = 1.15;
@@ -138,7 +153,18 @@ export default function HeroFlavourWheel({
 }: HeroFlavourWheelProps) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const visualWrapRef = useRef<HTMLDivElement>(null);
   const cupsStageRef = useRef<HTMLDivElement>(null);
+
+  const dAbovePurpleRectRef = useRef<SVGRectElement>(null);
+  const dAboveOrangeRectRef = useRef<SVGRectElement>(null);
+  const dAboveSandRectRef = useRef<SVGRectElement>(null);
+  const dBottomPurpleBarRef = useRef<SVGRectElement>(null);
+  const dBottomOrangeBarRef = useRef<SVGRectElement>(null);
+  const dBottomSandBarRef = useRef<SVGRectElement>(null);
+
+  const rimMarqueeInnerRef = useRef<HTMLDivElement>(null);
+  const rimMarqueeTrackRef = useRef<HTMLDivElement>(null);
 
   const dRimGroupRef = useRef<SVGGElement>(null);
   const dRimPhraseRefs = useRef<(SVGGElement | null)[]>([]);
@@ -157,11 +183,12 @@ export default function HeroFlavourWheel({
 
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Single spring-driven angle for stepped rings + continuous angle accumulator for purple outer ring
+  // Single spring-driven angle for stepped rings + continuous angle accumulators for outer purple rims
   const angleRef = useRef(0);
   const velocityRef = useRef(0);
   const targetStepRef = useRef(0);
   const purpleIdleDegRef = useRef(0);
+  const bottomMarqueePxRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
 
@@ -294,7 +321,7 @@ export default function HeroFlavourWheel({
 
           const theta = ORANGE_RING_DIRECTION * stepDiff * (Math.PI / 6);
           const x = 2 * Math.sin(theta) * arcSpanX;
-          const y = -(1 - Math.cos(theta)) * (isPhone ? 6 : 10);
+          const y = isPortrait ? -(1 - Math.cos(theta)) * (isPhone ? 6 : 10) : 0;
           const sideMinScale = isPortrait ? 0.48 : 0.56;
           const scale = SHOW_SIDE_CUPS
             ? Math.max(sideMinScale, 1 - (1 - sideMinScale) * absStep)
@@ -337,6 +364,9 @@ export default function HeroFlavourWheel({
         angleRef.current = targetAngle;
         velocityRef.current = 0;
         syncVisualsFromAngle(targetAngle);
+        if (rimMarqueeInnerRef.current) {
+          rimMarqueeInnerRef.current.style.transform = 'translate3d(0px, 0px, 0px)';
+        }
         rafRef.current = null;
         return;
       }
@@ -345,7 +375,7 @@ export default function HeroFlavourWheel({
       lastFrameRef.current = now;
       const dt = Math.min(0.032, Math.max(0.001, rawDt));
 
-      // Outer purple ring spins slowly and continuously clockwise (RIGHT at top of arch)
+      // Outer purple ring & bottom purple rim scroll slowly rightwards (clockwise)
       const shouldSpinPurple =
         isAssetsReadyRef.current &&
         !isHoveredRef.current &&
@@ -358,6 +388,18 @@ export default function HeroFlavourWheel({
           (purpleIdleDegRef.current +
             PURPLE_RING_DIRECTION * PURPLE_RING_SPEED_DEG_PER_SEC * dt) %
           360;
+
+        const trackW = rimMarqueeTrackRef.current?.offsetWidth ?? 0;
+        if (trackW > 0 && rimMarqueeInnerRef.current) {
+          bottomMarqueePxRef.current =
+            (bottomMarqueePxRef.current +
+              BOTTOM_RIM_SCROLL_DIRECTION * BOTTOM_RIM_SPEED_PX_PER_SEC * dt) %
+            trackW;
+          const shiftX = bottomMarqueePxRef.current - trackW;
+          rimMarqueeInnerRef.current.style.transform = `translate3d(${shiftX.toFixed(
+            2
+          )}px, 0px, 0px)`;
+        }
       }
 
       // Sub-step integration keeps overshoot identical across 60Hz/120Hz displays
@@ -408,8 +450,50 @@ export default function HeroFlavourWheel({
     [total, ensureLoopRunning]
   );
 
-  // Sync nav + drip offset & wheel geometry cleanly from mount & resize
-  useEffect(() => {
+  // Sync nav + lowest drip offset & desktop mitered bottom rim geometry cleanly
+  const syncDesktopBottomRim = useCallback(() => {
+    const wrap = visualWrapRef.current;
+    if (!wrap || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
+
+    const scale = wrap.clientWidth / 1440;
+    const vbBottom = wrap.clientHeight / scale;
+    const isCompactRim = window.innerHeight <= 520 || window.innerWidth <= 900;
+    const purpleH = (isCompactRim ? 18 : 28) / scale;
+    const orangeH = (isCompactRim ? 9 : 20) / scale;
+    const sandH = (isCompactRim ? 5 : 8) / scale;
+
+    const yPurpleTop = Math.max(220, vbBottom - purpleH);
+    const yOrangeTop = Math.max(210, yPurpleTop - orangeH);
+    const ySandTop = Math.max(200, yOrangeTop - sandH);
+
+    dAbovePurpleRectRef.current?.setAttribute('height', yPurpleTop.toFixed(2));
+    dAboveOrangeRectRef.current?.setAttribute('height', yOrangeTop.toFixed(2));
+    dAboveSandRectRef.current?.setAttribute('height', ySandTop.toFixed(2));
+
+    if (dBottomPurpleBarRef.current) {
+      dBottomPurpleBarRef.current.setAttribute('y', yPurpleTop.toFixed(2));
+      dBottomPurpleBarRef.current.setAttribute(
+        'height',
+        Math.max(10, vbBottom - yPurpleTop + 12).toFixed(2)
+      );
+    }
+    if (dBottomOrangeBarRef.current) {
+      dBottomOrangeBarRef.current.setAttribute('y', yOrangeTop.toFixed(2));
+      dBottomOrangeBarRef.current.setAttribute(
+        'height',
+        (yPurpleTop - yOrangeTop + 2).toFixed(2)
+      );
+    }
+    if (dBottomSandBarRef.current) {
+      dBottomSandBarRef.current.setAttribute('y', ySandTop.toFixed(2));
+      dBottomSandBarRef.current.setAttribute(
+        'height',
+        (yOrangeTop - ySandTop + 2).toFixed(2)
+      );
+    }
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
     const syncNavOffset = () => {
       const heroEl = heroRef.current;
       const hdr = document.querySelector<HTMLElement>('header');
@@ -435,20 +519,29 @@ export default function HeroFlavourWheel({
       heroEl.style.setProperty('--wheel-drip-overhang', `${dripOverhang}px`);
     };
 
-    syncNavOffset();
-    syncVisualsFromAngle(angleRef.current);
-
-    const handleResize = () => {
+    const syncLayout = () => {
       syncNavOffset();
+      syncDesktopBottomRim();
       syncVisualsFromAngle(angleRef.current);
     };
 
-    window.addEventListener('resize', handleResize);
+    syncLayout();
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' && visualWrapRef.current
+        ? new ResizeObserver(syncLayout)
+        : null;
+    if (ro && visualWrapRef.current) {
+      ro.observe(visualWrapRef.current);
+    }
+
+    window.addEventListener('resize', syncLayout);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', syncLayout);
+      ro?.disconnect();
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [syncVisualsFromAngle]);
+  }, [syncDesktopBottomRim, syncVisualsFromAngle]);
 
   // Wait for fonts & the first 3 eager images (prev, center, next) before starting auto-turn
   useEffect(() => {
@@ -722,8 +815,8 @@ export default function HeroFlavourWheel({
         onPointerUp={handlePointerFinish}
         onPointerCancel={handlePointerFinish}
       >
-        <div className={styles.wheelVisualWrap}>
-          {/* 1A. Desktop / Landscape Wide Arch (outer ring starts 32px below drip, hits both edges, legs end level) */}
+        <div ref={visualWrapRef} className={styles.wheelVisualWrap}>
+          {/* 1A. Desktop / Landscape Wide Arch with layered mitered bottom rim (8px sand / 20px orange / 28px purple) */}
           <div className={styles.wheelDesktopArchWrap} aria-hidden="true">
             <svg
               viewBox="0 0 1440 920"
@@ -752,36 +845,101 @@ export default function HeroFlavourWheel({
                 <clipPath id="wheel-d-upper-clip">
                   <rect x="0" y="0" width="1440" height="920" />
                 </clipPath>
+                <clipPath id="wheel-d-above-purple">
+                  <rect ref={dAbovePurpleRectRef} x="0" y="0" width="1440" height="534" />
+                </clipPath>
+                <clipPath id="wheel-d-above-orange">
+                  <rect ref={dAboveOrangeRectRef} x="0" y="0" width="1440" height="514" />
+                </clipPath>
+                <clipPath id="wheel-d-above-sand">
+                  <rect ref={dAboveSandRectRef} x="0" y="0" width="1440" height="506" />
+                </clipPath>
+                <clipPath id="wheel-d-in-orange">
+                  <rect
+                    x={D_CX - D_R_ORANGE}
+                    y={D_CY}
+                    width={D_R_ORANGE * 2}
+                    height="200"
+                  />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} />
+                </clipPath>
+                <clipPath id="wheel-d-in-sand">
+                  <rect
+                    x={D_CX - D_R_SAND}
+                    y={D_CY}
+                    width={D_R_SAND * 2}
+                    height="200"
+                  />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_SAND} />
+                </clipPath>
               </defs>
 
               <g clipPath="url(#wheel-d-upper-clip)">
-                {/* Concentric dome rings plus crisp straight extensions below horizon for tall desktop screens */}
-                <rect x="0" y={D_CY} width="1440" height="120" fill="#6D5686" />
+                {/* Outer purple arch + edge-to-edge bottom purple band */}
+                <rect x="0" y={D_CY} width="1440" height="200" fill="#6D5686" />
                 <circle cx={D_CX} cy={D_CY} r={D_R_PURPLE} fill="#6D5686" />
                 <rect
-                  x={D_CX - D_R_ORANGE}
-                  y={D_CY}
-                  width={D_R_ORANGE * 2}
-                  height="120"
-                  fill="#F1592B"
+                  ref={dBottomPurpleBarRef}
+                  x="0"
+                  y="534"
+                  width="1440"
+                  height="390"
+                  fill="#6D5686"
                 />
-                <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} fill="#F1592B" />
-                <rect
-                  x={D_CX - D_R_SAND}
-                  y={D_CY}
-                  width={D_R_SAND * 2}
-                  height="120"
-                  fill="#F6E9D5"
-                />
-                <circle cx={D_CX} cy={D_CY} r={D_R_SAND} fill="#F6E9D5" />
-                <rect
-                  x={D_CX - D_R_CREAM}
-                  y={D_CY}
-                  width={D_R_CREAM * 2}
-                  height="120"
-                  fill="#FFFCEE"
-                />
-                <circle cx={D_CX} cy={D_CY} r={D_R_CREAM} fill="#FFFCEE" />
+
+                {/* Orange arch + seamless mitered orange bottom bar */}
+                <g clipPath="url(#wheel-d-above-purple)">
+                  <rect
+                    x={D_CX - D_R_ORANGE}
+                    y={D_CY}
+                    width={D_R_ORANGE * 2}
+                    height="200"
+                    fill="#F1592B"
+                  />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} fill="#F1592B" />
+                  <rect
+                    ref={dBottomOrangeBarRef}
+                    x="0"
+                    y="514"
+                    width="1440"
+                    height="22"
+                    fill="#F1592B"
+                    clipPath="url(#wheel-d-in-orange)"
+                  />
+                </g>
+
+                {/* Sand arch + seamless mitered sand top rim */}
+                <g clipPath="url(#wheel-d-above-orange)">
+                  <rect
+                    x={D_CX - D_R_SAND}
+                    y={D_CY}
+                    width={D_R_SAND * 2}
+                    height="200"
+                    fill="#F6E9D5"
+                  />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_SAND} fill="#F6E9D5" />
+                  <rect
+                    ref={dBottomSandBarRef}
+                    x="0"
+                    y="506"
+                    width="1440"
+                    height="10"
+                    fill="#F6E9D5"
+                    clipPath="url(#wheel-d-in-sand)"
+                  />
+                </g>
+
+                {/* Inner cream clipped cleanly flat along the top edge of the sand bottom rim */}
+                <g clipPath="url(#wheel-d-above-sand)">
+                  <rect
+                    x={D_CX - D_R_CREAM}
+                    y={D_CY}
+                    width={D_R_CREAM * 2}
+                    height="200"
+                    fill="#FFFCEE"
+                  />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_CREAM} fill="#FFFCEE" />
+                </g>
 
                 <g ref={dRimGroupRef} className={styles.svgRimDesktopOrigin}>
                   {RIM_PHRASES.map((phrase, idx) => (
@@ -997,15 +1155,31 @@ export default function HeroFlavourWheel({
               </g>
             </svg>
 
-            {/* Straight vertical band extensions connecting seamlessly to bottom edge */}
-            <div className={styles.wheelPortraitLegs}>
-              <span className={styles.legPurple} />
-              <span className={styles.legOrange} />
-              <span className={styles.legSand} />
-              <span className={styles.legCream} />
-              <span className={styles.legSand} />
-              <span className={styles.legOrange} />
-              <span className={styles.legPurple} />
+            {/* Seamless unified concentric legs & 32px bottom rim (zero CSS-grid corner step) */}
+            <div className={styles.wheelPortraitTunnel}>
+              <div className={styles.pTunnelOrange} />
+              <div className={styles.pTunnelSand} />
+              <div className={styles.pTunnelCream} />
+            </div>
+          </div>
+
+          {/* 1C. Decorative edge-to-edge scrolling motto along the bottom purple band */}
+          <div className={styles.rimMarqueeOverlay} aria-hidden="true">
+            <div ref={rimMarqueeInnerRef} className={styles.rimMarqueeInner}>
+              <div ref={rimMarqueeTrackRef} className={styles.rimMarqueeTrack}>
+                {Array.from({ length: BOTTOM_RIM_REPEAT_COUNT }).map((_, i) => (
+                  <span key={`rim-a-${i}`} className={styles.rimMarqueePhrase}>
+                    {BOTTOM_RIM_PHRASE}
+                  </span>
+                ))}
+              </div>
+              <div className={styles.rimMarqueeTrack}>
+                {Array.from({ length: BOTTOM_RIM_REPEAT_COUNT }).map((_, i) => (
+                  <span key={`rim-b-${i}`} className={styles.rimMarqueePhrase}>
+                    {BOTTOM_RIM_PHRASE}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
