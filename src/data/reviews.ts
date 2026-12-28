@@ -2,7 +2,7 @@ export interface CustomerReview {
   quote: string;
   name: string;
   area: string;
-  image: string; // Base path without extension for .webm / .mp4 / -poster.webp
+  frames: [string, string, string];
   alt: string;
 }
 
@@ -12,45 +12,45 @@ export interface CustomerReview {
  */
 export const REVIEWS: CustomerReview[] = [
   {
-    quote: 'The kunafa brownie made our catch-up extra special. Warm, rich, and perfect to share with a friend.',
-    name: 'TODO',
-    area: 'TODO',
-    image: '/home/review-1',
-    alt: 'Two smiling friends enjoying a kunafa brownie bowl in a 51 Rainbow cup',
-  },
-  {
-    quote: 'A lovely treat to share on a relaxed afternoon. We both found a flavour to love, and we’ll be back.',
-    name: 'TODO',
-    area: 'TODO',
-    image: '/home/review-2',
-    alt: 'Senior couple sitting together enjoying faloodas in 51 Rainbow cups',
-  },
-  {
-    quote: 'Our sweet stop after a long day—those scoops hit the spot. A lovely place for a dessert date and a few laughs.',
-    name: 'TODO',
-    area: 'TODO',
-    image: '/home/review-3',
-    alt: 'Young couple sharing a cup of rolled mango ice cream from 51 Rainbow',
-  },
-  {
     quote: 'Great chocolate drinks and even better company. The perfect place to recharge and catch up with friends.',
     name: 'TODO',
     area: 'TODO',
-    image: '/home/review-4',
-    alt: 'Three smiling friends walking with chocolate chip thickshakes from 51 Rainbow',
+    frames: ['/home/review/bf1.png', '/home/review/bf2.png', '/home/review/bf3.png'],
+    alt: 'Group of three boys walking with chocolate chip thickshakes from 51 Rainbow',
   },
   {
     quote: 'The kids loved choosing their own treats. A sweet little family outing with smiles all around.',
     name: 'TODO',
     area: 'TODO',
-    image: '/home/review-5',
-    alt: 'Mother sharing strawberry and cookies and cream shake bottles with her two children',
+    frames: ['/home/review/cf1.png', '/home/review/cf2.png', '/home/review/cf3.png'],
+    alt: 'Mother sharing 51 Rainbow treats with her two smiling kids',
+  },
+  {
+    quote: 'Our sweet stop after a long day—those scoops hit the spot. A lovely place for a dessert date and a few laughs.',
+    name: 'TODO',
+    area: 'TODO',
+    frames: ['/home/review/cp1.png', '/home/review/cp2.png', '/home/review/cp3.png'],
+    alt: 'Young couple sharing a dessert from 51 Rainbow',
+  },
+  {
+    quote: 'The kunafa brownie made our catch-up extra special. Warm, rich, and perfect to share with a friend.',
+    name: 'TODO',
+    area: 'TODO',
+    frames: ['/home/review/ff1.png', '/home/review/ff2.png', '/home/review/ff3.png'],
+    alt: 'Two smiling female friends enjoying a kunafa brownie bowl in a 51 Rainbow cup',
   },
   {
     quote: 'Everyone found a favourite at the table. Our whole family left happy and already planning a return.',
     name: 'TODO',
     area: 'TODO',
-    image: '/home/review-6',
-    alt: 'Multi-generational family smiling together with 51 Rainbow shakes and rolled ice cream',
+    frames: ['/home/review/fm1.png', '/home/review/fm2.png', '/home/review/fm3.png'],
+    alt: 'Full family smiling together with 51 Rainbow shakes and ice cream',
+  },
+  {
+    quote: 'A lovely treat to share on a relaxed afternoon. We both found a flavour to love, and we’ll be back.',
+    name: 'TODO',
+    area: 'TODO',
+    frames: ['/home/review/oc1.png', '/home/review/oc2.png', '/home/review/oc3.png'],
+    alt: 'Older couple enjoying faloodas together in 51 Rainbow cups',
   },
 ];

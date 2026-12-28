@@ -40,6 +40,9 @@ const TICK = 44; // px between the marks on the belt
 /** Logo on the closed shutter */
 const CARD_LOGO = '/home/hero/parlour/logo-card.png';
 
+/** Persists for the current page load only: resets to false on full page reload. */
+let shutterOpenedThisLoad = false;
+
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -358,14 +361,25 @@ function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Con
     else draw();
   }
 
-  /** The shutter follows the scroll, then holds the open hero pinned for ~2 more scrolls before releasing. */
+  /** The shutter follows the scroll once per page load, then holds open for ~2 more scrolls. */
   const travelPx = () => track.offsetHeight - root.offsetHeight;
   const shutterOpenPx = () => Math.min(travelPx(), root.offsetHeight * 0.44);
   function roll() {
+    if (shutterOpenedThisLoad) {
+      door.style.transform = 'translateY(-101%)';
+      door.style.display = 'none';
+      open = true;
+      door.inert = true;
+      return;
+    }
     const f = clamp(-track.getBoundingClientRect().top / Math.max(1, shutterOpenPx()));
     door.style.transform = `translateY(${-101 * f}%)`;
     open = f > 0.8;
     door.inert = open;
+    if (f >= 0.98) {
+      shutterOpenedThisLoad = true;
+      door.style.display = 'none';
+    }
   }
 
   DESSERTS.forEach((d) => PARTS.forEach((part) => { new Image().src = `/home/hero/parlour/${d.id}-${part}.webp`; }));
@@ -400,24 +414,23 @@ export default function HeroSection() {
   const trackRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls | null>(null);
-  const [running, setRunning] = useState(true);
+  const [alreadyOpened, setAlreadyOpened] = useState(false);
 
   useEffect(() => {
     if (!trackRef.current || !rootRef.current) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (shutterOpenedThisLoad) setAlreadyOpened(true);
     const parlour = startParlour(trackRef.current, rootRef.current, calm);
     controls.current = parlour;
-    setRunning(!calm);
     return parlour.stop;
   }, []);
 
-  const toggle = () => {
-    controls.current?.setRunning(!running);
-    setRunning(!running);
-  };
-
   return (
-    <section ref={trackRef} className={styles.track} aria-label="51 Rainbow parlour">
+    <section
+      ref={trackRef}
+      className={`${styles.track} ${alreadyOpened ? styles.trackOpened : ''}`}
+      aria-label="51 Rainbow parlour"
+    >
       <div ref={rootRef} className={styles.hero}>
         <h1 className={styles.srOnly}>51 Rainbow Ice Cream, from Surat since 1980</h1>
 
@@ -472,11 +485,6 @@ export default function HeroSection() {
           <div className={styles.actions}>
             <Link href="/product">See the full menu</Link>
             <Link href="/storelocator">Find a parlour</Link>
-            <button type="button" className={styles.pause} onClick={toggle} aria-label={running ? 'Pause the machine' : 'Start the machine'}>
-              <svg viewBox="0 0 14 14" aria-hidden="true">
-                <path d={running ? 'M2 1h3.5v12H2zM8.5 1H12v12H8.5z' : 'M3 1l10 6-10 6z'} />
-              </svg>
-            </button>
           </div>
         </div>
 

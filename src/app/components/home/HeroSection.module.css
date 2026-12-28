@@ -1,5 +1,6 @@
 /* Extra height = shutter roll distance (44svh) + pinned open hold (~2 more scrolls) before next section */
 .track { position: relative; height: 182svh; min-height: 980px; }
+.trackOpened { height: 100svh; min-height: 540px; }
 .hero {
   /* These three are set by HeroSection.tsx when the hero is measured */
   --counter: 130px;
@@ -99,10 +100,6 @@
 .actions a:first-child { background: var(--brand-purple); color: var(--brand-cream); }
 .actions a:hover { border-color: var(--brand-black); background: var(--brand-black); color: var(--brand-cream); }
 
-.hero .pause { display: grid; flex: none; place-items: center; width: 50px; height: 50px; border: 2px solid var(--brand-purple); border-radius: 50%; }
-.hero .pause:hover { background: var(--brand-sand); }
-.pause svg { width: 15px; fill: var(--brand-purple); }
-
 .hero .door {
   position: absolute;
   inset: 0;
@@ -137,7 +134,6 @@
   .awning i:nth-child(n + 10) { display: none; }
   .actions { gap: 6px; padding: 6px; font-size: 15px; }
   .actions a { padding: 10px 13px; }
-  .hero .pause { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lever { transition: none; }

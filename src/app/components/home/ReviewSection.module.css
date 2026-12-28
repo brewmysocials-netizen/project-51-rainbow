@@ -84,6 +84,7 @@
   line-height: 0;
 }
 
+/* Instant GIF-like frame flip with zero crossfade */
 .peopleMedia {
   position: absolute;
   inset: 0;
@@ -91,7 +92,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center;
+  object-position: bottom center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.peopleFrameActive {
+  opacity: 1;
 }
 
 /* Mobile: heading, quote, people */
@@ -112,17 +119,9 @@
   }
 
   .peopleCol {
-    position: static;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .peopleMedia {
-    position: static;
-    width: 100%;
-    height: auto;
-    max-width: 400px;
-    max-height: 380px;
+    position: relative;
+    width: min(100%, 380px);
+    height: clamp(260px, 72vw, 360px);
+    margin-inline: auto;
   }
 }

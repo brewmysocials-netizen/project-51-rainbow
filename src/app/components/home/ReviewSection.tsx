@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import { REVIEWS } from '@/data/reviews';
 import styles from './ReviewSection.module.css';
 
-const AUTO_ADVANCE_MS = 7000;
+const REVIEW_DURATION_MS = 3600; // 3-4 seconds per review
+const FRAME_INTERVAL_MS = 400;   // Cycles the 3 frames repeatedly like a GIF
 
 export default function ReviewSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [frameIndex, setFrameIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -22,17 +24,42 @@ export default function ReviewSection() {
     return () => mq.removeEventListener('change', apply);
   }, []);
 
+  // Preload the next review's 3 frames so transitions are instant with no flash
+  useEffect(() => {
+    const nextReview = REVIEWS[(activeIndex + 1) % count];
+    nextReview.frames.forEach((src) => {
+      const img = new window.Image();
+      img.src = src;
+    });
+  }, [activeIndex, count]);
+
+  // Cycle reviews every 3.6 seconds (resets GIF frame to 0 on each new review)
   useEffect(() => {
     if (hovered || reducedMotion) return;
     const id = window.setInterval(() => {
-      if (!document.hidden) setActiveIndex((i) => (i + 1) % count);
-    }, AUTO_ADVANCE_MS);
+      if (!document.hidden) {
+        setActiveIndex((i) => (i + 1) % count);
+        setFrameIndex(0);
+      }
+    }, REVIEW_DURATION_MS);
     return () => window.clearInterval(id);
   }, [hovered, reducedMotion, count]);
+
+  // Repeat the 3 frames of the active review rapidly like a GIF
+  useEffect(() => {
+    if (hovered || reducedMotion) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setFrameIndex((f) => (f + 1) % activeReview.frames.length);
+      }
+    }, FRAME_INTERVAL_MS);
+    return () => window.clearInterval(id);
+  }, [hovered, reducedMotion, activeReview.frames.length]);
 
   const showName = activeReview.name && activeReview.name !== 'TODO';
   const showArea = activeReview.area && activeReview.area !== 'TODO';
   const hasAttribution = showName || showArea;
+  const shownFrame = reducedMotion ? 0 : frameIndex;
 
   return (
     <section
@@ -64,30 +91,17 @@ export default function ReviewSection() {
         </div>
 
         <div className={styles.peopleCol}>
-          {reducedMotion ? (
+          {activeReview.frames.map((src, idx) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              key={activeReview.image}
-              src={`${activeReview.image}-poster.webp`}
-              alt={activeReview.alt}
-              className={styles.peopleMedia}
+              key={src}
+              src={src}
+              alt={idx === shownFrame ? activeReview.alt : ''}
+              aria-hidden={idx !== shownFrame}
+              draggable={false}
+              className={`${styles.peopleMedia} ${idx === shownFrame ? styles.peopleFrameActive : ''}`}
             />
-          ) : (
-            <video
-              key={activeReview.image}
-              className={styles.peopleMedia}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster={`${activeReview.image}-poster.webp`}
-              aria-label={activeReview.alt}
-            >
-              <source src={`${activeReview.image}.webm`} type="video/webm" />
-              <source src={`${activeReview.image}.mp4`} type="video/mp4" />
-            </video>
-          )}
+          ))}
         </div>
       </div>
     </section>
