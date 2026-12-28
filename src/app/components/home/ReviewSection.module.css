@@ -1,9 +1,7 @@
 .section {
-  background: var(--brand-sand);
+  background: var(--brand-cream);
   color: var(--brand-purple);
-  padding-top: clamp(72px, 9vw, 136px);
-  /* People sit directly on the top edge of the checkerboard below with zero gap */
-  padding-bottom: 0;
+  padding-block: clamp(72px, 9vw, 136px);
   overflow: hidden;
 }
 
@@ -13,11 +11,14 @@
   display: grid;
   grid-template-columns: 55fr 45fr;
   gap: clamp(24px, 4vw, 56px);
-  align-items: end;
+  align-items: stretch;
 }
 
 .copyCol {
-  padding-bottom: clamp(56px, 7vw, 104px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 0;
 }
 
 .title {
@@ -46,7 +47,7 @@
 }
 
 .quoteBlock {
-  margin-top: clamp(28px, 3.5vw, 44px);
+  margin-top: clamp(24px, 3vw, 36px);
   min-height: 140px;
 }
 
@@ -76,102 +77,33 @@
   font-weight: 500;
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: clamp(24px, 3vw, 36px);
-}
-
-.controlBtn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid var(--brand-purple);
-  background: transparent;
-  color: var(--brand-purple);
-  cursor: pointer;
-  transition: background 180ms ease, color 180ms ease;
-}
-
-.controlBtn:hover {
-  background: var(--brand-purple);
-  color: var(--brand-cream);
-}
-
-.controlBtn:focus-visible,
-.pauseBtn:focus-visible {
-  outline: 3px solid var(--brand-purple);
-  outline-offset: 3px;
-}
-
-.controlBtn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.pauseBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 2px solid var(--brand-purple);
-  background: transparent;
-  color: var(--brand-purple);
-  font-family: var(--font-recoleta-full), Georgia, serif;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 180ms ease, color 180ms ease;
-}
-
-.pauseBtn:hover {
-  background: var(--brand-purple);
-  color: var(--brand-cream);
-}
-
-.pauseBtn svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-}
-
+/* Matches the exact combined height of the heading + quote column */
 .peopleCol {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  align-self: end;
+  position: relative;
+  min-height: 0;
   line-height: 0;
 }
 
 .peopleMedia {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 540px;
-  height: auto;
-  max-height: 520px;
+  height: 100%;
   object-fit: contain;
-  object-position: bottom center;
+  object-position: center;
 }
 
-/* Mobile: heading, quote, controls, people */
+/* Mobile: heading, quote, people */
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
+    text-align: center;
   }
 
   .copyCol {
+    align-items: center;
     padding-bottom: 0;
   }
 
@@ -179,15 +111,18 @@
     min-height: 0;
   }
 
+  .peopleCol {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .peopleMedia {
+    position: static;
+    width: 100%;
+    height: auto;
     max-width: 400px;
     max-height: 380px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .controlBtn,
-  .pauseBtn {
-    transition: none;
   }
 }

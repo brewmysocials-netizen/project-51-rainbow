@@ -1,5 +1,4 @@
 import HeroSection from '@/app/components/home/HeroSection';
-import ProductSection from '@/app/components/home/ProductSection';
 import StorySection from '@/app/components/home/StorySection';
 import BentoGridSection from '@/app/components/home/BentoGridSection';
 import SuratMapSection from '@/app/components/home/SuratMapSection';
@@ -12,12 +11,11 @@ export default function Page() {
     <div className={styles.page}>
       <main>
         <HeroSection />
-        <ProductSection />
         <StorySection />
         <BentoGridSection />
-        <SuratMapSection />
         <ReviewSection />
         <FranchiseCtaSection />
+        <SuratMapSection />
       </main>
     </div>
   );

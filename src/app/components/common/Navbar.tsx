@@ -40,7 +40,7 @@ export default function Navbar() {
     const update = () => {
       setScrolled(window.scrollY > 80);
       if (isHome) {
-        const heroTrack = document.querySelector('main > [data-hero-track], main > section');
+        const heroTrack = document.querySelector('main > section');
         const pastHero = heroTrack
           ? heroTrack.getBoundingClientRect().bottom <= 140
           : window.scrollY > window.innerHeight - 140;

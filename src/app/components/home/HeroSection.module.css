@@ -1,16 +1,12 @@
-.track {
-  position: relative;
-  height: 170svh;
-}
-
+/* Extra height = shutter roll distance (44svh) + pinned open hold (~2 more scrolls) before next section */
+.track { position: relative; height: 182svh; min-height: 980px; }
 .hero {
   /* These three are set by HeroSection.tsx when the hero is measured */
-  --counter: 22px;
-  --machine-top: 94px;
+  --counter: 130px;
+  --machine-top: 106px;
   --u: 1;
   position: sticky;
   top: 0;
-  /* Full viewport height because the navbar is hidden while on the hero */
   height: 100svh;
   min-height: 540px;
   overflow: hidden;
@@ -24,7 +20,7 @@
 .hero button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .hero :focus-visible { outline: 3px solid var(--brand-black); outline-offset: 3px; box-shadow: 0 0 0 3px var(--brand-cream); }
 
-.awning { position: absolute; inset: -1px 0 auto; z-index: 7; display: flex; height: 74px; }
+.awning { position: absolute; inset: 0 0 auto; z-index: 9; display: flex; height: 84px; }
 .awning i { flex: 1; border-radius: 0 0 99px 99px; background: var(--brand-cream); }
 .awning i:nth-child(odd) { background: var(--brand-orange); }
 
@@ -66,74 +62,85 @@
 .sign span { font: 400 38px/1 var(--font-shrikhand), serif; }
 .sign i { position: absolute; bottom: 0; left: 0; width: 100%; height: 7px; background: var(--brand-purple); transform: scaleX(0); transform-origin: 0 0; }
 
+.boards { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(17 17 17 / 18%) 0 2px, rgb(255 252 238 / 8%) 2px 4px, transparent 4px 92px) 50% 0; }
+.shelf { position: absolute; max-width: none; height: auto; pointer-events: none; }
+
 .beam { position: absolute; left: 50%; background: var(--brand-cream); opacity: 0.2; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
 .flow { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 
 .hero .glass { position: absolute; top: 0; left: 0; z-index: 3; transform-origin: 50% 100%; will-change: transform; }
+.glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.glass i { position: absolute; right: -14%; bottom: -2.6%; left: -6%; z-index: -1; height: 6.5%; border-radius: 50%; background: radial-gradient(closest-side, var(--brand-black), transparent); opacity: 0.55; }
 .glass img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 
 .counter {
+  --check: calc(var(--counter) - 26px);
   position: absolute;
   inset: auto 0 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   height: var(--counter);
+  padding-top: 26px;
+  background: conic-gradient(var(--brand-orange) 25%, var(--brand-cream) 0 50%, var(--brand-orange) 0 75%, var(--brand-cream) 0) 50% 26px / var(--check) var(--check);
 }
 .belt {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   box-sizing: border-box;
-  height: 22px;
-  border-block: 3px solid var(--brand-sand);
-  background: linear-gradient(90deg, var(--brand-purple) 4px, var(--brand-sand) 0) 0 0 / 44px 22px;
+  height: 27px;
+  border-block: 4px solid var(--brand-sand);
+  background: linear-gradient(90deg, var(--brand-purple) 4px, var(--brand-sand) 0) 0 0 / 44px 27px;
 }
+.actions { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 99px; background: var(--brand-cream); }
+.actions a { padding: 12px 24px; border: 2px solid var(--brand-purple); border-radius: 99px; color: var(--brand-purple); text-decoration: none; white-space: nowrap; }
+.actions a:first-child { background: var(--brand-purple); color: var(--brand-cream); }
+.actions a:hover { border-color: var(--brand-black); background: var(--brand-black); color: var(--brand-cream); }
+
+.hero .pause { display: grid; flex: none; place-items: center; width: 50px; height: 50px; border: 2px solid var(--brand-purple); border-radius: 50%; }
+.hero .pause:hover { background: var(--brand-sand); }
+.pause svg { width: 15px; fill: var(--brand-purple); }
 
 .hero .door {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: 20;
   display: grid;
   place-items: center;
   width: 100%;
-  border-bottom: 16px solid var(--brand-cream);
-  background: repeating-linear-gradient(var(--brand-purple) 0 44px, var(--brand-orange) 44px 88px);
+  border-bottom: 18px solid var(--brand-purple);
+  background: repeating-linear-gradient(var(--brand-orange) 0 70px, var(--brand-purple) 70px 78px);
   will-change: transform;
-  transform: translate3d(0, 0, 0);
 }
-.hero[data-open] .door { transform: translate3d(0, -100%, 0); }
-.doorBox {
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 3vw, 38px) clamp(32px, 4vw, 56px);
-  border-radius: 28px;
-  background: var(--brand-cream);
-}
-.doorBox img {
-  display: block;
-  width: min(56vw, 285px);
-  height: auto;
-  object-fit: contain;
-}
-.scrollPrompt {
+.card { display: grid; place-items: center; width: min(74vw, 497px); aspect-ratio: 497 / 388; border-radius: 36px; background: var(--brand-cream); }
+.card img { display: block; width: 75%; height: auto; }
+.hint {
   position: absolute;
-  bottom: clamp(28px, 4.5vh, 48px);
+  bottom: 48px;
   left: 50%;
-  transform: translateX(-50%);
-  padding: 10px 26px;
-  border-radius: 999px;
+  padding: 13px 32px;
+  border-radius: 99px;
   background: var(--brand-cream);
-  color: var(--brand-purple);
-  font: 400 clamp(18px, 1.8vw, 24px)/1.2 var(--font-shrikhand), serif;
+  font: 400 clamp(22px, 1.7vw, 32px)/1.1 var(--font-shrikhand), serif;
   white-space: nowrap;
+  transform: translateX(-50%);
+  animation: nudge 1.6s ease-in-out infinite alternate;
 }
+@keyframes nudge { to { transform: translate(-50%, -10px); } }
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 860px) {
   .awning { height: 60px; }
   .awning i:nth-child(n + 10) { display: none; }
+  .actions { gap: 6px; padding: 6px; font-size: 15px; }
+  .actions a { padding: 10px 13px; }
+  .hero .pause { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track { height: 100svh; }
-  .hero .door, .lever { transition: none; }
+  .lever { transition: none; }
+  .hint { animation: none; }
   .hero[data-pouring] .machine { animation: none; }
 }

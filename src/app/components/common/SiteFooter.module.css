@@ -1,15 +1,13 @@
 .footer {
   width: 100%;
-  background: var(--brand-cream);
+  background: #fffcee;
   color: #281e19;
-  position: relative;
-  z-index: 1;
 }
 
 .brandStage {
   position: relative;
   display: flex;
-  height: clamp(210px, 24vw, 300px);
+  height: clamp(230px, 24vw, 300px);
   justify-content: center;
   overflow: hidden;
   padding: clamp(52px, 6vw, 72px) 12px 0;
@@ -19,7 +17,7 @@
 .brandLockup {
   position: relative;
   z-index: 1;
-  width: min(96vw, 1200px);
+  width: min(98vw, 1200px);
   text-align: center;
 }
 
@@ -27,12 +25,6 @@
   display: block;
   width: 100%;
   line-height: 0;
-}
-
-.brandLogo:focus-visible {
-  border-radius: 4px;
-  outline: 3px solid var(--brand-purple);
-  outline-offset: 4px;
 }
 
 .brandLogoImage {
@@ -64,7 +56,7 @@
 }
 
 .personCouple {
-  top: clamp(5px, 2vw, 10px);
+  top: clamp(10px, 2vw, 5px);
   left: 57%;
   width: clamp(78px, 10.4vw, 126px);
 }
@@ -75,124 +67,86 @@
   width: clamp(45px, 5.2vw, 70px);
 }
 
-/* Four-column Footer Navigation */
-
 .footerNav {
-  width: min(1240px, 100% - 40px);
-  margin-inline: auto;
-  padding-block: clamp(32px, 4vw, 52px);
-  border-top: 2px solid var(--brand-sand);
-  border-bottom: 2px solid var(--brand-sand);
+  display: flex;
+  flex-direction: column;
+  min-height: 82px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 2px solid rgba(40, 30, 25, 0.12);
+  margin-left: 75px;
+    margin-right: 75px;
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 40px);
+.footerLinkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px clamp(25px, 5vw, 50px);
 }
 
-.column {
-  min-width: 0;
-}
-
-.columnHeading {
-  margin: 0 0 12px;
-  color: var(--brand-purple);
-  font-family: var(--font-recoleta-full), Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.linkList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
+.footerLinkRowAdditional {
+  width: min(100%, 820px);
+  justify-content: space-between;
 }
 
 .footerLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
   color: #281e19;
-  font-family: var(--font-recoleta-full), Georgia, serif;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
   transition: color 160ms ease;
-}
-
-.emailLink {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  margin-top: 10px;
 }
 
 .footerLink:hover {
-  color: var(--brand-purple);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--brand-orange);
 }
 
-.footerLink:focus-visible {
-  border-radius: 4px;
-  outline: 3px solid var(--brand-purple);
-  outline-offset: 2px;
+.footerLink:focus-visible,
+.brandLogo:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 4px;
 }
-
-/* Legal Bar */
 
 .legalBar {
-  position: relative;
-  z-index: 2;
-  width: min(1240px, 100% - 40px);
-  margin-inline: auto;
   display: flex;
-  flex-wrap: wrap;
+  min-height: 40px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding-block: 20px 28px;
+  gap: 16px;
+  padding: 8px clamp(20px, 5vw, 48px);
   color: #705d50;
-  font-size: 14px;
-}
-
-.legalLinks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
+  font-size: 0.7rem;
 }
 
 .legalLink,
 .credit {
+  margin-top: 15px;
+    margin-bottom: 15px;
   color: #705d50;
-  font-family: var(--font-recoleta-full), Georgia, serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
-  margin: 0;
 }
 
 .legalLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
   text-decoration: none;
 }
 
 .legalLink:hover,
 .credit a:hover {
-  color: var(--brand-purple);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--brand-orange);
 }
 
 .legalLink:focus-visible,
 .credit a:focus-visible {
-  border-radius: 4px;
-  outline: 3px solid var(--brand-purple);
-  outline-offset: 2px;
+  border-radius: 2px;
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 3px;
 }
 
 .credit a {
@@ -201,27 +155,10 @@
   text-decoration: none;
 }
 
-.purple {
-  color: #6d5686;
-}
-
-.orange {
-  color: #f1592b;
-}
-
-/* Tablet */
-@media (max-width: 900px) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 24px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .brandStage {
-    height: 185px;
-    padding-top: 56px;
+    height: 195px;
+    padding-top: 58px;
   }
 
   .personLeft {
@@ -237,41 +174,43 @@
   }
 
   .personCouple {
-    top: 52px;
+    top: 56px;
     left: 65%;
     width: 15vw;
   }
 
   .personRight {
-    top: 46px;
+    top: 48px;
     right: 2%;
     width: 8vw;
   }
 
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
+  .footerNav {
+    min-height: 94px;
+    gap: 12px;
+    padding: 18px 22px;
   }
 
-  .column:last-child {
-    grid-column: 1 / -1;
+  .footerLinkRow {
+    gap: 12px 20px;
+  }
+
+  .footerLinkRowAdditional {
+    justify-content: space-around;
   }
 
   .footerLink {
-    min-height: 44px;
-    font-size: 15px;
+    font-size: 0.82rem;
   }
+}
 
+@media (max-width: 460px) {
   .legalBar {
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-    padding-bottom: 36px;
-  }
-
-  .legalLinks {
     justify-content: center;
+    gap: 4px;
+    padding: 10px 16px;
+    text-align: center;
   }
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import styles from './HeroSection.module.css';
 
 type Dessert = {
@@ -15,23 +16,29 @@ type Dessert = {
   pour: string[];
   /** Small piece that falls in with the liquid */
   bit: string;
+  /** Where the label sits on the picture: left, top, right, bottom, 0 to 1 */
+  label: [number, number, number, number];
   /** Bottles need a thinner stream */
   narrow?: boolean;
 };
 
 const DESSERTS: Dessert[] = [
-  { name: 'Red Rose Falooda', id: 'rose', ratio: 421 / 683, fillTop: 0.215, pour: ['#a80f3c', '#e0325f', '#ee9db4', '#f7e6e4'], bit: '/home/hero/rose.png' },
-  { name: 'Chocolate Chips Coco', id: 'choco', ratio: 433 / 683, fillTop: 0.185, pour: ['#a8716a', '#bd8980'], bit: '/home/hero/choco.png' },
-  { name: 'Badam Shake', id: 'badam', ratio: 393 / 682, fillTop: 0.125, pour: ['#dcc58c', '#ead9a6'], bit: '/home/hero/almonds.png' },
-  { name: 'Mango Smoothie', id: 'mango', ratio: 230 / 690, fillTop: 0.062, pour: ['#f0c22c', '#f9d84a'], bit: '/home/hero/mango.png', narrow: true },
+  { name: 'Red Rose Falooda', id: 'rose', label: [0.1330, 0.3719, 0.8789, 0.8243], ratio: 421 / 683, fillTop: 0.215, pour: ['#a80f3c', '#e0325f', '#ee9db4', '#f7e6e4'], bit: '/home/hero/rose.png' },
+  { name: 'Chocolate Chips Coco', id: 'choco', label: [0.1848, 0.4143, 0.8060, 0.7906], ratio: 433 / 683, fillTop: 0.185, pour: ['#a8716a', '#bd8980'], bit: '/home/hero/choco.png' },
+  { name: 'Badam Shake', id: 'badam', label: [0.1476, 0.3944, 0.8499, 0.7830], ratio: 393 / 682, fillTop: 0.125, pour: ['#dcc58c', '#ead9a6'], bit: '/home/hero/almonds.png' },
+  { name: 'Mango Smoothie', id: 'mango', label: [0.1478, 0.4971, 0.9043, 0.6957], ratio: 230 / 690, fillTop: 0.062, pour: ['#f0c22c', '#f9d84a'], bit: '/home/hero/mango.png', narrow: true },
 ];
 
 /** Seconds after a glass stops under the machine. `move` is the length of the ride to the next stop. */
-const TIME = { pour: 0.3, full: 2.5, heap: 2.6, land: 2.98, label: 3.25, stamp: 3.5, hold: 5.1, move: 1.15 };
+const TIME = { pour: 0.3, full: 2.5, heap: 2.6, land: 2.98, label: 3.2, stuck: 4.3, hold: 5.8, move: 1.15 };
 const PARTS = ['empty', 'full', 'heap', 'label'];
 const SLOTS = 7;
 const BITS = 6;
+const SHELF_RATIO = 1240 / 669;
 const TICK = 44; // px between the marks on the belt
+
+/** Logo on the closed shutter */
+const CARD_LOGO = '/home/hero/parlour/logo-card.png';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
@@ -47,10 +54,97 @@ function mix(colours: string[], f: number) {
   return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * g)).join(',')})`;
 }
 
-type Controls = { go: (slot: number) => void; setRunning: (on: boolean) => void; setOpen: (on: boolean) => void };
+type Controls = { go: (slot: number) => void; setRunning: (on: boolean) => void; open: () => void };
+
+/** A one-colour copy of the label, used for its shine and shadow. */
+const tints = new Map<string, HTMLCanvasElement>();
+function tinted(img: HTMLImageElement, colour: string) {
+  const key = img.src + colour;
+  let copy = tints.get(key);
+  if (!copy) {
+    copy = document.createElement('canvas');
+    copy.width = img.naturalWidth;
+    copy.height = img.naturalHeight;
+    const c = copy.getContext('2d')!;
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = colour;
+    c.fillRect(0, 0, copy.width, copy.height);
+    tints.set(key, copy);
+  }
+  return copy;
+}
+
+/** Sticks the label on: the left edge touches first, then it is smoothed down to the right. `s` is seconds under the machine. */
+function stickLabel(canvas: HTMLCanvasElement, img: HTMLImageElement, d: Dessert, s: number) {
+  const f = clamp((s - TIME.label) / (TIME.stuck - TIME.label));
+  const active = f > 0 && f < 1 && img.complete && img.naturalWidth > 0;
+  img.style.opacity = f >= 1 ? '1' : '0';
+  canvas.style.display = active ? '' : 'none';
+  if (!active) return;
+
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const c = canvas.getContext('2d')!;
+  const unit = h / 683;
+  const x0 = Math.round(d.label[0] * w);
+  const y0 = Math.round(d.label[1] * h);
+  const x1 = Math.round(d.label[2] * w);
+  const boxH = Math.round(d.label[3] * h) - y0;
+  const middle = y0 + boxH / 2;
+  const step = 3 * unit;
+  const dark = tinted(img, '#111111');
+  const light = tinted(img, '#fffcee');
+  const arrive = clamp(f / 0.2);
+  const press = clamp((f - 0.14) / 0.86);
+  const front = x0 + (x1 - x0 + 4 * unit) * press * press * (3 - 2 * press); // everything left of this is stuck
+  const near = (1 - arrive) ** 2 * 70 * unit;
+  const curl = 95 * unit;
+  const maxAngle = 1.05;
+
+  const at = (x: number) => {
+    const past = Math.max(0, x - front);
+    const angle = Math.min(past / curl, maxAngle);
+    const flat = Math.max(0, past - curl * maxAngle);
+    return {
+      x: Math.min(x, front) + curl * Math.sin(angle) + flat * Math.cos(maxAngle),
+      lift: (curl * (1 - Math.cos(angle)) + flat * Math.sin(maxAngle) + near) / unit,
+      angle,
+    };
+  };
+  // Whole pixels, so strips never overlap or leave seams
+  const strip = (src: CanvasImageSource, x: number, from: number, to: number, scale: number, dx: number, dy: number, alpha: number) => {
+    const left = Math.round(from + dx);
+    const width = Math.round(to + dx) - left;
+    if (width <= 0 || alpha <= 0.004) return;
+    c.globalAlpha = alpha;
+    c.drawImage(src, x, y0, step, boxH, left, middle - (boxH * scale) / 2 + dy, width, boxH * scale);
+  };
+
+  c.clearRect(0, 0, w, h);
+  for (let x = x0; x < x1; x += step) {
+    const a = at(x);
+    const b = at(x + step);
+    if (a.lift <= 0.5) continue;
+    [0.5, 0.8, 1.1].forEach((k) => strip(dark, x, a.x, b.x, 1 + a.lift / 1500, -a.lift * 0.16 * k * unit, (a.lift * 0.22 * k + 2) * unit, 0.1 * arrive));
+  }
+  for (let x = x0; x < x1; x += step) {
+    const a = at(x);
+    const b = at(x + step);
+    const scale = 1 + a.lift / 1000;
+    strip(img, x, a.x, b.x, scale, 0, 0, arrive);
+    strip(light, x, a.x, b.x, scale, 0, 0, arrive * 0.42 * Math.exp(-(((a.angle - 0.42) / 0.2) ** 2)));
+    strip(dark, x, a.x, b.x, scale, 0, 0, arrive * 0.16 * clamp((a.angle - 0.7) / 0.35));
+  }
+  c.globalAlpha = 1;
+}
 
 /** Runs the counter. It writes straight to the DOM, so React does not re-render on every frame. */
-function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Controls & { stop: () => void } {
+function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Controls & { stop: () => void } {
   const find = <T extends Element>(name: string) => root.querySelector<T>(`[data-part="${name}"]`)!;
   const sign = find<HTMLElement>('sign');
   const bar = find<HTMLElement>('bar');
@@ -59,6 +153,7 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
   const door = find<HTMLElement>('door');
   const stream = find<SVGPathElement>('stream');
   const bits = [...root.querySelectorAll<SVGImageElement>('[data-part="bit"]')];
+  const shelves = [...root.querySelectorAll<HTMLElement>('[data-part="shelf"]')];
   const slots = [...root.querySelectorAll<HTMLButtonElement>('[data-part="glass"]')];
 
   let width = 0;
@@ -67,7 +162,7 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
   let from = 0;
   let to = 0;
   let travel = 1;
-  let t = calm ? TIME.stamp : 0;
+  let t = calm ? TIME.stuck : 0;
   let running = !calm;
   let open = false;
   let visible = true;
@@ -88,28 +183,42 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
     const w = root.clientWidth;
     const h = root.clientHeight;
     const tall = w <= h;
-    const counter = 22;
-    const awning = w <= 860 ? 60 : 74;
-    const u = Math.min(1, (w - 28) / 440, Math.max(0.66, (h - counter) / 554));
-    const top = awning + 20 * u;
+    const small = w <= 860;
+    const counter = Math.min(150, Math.max(96, h * 0.16));
+    const awning = small ? 60 : 84;
+    const u = Math.min(1.25, (w - 28) / 440, Math.max(0.62, (h - counter) / 600));
+    const top = awning + 22 * u;
     const nozzle = top + 158 * u;
     const base = h - counter + 13;
-    const big = Math.min((base - nozzle - 30 * u) * 0.74, w * 0.76, 400);
+    const big = Math.min(base - nozzle - 30 * u, w * 0.86);
     width = w;
-    geo = { u, nozzle, base, big, gap: tall ? Math.max(w * 0.37, big * 0.44) : Math.min(w * 0.205, 300) };
+    geo = { u, nozzle, base, big, gap: tall ? Math.max(w * 0.37, big * 0.44) : Math.min(w * 0.205, 390) };
     root.style.setProperty('--counter', `${counter}px`);
     root.style.setProperty('--machine-top', `${top}px`);
     root.style.setProperty('--u', String(u));
     beam.style.top = `${nozzle - 34 * u}px`;
     beam.style.height = `${base - nozzle + 30 * u}px`;
     beam.style.width = `${big * 1.25}px`;
+
+    // Shelves fill the wall between the awning and the glasses. There is no room for them on upright screens.
+    const side = (w - 440 * u) / 2;
+    const free = base - 0.76 * big - awning - 26 * u;
+    const shelfW = Math.min(side * 1.02, (free / 0.68) * SHELF_RATIO, 640);
+    const shelfH = shelfW / SHELF_RATIO;
+    shelves.forEach((shelf, i) => {
+      shelf.style.display = !tall && shelfW > 170 ? 'block' : 'none';
+      shelf.style.width = `${shelfW}px`;
+      shelf.style.top = `${awning + (free - 0.68 * shelfH) / 2 - 0.12 * shelfH}px`;
+      shelf.style[i ? 'right' : 'left'] = `${(side - shelfW) / 2}px`;
+    });
   }
 
   /** Shows one glass at time s and returns its squash (1 = normal). */
   function dress(el: HTMLElement, d: Dessert, s: number) {
-    const [, full, heap, label] = [...el.children] as HTMLElement[];
+    const [empty, full, heap, label, canvas] = [...el.children] as HTMLElement[];
     const level = clamp((s - TIME.pour - 0.2) / (TIME.full - TIME.pour - 0.2));
     const landed = s >= TIME.land;
+    empty.style.opacity = landed ? '0' : '1';
     if (landed) full.style.clipPath = 'none';
     else if (!level) full.style.clipPath = 'inset(100% 0 0)';
     else {
@@ -120,11 +229,9 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
     const drop = clamp((s - TIME.heap) / (TIME.land - TIME.heap));
     heap.style.opacity = s >= TIME.heap && !landed ? '1' : '0';
     heap.style.transform = `translateY(${-(1 - drop * drop) * 14}%)`;
-    const stamp = clamp((s - TIME.label) / (TIME.stamp - TIME.label));
-    label.style.opacity = String(clamp(stamp * 3));
-    label.style.transform = `scale(${1 + (1 - stamp) ** 2 * 0.9})`;
+    stickLabel(canvas as HTMLCanvasElement, label as HTMLImageElement, d, s);
     const bounce = (x: number) => (x > 0 && x < 0.5 ? Math.exp(-7 * x) * Math.sin(x * 26) : 0);
-    return 1 - 0.1 * bounce(s - TIME.land) - 0.09 * bounce(s - TIME.stamp);
+    return 1 - 0.1 * bounce(s - TIME.land);
   }
 
   function setSign(text: string) {
@@ -147,7 +254,7 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
       if (slotGlass[j] !== n) {
         slotGlass[j] = n;
         el.setAttribute('aria-label', d.name);
-        [...el.children].forEach((img, i) => img.setAttribute('src', `/home/hero/parlour/${d.id}-${PARTS[i]}.webp`));
+        PARTS.forEach((part, i) => el.children[i].setAttribute('src', `/home/hero/parlour/${d.id}-${part}.webp`));
       }
       const o = pos - n;
       const here = !moving && n === to;
@@ -202,7 +309,7 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
     bar.style.transform = `scaleX(${pouring && t < TIME.full ? level : 0})`;
     if (moving) {
       if (travel > 0.5) setSign('Next glass…');
-    } else if (done.has(to) || t >= TIME.label) setSign(d.name);
+    } else if (done.has(to) || t >= TIME.stuck) setSign(d.name);
     else if (t > TIME.pour || !signText) setSign('Pouring…');
     beam.style.opacity = moving ? '0.1' : '0.2';
   }
@@ -242,53 +349,34 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
     if (!running || !open) return;
     t += dt;
     if (!started) {
+      if (t < 0.35) return;
       started = true;
       t = 0;
     }
-    if (t >= TIME.stamp + 0.5) done.add(to);
+    if (t >= TIME.stuck + 0.5) done.add(to);
     if (t >= TIME.hold) goTo(to + 1);
     else draw();
   }
 
-  function setOpen(on: boolean) {
-    open = on;
-    root.toggleAttribute('data-open', on);
-    door.inert = on;
-    if (!on) root.removeAttribute('data-pouring');
-  }
-
-  function scrollToOpen(on: boolean) {
-    if (calm) {
-      setOpen(on);
-      door.style.transform = on ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)';
-      return;
-    }
-    const dist = Math.max(0, track.offsetHeight - root.offsetHeight);
-    const trackTop = window.scrollY + track.getBoundingClientRect().top;
-    window.scrollTo({ top: on ? trackTop + dist : trackTop, behavior: 'smooth' });
-  }
-
-  function syncShutter() {
-    if (calm) {
-      setOpen(true);
-      door.style.transform = 'translate3d(0, -100%, 0)';
-      return;
-    }
-    const dist = Math.max(1, track.offsetHeight - root.offsetHeight);
-    const p = clamp(-track.getBoundingClientRect().top / dist);
-    door.style.transform = `translate3d(0, ${(-p * 100).toFixed(3)}%, 0)`;
-    setOpen(p >= 0.85);
+  /** The shutter follows the scroll, then holds the open hero pinned for ~2 more scrolls before releasing. */
+  const travelPx = () => track.offsetHeight - root.offsetHeight;
+  const shutterOpenPx = () => Math.min(travelPx(), root.offsetHeight * 0.44);
+  function roll() {
+    const f = clamp(-track.getBoundingClientRect().top / Math.max(1, shutterOpenPx()));
+    door.style.transform = `translateY(${-101 * f}%)`;
+    open = f > 0.8;
+    door.inert = open;
   }
 
   DESSERTS.forEach((d) => PARTS.forEach((part) => { new Image().src = `/home/hero/parlour/${d.id}-${part}.webp`; }));
-  const resize = new ResizeObserver(() => { layout(); draw(); syncShutter(); });
+  const resize = new ResizeObserver(() => { layout(); draw(); roll(); });
   resize.observe(root);
   const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
   seen.observe(root);
-  window.addEventListener('scroll', syncShutter, { passive: true });
   layout();
   draw();
-  syncShutter();
+  roll();
+  window.addEventListener('scroll', roll, { passive: true });
   document.fonts.ready.then(() => { signText = ''; draw(); });
   frame = requestAnimationFrame(loop);
 
@@ -298,38 +386,50 @@ function startParlour(root: HTMLElement, track: HTMLElement, calm: boolean): Con
       running = on;
       if (!on) root.removeAttribute('data-pouring');
     },
-    setOpen: scrollToOpen,
+    open: () => window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top + shutterOpenPx(), behavior: calm ? 'auto' : 'smooth' }),
     stop: () => {
-      window.removeEventListener('scroll', syncShutter);
+      window.removeEventListener('scroll', roll);
       cancelAnimationFrame(frame);
       resize.disconnect();
       seen.disconnect();
-      setOpen(false);
     },
   };
 }
 
 export default function HeroSection() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const rootRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls | null>(null);
+  const [running, setRunning] = useState(true);
 
   useEffect(() => {
-    if (!rootRef.current || !trackRef.current) return;
+    if (!trackRef.current || !rootRef.current) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const parlour = startParlour(rootRef.current, trackRef.current, calm);
+    const parlour = startParlour(trackRef.current, rootRef.current, calm);
     controls.current = parlour;
+    setRunning(!calm);
     return parlour.stop;
   }, []);
 
+  const toggle = () => {
+    controls.current?.setRunning(!running);
+    setRunning(!running);
+  };
+
   return (
-    <div ref={trackRef} className={styles.track} data-hero-track>
-      <section ref={rootRef} className={styles.hero} aria-label="51 Rainbow parlour">
+    <section ref={trackRef} className={styles.track} aria-label="51 Rainbow parlour">
+      <div ref={rootRef} className={styles.hero}>
         <h1 className={styles.srOnly}>51 Rainbow Ice Cream, from Surat since 1980</h1>
 
         <div className={styles.awning} aria-hidden="true">
           {Array.from({ length: 19 }, (_, i) => <i key={i} />)}
         </div>
+
+        <div className={styles.boards} />
+        {['left', 'right'].map((side) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={side} className={styles.shelf} data-part="shelf" src={`/home/hero/parlour/shelf-${side}.webp`} alt="" draggable={false} />
+        ))}
 
         <div className={styles.beam} data-part="beam" />
         <svg className={styles.flow} aria-hidden="true">
@@ -362,21 +462,32 @@ export default function HeroSection() {
               // eslint-disable-next-line @next/next/no-img-element
               <img key={part} alt="" draggable={false} />
             ))}
+            <canvas />
+            <i />
           </button>
         ))}
 
-        <div className={styles.counter} aria-hidden="true">
+        <div className={styles.counter}>
           <div className={styles.belt} data-part="belt" />
+          <div className={styles.actions}>
+            <Link href="/product">See the full menu</Link>
+            <Link href="/storelocator">Find a parlour</Link>
+            <button type="button" className={styles.pause} onClick={toggle} aria-label={running ? 'Pause the machine' : 'Start the machine'}>
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d={running ? 'M2 1h3.5v12H2zM8.5 1H12v12H8.5z' : 'M3 1l10 6-10 6z'} />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <button type="button" className={styles.door} data-part="door" aria-label="Scroll or tap to open the parlour" onClick={() => controls.current?.setOpen(true)}>
-          <span className={styles.doorBox}>
+        <button type="button" className={styles.door} data-part="door" aria-label="Open the parlour" onClick={() => controls.current?.open()}>
+          <span className={styles.card}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home/nav-foot/v-orange.webp" alt="51 Rainbow Since 1980" width={285} height={234} draggable={false} />
+            <img src={CARD_LOGO} alt="" />
           </span>
-          <span className={styles.scrollPrompt}>Scroll to open</span>
+          <span className={styles.hint}>Scroll to open</span>
         </button>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

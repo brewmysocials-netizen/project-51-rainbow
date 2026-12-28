@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { REVIEWS } from '@/data/reviews';
 import styles from './ReviewSection.module.css';
 
@@ -8,9 +8,7 @@ const AUTO_ADVANCE_MS = 7000;
 
 export default function ReviewSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const count = REVIEWS.length;
@@ -24,21 +22,13 @@ export default function ReviewSection() {
     return () => mq.removeEventListener('change', apply);
   }, []);
 
-  const goPrev = useCallback(() => {
-    setActiveIndex((i) => (i - 1 + count) % count);
-  }, [count]);
-
-  const goNext = useCallback(() => {
-    setActiveIndex((i) => (i + 1) % count);
-  }, [count]);
-
   useEffect(() => {
-    if (paused || hovered || focused || reducedMotion) return;
+    if (hovered || reducedMotion) return;
     const id = window.setInterval(() => {
       if (!document.hidden) setActiveIndex((i) => (i + 1) % count);
     }, AUTO_ADVANCE_MS);
     return () => window.clearInterval(id);
-  }, [paused, hovered, focused, reducedMotion, count]);
+  }, [hovered, reducedMotion, count]);
 
   const showName = activeReview.name && activeReview.name !== 'TODO';
   const showArea = activeReview.area && activeReview.area !== 'TODO';
@@ -50,12 +40,6 @@ export default function ReviewSection() {
       aria-labelledby="review-title"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setFocused(false);
-        }
-      }}
     >
       <div className={styles.grid}>
         <div className={styles.copyCol}>
@@ -75,45 +59,6 @@ export default function ReviewSection() {
                 {showName && showArea && ' · '}
                 {showArea && <span className={styles.attrArea}>{activeReview.area}</span>}
               </p>
-            )}
-          </div>
-
-          <div className={styles.controls} role="group" aria-label="Review controls">
-            <button
-              type="button"
-              className={styles.controlBtn}
-              onClick={goPrev}
-              aria-label="Previous review"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className={styles.controlBtn}
-              onClick={goNext}
-              aria-label="Next review"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-
-            {!reducedMotion && (
-              <button
-                type="button"
-                className={styles.pauseBtn}
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? 'Play reviews automatically' : 'Pause reviews'}
-                aria-pressed={paused}
-              >
-                <svg viewBox="0 0 14 14" aria-hidden="true">
-                  <path d={paused ? 'M3 1l10 6-10 6z' : 'M2 1h3.5v12H2zM8.5 1H12v12H8.5z'} />
-                </svg>
-                <span>{paused ? 'Play' : 'Pause'}</span>
-              </button>
             )}
           </div>
         </div>
