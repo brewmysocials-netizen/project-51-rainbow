@@ -26,6 +26,44 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+/* Custom page scrollbar (cream track, orange & purple thumb) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--brand-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--brand-orange) 0%, var(--brand-purple) 100%);
+  border: 2px solid var(--brand-cream);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--brand-purple) 0%, var(--brand-orange) 100%);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--brand-cream);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: auto;
+    scrollbar-color: var(--brand-orange) var(--brand-cream);
+  }
+}
+
+@media (max-width: 1024px) {
+  html {
+    scroll-padding-top: 76px;
+  }
 }
 
 /* Route transition scroll offset: clears sticky navbar (120px) and lands cleanly at top */
