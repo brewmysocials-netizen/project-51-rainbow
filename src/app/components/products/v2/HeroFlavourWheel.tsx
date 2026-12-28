@@ -17,6 +17,19 @@ const SHOW_SIDE_CUPS = true;
 
 const STEP_COUNT = 13;
 
+// Ring rotation directions viewed at top of arch (+1 = clockwise / right, -1 = anticlockwise / left).
+const PURPLE_RING_DIRECTION = 1; // Outer purple ring & motto move RIGHT (clockwise)
+const ORANGE_RING_DIRECTION = -1; // Middle orange ring & category names (+ products) move LEFT (anticlockwise)
+const SAND_RING_DIRECTION = 1; // Inner sand ring & flavour counts move RIGHT (clockwise)
+
+// Ring rotation speeds & angular spread constants.
+const PURPLE_RING_SPEED_DEG_PER_SEC = 6; // Slow continuous clockwise turn for outer purple ring
+const PURPLE_RING_DRAG_COUPLING = 0.28; // Additional purple follow ratio during drag, swipe & key turns
+const ORANGE_DESKTOP_SPREAD = 1.66; // Flank spread keeping adjacent desktop titles legible above horizon
+const ORANGE_PORTRAIT_SPREAD = 1.25;
+const SAND_DESKTOP_SPREAD = 1.4; // Flavour count step spread opposite the category ring
+const SAND_PORTRAIT_SPREAD = 1.15;
+
 // Analytical spring stiffness/damping scaled from SPRING_TURN_DURATION_MS (~5% overshoot).
 const SPRING_OMEGA = 6.8 * (800 / SPRING_TURN_DURATION_MS);
 const SPRING_ZETA = 0.68;
@@ -49,20 +62,26 @@ const RIM_PHRASES = [
   "Surat's own since 1980",
 ];
 
-// Desktop wide arch geometry (viewBox="0 0 1440 544"): center sits below screen so purple outer
-// ring hits exact left (0) and right (1440) viewport edges with generous inner cream headroom.
+// Desktop wide arch geometry (viewBox="0 0 1440 920"): outer purple ring starts at y=0
+// (32px below drip), meets both left (0) and right (1440) viewport edges, and clips cleanly
+// onto a flat baseline 48px above viewport bottom across desktop aspect ratios.
 const D_CX = 720;
-const D_CY = 760;
-const D_R_RIM_TEXT = 729;
-const D_R_ORANGE_TEXT = 651;
-const D_R_SAND_TEXT = 577;
+const D_CY = 800;
+const D_R_PURPLE = 800;
+const D_R_ORANGE = 758;
+const D_R_SAND = 666;
+const D_R_CREAM = 618;
+const D_R_RIM_TEXT = 779;
+const D_R_ORANGE_TEXT = 708;
+const D_R_SAND_TEXT = 640;
 
-// Portrait arch geometry (top semicircle dome viewBox="0 0 600 310" + seamless vertical legs below)
+// Portrait arch geometry (top semicircle dome viewBox="0 0 600 300" + seamless vertical legs below):
+// outer purple ring touches y=0 (20px below drip), left (0) and right (600), with legs aligned flat.
 const P_CX = 300;
-const P_CY = 310;
-const P_R_RIM_TEXT = 281;
-const P_R_ORANGE_TEXT = 229;
-const P_R_SAND_TEXT = 179;
+const P_CY = 300;
+const P_R_RIM_TEXT = 285;
+const P_R_ORANGE_TEXT = 235;
+const P_R_SAND_TEXT = 186;
 
 export interface HeroWheelGroup {
   category: ProductCategory;
@@ -138,10 +157,11 @@ export default function HeroFlavourWheel({
 
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Single spring-driven angle state (degrees) & interaction / readiness flags
+  // Single spring-driven angle for stepped rings + continuous angle accumulator for purple outer ring
   const angleRef = useRef(0);
   const velocityRef = useRef(0);
   const targetStepRef = useRef(0);
+  const purpleIdleDegRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
 
@@ -172,18 +192,24 @@ export default function HeroFlavourWheel({
       const isPortrait = winW <= 900 && winH > winW;
       const isPhone = winW <= 600;
 
-      const rimDeg = -currentAngle * 0.45;
+      // 1. Outer purple ring & motto move clockwise (to the RIGHT at top of arch)
+      const rimDeg =
+        purpleIdleDegRef.current +
+        PURPLE_RING_DIRECTION * currentAngle * PURPLE_RING_DRAG_COUPLING;
 
-      // 1. Purple outer rims (desktop & portrait) rotate gently in reverse & fade before edges
       if (dRimGroupRef.current) {
         dRimGroupRef.current.style.transform = `rotate(${rimDeg.toFixed(3)}deg)`;
       }
+      if (pRimGroupRef.current) {
+        pRimGroupRef.current.style.transform = `rotate(${rimDeg.toFixed(3)}deg)`;
+      }
+
       RIM_PHRASES.forEach((_, idx) => {
         const dPhrase = dRimPhraseRefs.current[idx];
         if (dPhrase) {
           const absRimPos = Math.abs(wrapSignedDeg(idx * 45 + rimDeg));
           const rimOpacity =
-            absRimPos <= 48 ? 1 : Math.max(0, 1 - (absRimPos - 48) / 16);
+            absRimPos <= 56 ? 1 : Math.max(0, 1 - (absRimPos - 56) / 14);
           dPhrase.style.opacity = rimOpacity.toFixed(3);
         }
 
@@ -191,25 +217,21 @@ export default function HeroFlavourWheel({
         if (pPhrase) {
           const absRimPos = Math.abs(wrapSignedDeg(idx * 45 + rimDeg));
           const rimOpacity =
-            absRimPos <= 60 ? 1 : Math.max(0, 1 - (absRimPos - 60) / 18);
+            absRimPos <= 62 ? 1 : Math.max(0, 1 - (absRimPos - 62) / 18);
           pPhrase.style.opacity = rimOpacity.toFixed(3);
         }
       });
 
-      // Portrait rim has tighter top arc: counter-rotate gently around portrait dome center
-      if (pRimGroupRef.current) {
-        pRimGroupRef.current.style.transform = `rotate(${rimDeg.toFixed(3)}deg)`;
-      }
-
-      // 2. Category names & flavour counts cross-fade while sliding
+      // 2. Orange ring (+ products) moves LEFT and Sand ring moves RIGHT on forward step
       items.forEach((_, idx) => {
-        const diffDeg = wrapSignedDeg(idx * stepDeg - currentAngle);
-        const absDiff = Math.abs(diffDeg);
+        const advanceDeg = wrapSignedDeg(currentAngle - idx * stepDeg);
+        const absAdvance = Math.abs(advanceDeg);
 
-        // Desktop wide arch name & count
+        // Middle orange category names: move LEFT (anticlockwise) when stepping forward
         const dNameEl = dNameRefs.current[idx];
         if (dNameEl) {
-          const visualDeg = diffDeg * 1.66; // ~46 deg flanks keep longest neighbor titles unclipped above horizon
+          const visualDeg =
+            ORANGE_RING_DIRECTION * advanceDeg * ORANGE_DESKTOP_SPREAD;
           const absV = Math.abs(visualDeg);
           const opacity =
             absV <= 48
@@ -220,39 +242,41 @@ export default function HeroFlavourWheel({
           dNameEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
         }
 
+        // Inner sand flavour count: moves RIGHT (clockwise) opposite the orange ring
         const dCountEl = dCountRefs.current[idx];
         if (dCountEl) {
-          const countDeg = diffDeg * 1.4;
-          const countOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.52));
+          const countDeg = SAND_RING_DIRECTION * advanceDeg * SAND_DESKTOP_SPREAD;
+          const countOpacity = Math.max(0, 1 - absAdvance / (stepDeg * 0.48));
           dCountEl.style.transform = `rotate(${countDeg.toFixed(3)}deg)`;
           dCountEl.style.opacity = countOpacity.toFixed(3);
           dCountEl.style.visibility = countOpacity > 0.02 ? 'visible' : 'hidden';
         }
 
-        // Portrait full-arch name (strict cross-fade cleanly inside dome) & count
+        // Portrait orange ring category names: move LEFT (anticlockwise) when stepping forward
         const pNameEl = pNameRefs.current[idx];
         if (pNameEl) {
-          const pVisualDeg = diffDeg * 1.25;
-          const pOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.62));
+          const pVisualDeg =
+            ORANGE_RING_DIRECTION * advanceDeg * ORANGE_PORTRAIT_SPREAD;
+          const pOpacity = Math.max(0, 1 - absAdvance / (stepDeg * 0.48));
           pNameEl.style.transform = `rotate(${pVisualDeg.toFixed(3)}deg)`;
           pNameEl.style.opacity = pOpacity.toFixed(3);
           pNameEl.style.visibility = pOpacity > 0.02 ? 'visible' : 'hidden';
         }
 
+        // Portrait sand flavour count: moves RIGHT (clockwise) opposite the orange ring
         const pCountEl = pCountRefs.current[idx];
         if (pCountEl) {
-          const pCountDeg = diffDeg * 1.15;
-          const pCountOpacity = Math.max(0, 1 - absDiff / (stepDeg * 0.55));
+          const pCountDeg = SAND_RING_DIRECTION * advanceDeg * SAND_PORTRAIT_SPREAD;
+          const pCountOpacity = Math.max(0, 1 - absAdvance / (stepDeg * 0.48));
           pCountEl.style.transform = `rotate(${pCountDeg.toFixed(3)}deg)`;
           pCountEl.style.opacity = pCountOpacity.toFixed(3);
           pCountEl.style.visibility = pCountOpacity > 0.02 ? 'visible' : 'hidden';
         }
 
-        // 3. Products move along the arc on shared baseline and stay upright
+        // 3. Products move LEFT in lockstep with orange category names on flat baseline
         const slotEl = cupSlotRefs.current[idx];
         if (slotEl) {
-          const continuousStep = currentAngle / stepDeg;
-          const stepDiff = wrapSignedDeg((idx - continuousStep) * stepDeg) / stepDeg;
+          const stepDiff = advanceDeg / stepDeg;
           const absStep = Math.abs(stepDiff);
 
           const maxVisible = SHOW_SIDE_CUPS ? 1.55 : 0.65;
@@ -268,7 +292,7 @@ export default function HeroFlavourWheel({
             ? cupsWidth * 0.172
             : Math.min(410, cupsWidth * 0.21);
 
-          const theta = stepDiff * (Math.PI / 6);
+          const theta = ORANGE_RING_DIRECTION * stepDiff * (Math.PI / 6);
           const x = 2 * Math.sin(theta) * arcSpanX;
           const y = -(1 - Math.cos(theta)) * (isPhone ? 6 : 10);
           const sideMinScale = isPortrait ? 0.48 : 0.56;
@@ -295,7 +319,7 @@ export default function HeroFlavourWheel({
     [items, stepDeg]
   );
 
-  const ensureSpringRunning = useCallback(() => {
+  const ensureLoopRunning = useCallback(() => {
     if (rafRef.current !== null || isDraggingRef.current) return;
 
     const tick = (now: number) => {
@@ -321,6 +345,21 @@ export default function HeroFlavourWheel({
       lastFrameRef.current = now;
       const dt = Math.min(0.032, Math.max(0.001, rawDt));
 
+      // Outer purple ring spins slowly and continuously clockwise (RIGHT at top of arch)
+      const shouldSpinPurple =
+        isAssetsReadyRef.current &&
+        !isHoveredRef.current &&
+        !isFocusedRef.current &&
+        !isOffscreenRef.current &&
+        !isTabHiddenRef.current;
+
+      if (shouldSpinPurple) {
+        purpleIdleDegRef.current =
+          (purpleIdleDegRef.current +
+            PURPLE_RING_DIRECTION * PURPLE_RING_SPEED_DEG_PER_SEC * dt) %
+          360;
+      }
+
       // Sub-step integration keeps overshoot identical across 60Hz/120Hz displays
       const subSteps = 2;
       const subDt = dt / subSteps;
@@ -334,19 +373,21 @@ export default function HeroFlavourWheel({
         angleRef.current += velocityRef.current * subDt;
       }
 
-      syncVisualsFromAngle(angleRef.current);
-
-      const settled =
+      const springSettled =
         Math.abs(angleRef.current - targetAngle) < 0.04 &&
         Math.abs(velocityRef.current) < 0.08;
 
-      if (settled) {
+      if (springSettled) {
         angleRef.current = targetAngle;
         velocityRef.current = 0;
-        syncVisualsFromAngle(targetAngle);
-        rafRef.current = null;
-      } else {
+      }
+
+      syncVisualsFromAngle(angleRef.current);
+
+      if (!springSettled || shouldSpinPurple) {
         rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
       }
     };
 
@@ -362,9 +403,9 @@ export default function HeroFlavourWheel({
       targetStepRef.current = nextStep;
       const wrappedIdx = ((nextStep % total) + total) % total;
       setActiveIndex(wrappedIdx);
-      ensureSpringRunning();
+      ensureLoopRunning();
     },
-    [total, ensureSpringRunning]
+    [total, ensureLoopRunning]
   );
 
   // Sync nav + drip offset & wheel geometry cleanly from mount & resize
@@ -376,8 +417,22 @@ export default function HeroFlavourWheel({
 
       const hdrH = Math.round(hdr.getBoundingClientRect().height);
       const navMarginBottom = parseFloat(window.getComputedStyle(hdr).marginBottom) || 56;
-      const offsetPx = Math.round(hdrH + navMarginBottom);
-      heroEl.style.setProperty('--wheel-nav-offset', `${offsetPx}px`);
+      const afterStyle = window.getComputedStyle(hdr, '::after');
+      const afterHeight = parseFloat(afterStyle.height) || navMarginBottom;
+      const afterTop = parseFloat(afterStyle.top);
+      const dripBottomFromHeaderBottom = Number.isFinite(afterTop)
+        ? Math.max(0, afterTop - hdrH + afterHeight)
+        : afterHeight;
+      const dripOverhang = Math.max(
+        0,
+        Math.round(dripBottomFromHeaderBottom - navMarginBottom)
+      );
+
+      heroEl.style.setProperty(
+        '--wheel-nav-offset',
+        `${Math.round(hdrH + navMarginBottom)}px`
+      );
+      heroEl.style.setProperty('--wheel-drip-overhang', `${dripOverhang}px`);
     };
 
     syncNavOffset();
@@ -406,6 +461,9 @@ export default function HeroFlavourWheel({
     const io = new IntersectionObserver(
       ([entry]) => {
         isOffscreenRef.current = !entry.isIntersecting;
+        if (entry.isIntersecting && isAssetsReadyRef.current) {
+          ensureLoopRunning();
+        }
       },
       { threshold: 0.15 }
     );
@@ -413,6 +471,9 @@ export default function HeroFlavourWheel({
 
     const handleVisibility = () => {
       isTabHiddenRef.current = document.hidden;
+      if (!document.hidden && isAssetsReadyRef.current) {
+        ensureLoopRunning();
+      }
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
@@ -448,6 +509,7 @@ export default function HeroFlavourWheel({
         if (!cancelled) {
           isAssetsReadyRef.current = true;
           syncVisualsFromAngle(angleRef.current);
+          ensureLoopRunning();
           timerId = window.setInterval(() => {
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (
@@ -476,7 +538,7 @@ export default function HeroFlavourWheel({
       document.removeEventListener('visibilitychange', handleVisibility);
       if (timerId !== null) window.clearInterval(timerId);
     };
-  }, [items.length, stepToTarget, syncVisualsFromAngle]);
+  }, [items.length, stepToTarget, syncVisualsFromAngle, ensureLoopRunning]);
 
   const stopAutoOnEngage = useCallback(() => {
     hasUserStoppedRef.current = true;
@@ -526,7 +588,7 @@ export default function HeroFlavourWheel({
       } else if (e.pointerType !== 'mouse') {
         isDraggingRef.current = false;
         dragStateRef.current = null;
-        ensureSpringRunning();
+        ensureLoopRunning();
         return;
       } else {
         return;
@@ -566,7 +628,7 @@ export default function HeroFlavourWheel({
     }
 
     if (!ds.moved) {
-      ensureSpringRunning();
+      ensureLoopRunning();
       return;
     }
 
@@ -629,6 +691,7 @@ export default function HeroFlavourWheel({
       }}
       onPointerLeave={() => {
         isHoveredRef.current = false;
+        if (isAssetsReadyRef.current) ensureLoopRunning();
       }}
       onTouchStart={stopAutoOnEngage}
       onFocusCapture={() => {
@@ -637,6 +700,7 @@ export default function HeroFlavourWheel({
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           isFocusedRef.current = false;
+          if (isAssetsReadyRef.current) ensureLoopRunning();
         }
       }}
     >
@@ -659,12 +723,12 @@ export default function HeroFlavourWheel({
         onPointerCancel={handlePointerFinish}
       >
         <div className={styles.wheelVisualWrap}>
-          {/* 1A. Desktop / Landscape Wide Arch (outer ring touches left & right screen edges) */}
+          {/* 1A. Desktop / Landscape Wide Arch (outer ring starts 32px below drip, hits both edges, legs end level) */}
           <div className={styles.wheelDesktopArchWrap} aria-hidden="true">
             <svg
-              viewBox="0 0 1440 544"
+              viewBox="0 0 1440 920"
               className={styles.wheelArchSvg}
-              preserveAspectRatio="xMidYMax meet"
+              preserveAspectRatio="xMidYMin meet"
             >
               <defs>
                 <path
@@ -686,15 +750,38 @@ export default function HeroFlavourWheel({
                   } ${D_CY}`}
                 />
                 <clipPath id="wheel-d-upper-clip">
-                  <rect x="0" y="0" width="1440" height="544" />
+                  <rect x="0" y="0" width="1440" height="920" />
                 </clipPath>
               </defs>
 
               <g clipPath="url(#wheel-d-upper-clip)">
-                <circle cx={D_CX} cy={D_CY} r={752} fill="#6D5686" />
-                <circle cx={D_CX} cy={D_CY} r={706} fill="#F1592B" />
-                <circle cx={D_CX} cy={D_CY} r={604} fill="#F6E9D5" />
-                <circle cx={D_CX} cy={D_CY} r={554} fill="#FFFCEE" />
+                {/* Concentric dome rings plus crisp straight extensions below horizon for tall desktop screens */}
+                <rect x="0" y={D_CY} width="1440" height="120" fill="#6D5686" />
+                <circle cx={D_CX} cy={D_CY} r={D_R_PURPLE} fill="#6D5686" />
+                <rect
+                  x={D_CX - D_R_ORANGE}
+                  y={D_CY}
+                  width={D_R_ORANGE * 2}
+                  height="120"
+                  fill="#F1592B"
+                />
+                <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} fill="#F1592B" />
+                <rect
+                  x={D_CX - D_R_SAND}
+                  y={D_CY}
+                  width={D_R_SAND * 2}
+                  height="120"
+                  fill="#F6E9D5"
+                />
+                <circle cx={D_CX} cy={D_CY} r={D_R_SAND} fill="#F6E9D5" />
+                <rect
+                  x={D_CX - D_R_CREAM}
+                  y={D_CY}
+                  width={D_R_CREAM * 2}
+                  height="120"
+                  fill="#FFFCEE"
+                />
+                <circle cx={D_CX} cy={D_CY} r={D_R_CREAM} fill="#FFFCEE" />
 
                 <g ref={dRimGroupRef} className={styles.svgRimDesktopOrigin}>
                   {RIM_PHRASES.map((phrase, idx) => (
@@ -703,12 +790,11 @@ export default function HeroFlavourWheel({
                       ref={(el) => {
                         dRimPhraseRefs.current[idx] = el;
                       }}
-                      className={styles.svgRimDesktopOrigin}
                       transform={`rotate(${idx * 45} ${D_CX} ${D_CY})`}
                     >
                       <text
                         fill="#FFFCEE"
-                        fontSize="19"
+                        fontSize="18.5"
                         fontWeight="700"
                         letterSpacing="0.02em"
                         style={{
@@ -767,7 +853,7 @@ export default function HeroFlavourWheel({
                   >
                     <text
                       fill="#6D5686"
-                      fontSize="26"
+                      fontSize="25"
                       fontWeight="400"
                       style={{ fontFamily: 'var(--font-shrikhand), serif' }}
                     >
@@ -786,12 +872,12 @@ export default function HeroFlavourWheel({
             </svg>
           </div>
 
-          {/* 1B. Portrait Mobile / Tablet Full-Height U-Arch (whole top + sides inside screen) */}
+          {/* 1B. Portrait Mobile / Tablet Full-Height U-Arch (20px below drip, legs aligned flat) */}
           <div className={styles.wheelPortraitArchWrap} aria-hidden="true">
             <svg
-              viewBox="0 0 600 310"
+              viewBox="0 0 600 300"
               className={styles.wheelPortraitDomeSvg}
-              preserveAspectRatio="xMidYMax meet"
+              preserveAspectRatio="xMidYMin meet"
             >
               <defs>
                 <path
@@ -813,7 +899,7 @@ export default function HeroFlavourWheel({
                   } ${P_CY}`}
                 />
                 <clipPath id="wheel-p-upper-clip">
-                  <rect x="0" y="0" width="600" height="310" />
+                  <rect x="0" y="0" width="600" height="300" />
                 </clipPath>
               </defs>
 
@@ -830,7 +916,6 @@ export default function HeroFlavourWheel({
                       ref={(el) => {
                         pRimPhraseRefs.current[idx] = el;
                       }}
-                      className={styles.svgPortraitArcOrigin}
                       transform={`rotate(${idx * 45} ${P_CX} ${P_CY})`}
                     >
                       <text

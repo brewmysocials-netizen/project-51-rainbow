@@ -45,15 +45,17 @@
    ========================================================================== */
 .wheelHero {
   --wheel-nav-offset: 130px;
+  --wheel-drip-overhang: 0px;
 
   position: relative;
   width: 100%;
+  height: calc(100svh - var(--wheel-nav-offset));
   min-height: calc(100svh - var(--wheel-nav-offset));
-  padding: 0;
+  padding: calc(32px + var(--wheel-drip-overhang)) 0 48px;
+  box-sizing: border-box;
   background-color: var(--v2-cream);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   overflow: hidden;
 }
 
@@ -65,10 +67,10 @@
   outline: none;
   touch-action: pan-y;
   user-select: none;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
 }
 
 .wheelStageShell:focus-visible {
@@ -78,9 +80,11 @@
 .wheelVisualWrap {
   position: relative;
   width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: flex-start;
   overflow: hidden;
 }
 
@@ -102,8 +106,8 @@
   display: none;
   flex-direction: column;
   width: calc(100% - 8px);
-  height: calc(100svh - var(--wheel-nav-offset) - 8px);
-  min-height: 460px;
+  height: 100%;
+  min-height: 0;
   pointer-events: none;
 }
 
@@ -118,7 +122,7 @@
 .wheelPortraitLegs {
   flex: 1 1 auto;
   width: 100%;
-  min-height: 120px;
+  min-height: 40px;
   margin-top: -2px;
   display: grid;
   grid-template-columns: 5% 10.67% 6% 56.66% 6% 10.67% 5%;
@@ -144,12 +148,12 @@
 .svgRimDesktopOrigin,
 .svgDesktopArcOrigin {
   transform-box: view-box;
-  transform-origin: 720px 760px;
+  transform-origin: 720px 800px;
 }
 
 .svgPortraitArcOrigin {
   transform-box: view-box;
-  transform-origin: 300px 310px;
+  transform-origin: 300px 300px;
 }
 
 .ssrArcHidden,
@@ -183,7 +187,7 @@
   bottom: 0;
   transform: translateX(-50%);
   width: 100%;
-  height: 50%;
+  height: min(64%, calc(100% - 13.2vw - 14px));
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1844,6 +1848,15 @@
 
 /* Portrait Tablets & Phones: show full U-arch top + both vertical sides inside screen + 3 products */
 @media (max-width: 900px) and (orientation: portrait) {
+  .wheelHero {
+    --wheel-drip-overhang: 1px;
+    padding: calc(20px + var(--wheel-drip-overhang)) 0 28px;
+  }
+
+  .wheelVisualWrap {
+    align-items: stretch;
+  }
+
   .wheelDesktopArchWrap {
     display: none;
   }
@@ -1854,11 +1867,11 @@
 
   .wheelCupsStage {
     width: calc(100% - 8px);
-    height: clamp(260px, 52svh, 490px);
+    height: min(clamp(250px, 50svh, 480px), calc(100% - 29vw - 14px));
   }
 
   .wheelCupSlot {
-    width: 44%;
+    width: 46%;
   }
 
   .ssrSlotPrev {
@@ -1872,21 +1885,33 @@
 
 /* Very short landscape screens (e.g. 844x390): shrink arch height slightly instead of overlapping */
 @media (max-height: 520px) and (min-width: 601px) {
+  .wheelHero {
+    height: auto;
+    min-height: 440px;
+    padding: 20px 0 28px;
+  }
+
+  .wheelVisualWrap {
+    height: 392px;
+  }
+
   .wheelDesktopArchWrap {
-    width: min(100%, calc((100svh - var(--wheel-nav-offset)) * 2.3));
+    width: min(100%, calc(392px * 2.2));
     min-width: 580px;
   }
 
   .wheelCupsStage {
-    width: min(100%, calc((100svh - var(--wheel-nav-offset)) * 2.3));
+    width: min(100%, calc(392px * 2.2));
     min-width: 580px;
-    height: 46%;
+    height: 52%;
   }
 }
 
 @media (max-width: 600px) {
   .wheelHero {
     --wheel-nav-offset: 104px;
+    --wheel-drip-overhang: 1px;
+    padding: calc(20px + var(--wheel-drip-overhang)) 0 28px;
   }
 
   .stickyBarWrap {
