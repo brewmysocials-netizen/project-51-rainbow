@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Product } from '@/data/products';
 import { ProductCategory } from '@/data/categories';
 import { matchesMood, MoodId } from './moodUtils';
-import HeroSpotlight from './HeroSpotlight';
+import HeroFlavourWheel, { HeroWheelGroup } from './HeroFlavourWheel';
 import MoodPickerBar from './MoodPickerBar';
 import CategoryStickyBar, { CategoryThumbItem } from './CategoryStickyBar';
 import CategoryProductSection from './CategoryProductSection';
@@ -14,77 +14,6 @@ import WaveDivider from './WaveDivider';
 import styles from './ProductsV2.module.css';
 
 const FAVS_STORAGE_KEY = '51r-v2-favs';
-// Total spin duration = sum of step delays = 920ms (< 1.5s).
-// Intermediate steps cycle through pre-cached hero/warm treats so flicks never flash blank,
-// while the final 4 treats preload from t=0 at full size and land in lockstep.
-const SPIN_STEP_DELAYS = [80, 60, 65, 75, 90, 110, 130, 150, 160];
-
-export interface SpinQuartet {
-  main: Product;
-  floaters: [Product, Product, Product];
-}
-
-// Seed flick deck from one product per category for 4 contrasting extra treats (no 26-image burst)
-const WARM_EXTRA_SLUGS = ['cakes', 'sundaes', 'party-tubs', 'coco'];
-
-// Picks 1 spotlight product + 3 floating card products that are all distinct and from
-// different categories wherever available, keeping every spin flick + final stop diverse.
-function pickDistinctQuartet(
-  groups: CategoryGroup[],
-  allProducts: Product[],
-  excludeMainId?: string
-): SpinQuartet {
-  const nonEmptyGroups = groups.filter((g) => g.products.length > 0);
-  const shuffledGroups = [...nonEmptyGroups].sort(() => Math.random() - 0.5);
-
-  // Pick main from first group containing a valid product other than excludeMainId
-  let main: Product | undefined;
-  let mainCategory = '';
-  for (const grp of shuffledGroups) {
-    const candidates = grp.products.filter((p) => p.id !== excludeMainId);
-    if (candidates.length > 0) {
-      main = candidates[Math.floor(Math.random() * candidates.length)];
-      mainCategory = grp.category.slug;
-      break;
-    }
-  }
-  if (!main) {
-    const fallbackPool = allProducts.filter((p) => p.id !== excludeMainId);
-    main = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] ?? allProducts[0];
-    mainCategory = main.categorySlug;
-  }
-
-  // Pick 3 floaters from distinct other categories first
-  const floaters: Product[] = [];
-  const usedIds = new Set<string>([main.id]);
-
-  for (const grp of shuffledGroups) {
-    if (floaters.length >= 3) break;
-    if (grp.category.slug === mainCategory) continue;
-    const candidates = grp.products.filter((p) => !usedIds.has(p.id));
-    if (candidates.length > 0) {
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      floaters.push(pick);
-      usedIds.add(pick.id);
-    }
-  }
-
-  // Fallback only if fewer than 4 distinct categories exist
-  if (floaters.length < 3) {
-    for (const p of allProducts) {
-      if (floaters.length >= 3) break;
-      if (!usedIds.has(p.id)) {
-        floaters.push(p);
-        usedIds.add(p.id);
-      }
-    }
-  }
-
-  return {
-    main,
-    floaters: [floaters[0] ?? main, floaters[1] ?? main, floaters[2] ?? main],
-  };
-}
 
 export interface CategoryGroup {
   category: ProductCategory;
@@ -96,8 +25,6 @@ export interface CategoryGroup {
 export interface ProductsV2ClientProps {
   groups: CategoryGroup[];
   allProducts: Product[];
-  initialSpotlight: Product;
-  floatingAccents: Product[];
 }
 
 function readStoredFavs(validIds: Set<string>): string[] {
@@ -129,76 +56,26 @@ function writeStoredFavs(ids: string[]) {
 export default function ProductsV2Client({
   groups,
   allProducts,
-  initialSpotlight,
-  floatingAccents,
 }: ProductsV2ClientProps) {
-  const [spotlightProduct, setSpotlightProduct] = useState<Product>(initialSpotlight);
-  const [heroFloaters, setHeroFloaters] = useState<Product[]>(floatingAccents);
-  const [warmHeadsReady, setWarmHeadsReady] = useState(false);
-  const [preloadSpinQuartet, setPreloadSpinQuartet] = useState<SpinQuartet | null>(null);
-  const [bounceKey, setBounceKey] = useState(0);
-  const [sprinkleKey, setSprinkleKey] = useState(0);
-  const [isSpinning, setIsSpinning] = useState(false);
-
   const [activeSlug, setActiveSlug] = useState<string>(groups[0]?.category.slug ?? 'scoop');
   const [selectedMood, setSelectedMood] = useState<MoodId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedSlugs, setExpandedSlugs] = useState<Record<string, boolean>>({});
   const [initialLimit, setInitialLimit] = useState(8);
-  const [highlightProductId, setHighlightProductId] = useState<string | null>(null);
 
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
   const [recentPopId, setRecentPopId] = useState<string | null>(null);
   const [isPicksOpen, setIsPicksOpen] = useState(false);
-
   const [showFloatingDock, setShowFloatingDock] = useState(false);
 
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const myPicksBtnRef = useRef<HTMLButtonElement | null>(null);
-  const highlightTimerRef = useRef<number | null>(null);
-  const spinTimersRef = useRef<number[]>([]);
   const popTimerRef = useRef<number | null>(null);
 
   const validProductIds = useMemo(
     () => new Set(allProducts.map((p) => p.id)),
     [allProducts]
-  );
-
-  // Small pre-cached deck used for instant zero-flash flicks (starts with current 4 hero items
-  // + 4 extra contrasting category heads, and grows smoothly as you spin).
-  const [cachedFlickPool, setCachedFlickPool] = useState<Product[]>(() => [
-    initialSpotlight,
-    ...floatingAccents,
-  ]);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      const extras = WARM_EXTRA_SLUGS.map(
-        (slug) => groups.find((g) => g.category.slug === slug)?.products[0]
-      ).filter((p): p is Product => Boolean(p));
-      if (extras.length > 0) {
-        setCachedFlickPool((prev) => {
-          const seen = new Set(prev.map((p) => p.id));
-          return [...prev, ...extras.filter((p) => !seen.has(p.id))];
-        });
-        setWarmHeadsReady(true);
-      }
-      setPreloadSpinQuartet((prev) =>
-        prev ?? pickDistinctQuartet(groups, allProducts, initialSpotlight.id)
-      );
-    }, 350);
-    return () => window.clearTimeout(id);
-  }, [groups, allProducts, initialSpotlight.id]);
-
-  const warmExtras = useMemo(
-    () =>
-      warmHeadsReady
-        ? WARM_EXTRA_SLUGS.map(
-            (slug) => groups.find((g) => g.category.slug === slug)?.products[0]
-          ).filter((p): p is Product => Boolean(p))
-        : [],
-    [warmHeadsReady, groups]
   );
 
   // Load saved favourites after mount to avoid hydration mismatches & sync across tabs
@@ -275,18 +152,23 @@ export default function ProductsV2Client({
     return () => observer.disconnect();
   }, [searchQuery, selectedMood]);
 
-  const clearSpinTimers = useCallback(() => {
-    spinTimersRef.current.forEach((id) => window.clearTimeout(id));
-    spinTimersRef.current = [];
-  }, []);
-
   useEffect(() => {
     return () => {
-      clearSpinTimers();
-      if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
       if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
     };
-  }, [clearSpinTimers]);
+  }, []);
+
+  const heroWheelItems: HeroWheelGroup[] = useMemo(
+    () =>
+      groups
+        .filter((g) => g.products.length > 0)
+        .map((g) => ({
+          category: g.category,
+          leadProduct: g.products[0],
+          productCount: g.products.length,
+        })),
+    [groups]
+  );
 
   const thumbItems: CategoryThumbItem[] = useMemo(
     () =>
@@ -320,8 +202,6 @@ export default function ProductsV2Client({
     [filteredGroups]
   );
 
-  const categories = useMemo(() => groups.map((g) => g.category), [groups]);
-
   const favouriteSet = useMemo(() => new Set(favouriteIds), [favouriteIds]);
   const favouriteProducts = useMemo(
     () =>
@@ -345,120 +225,7 @@ export default function ProductsV2Client({
     });
   }, []);
 
-  const handleFlavourSpin = useCallback(() => {
-    if (allProducts.length === 0) return;
-    clearSpinTimers();
-
-    const finalQuartet =
-      preloadSpinQuartet && preloadSpinQuartet.main.id !== spotlightProduct.id
-        ? preloadSpinQuartet
-        : pickDistinctQuartet(groups, allProducts, spotlightProduct.id);
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) {
-      setIsSpinning(false);
-      setSpotlightProduct(finalQuartet.main);
-      setHeroFloaters(finalQuartet.floaters);
-      setPreloadSpinQuartet(pickDistinctQuartet(groups, allProducts, finalQuartet.main.id));
-      return;
-    }
-
-    // Build 8 flick steps from already-warm treats so intermediate frames never flash blank,
-    // while keeping the 4 final treats preloaded at full decoded dimensions before landing.
-    const flickGroupMap = new Map<string, CategoryGroup>();
-    cachedFlickPool.forEach((p) => {
-      const existing = flickGroupMap.get(p.categorySlug);
-      if (existing) {
-        if (!existing.products.some((x) => x.id === p.id)) {
-          existing.products.push(p);
-        }
-      } else {
-        const meta = groups.find((g) => g.category.slug === p.categorySlug);
-        if (meta) {
-          flickGroupMap.set(p.categorySlug, { ...meta, products: [p] });
-        }
-      }
-    });
-    const flickGroups = Array.from(flickGroupMap.values());
-    const flickFrames: SpinQuartet[] = [];
-    let prevMainId = spotlightProduct.id;
-    for (let i = 0; i < SPIN_STEP_DELAYS.length - 1; i++) {
-      const frame = pickDistinctQuartet(flickGroups, cachedFlickPool, prevMainId);
-      flickFrames.push(frame);
-      prevMainId = frame.main.id;
-    }
-    flickFrames.push(finalQuartet);
-
-    setPreloadSpinQuartet(finalQuartet);
-    setIsSpinning(true);
-
-    let elapsed = 0;
-    const landFinalQuartet = (retriesLeft: number) => {
-      const finalImgs = Array.from(
-        document.querySelectorAll<HTMLImageElement>('[data-spin-final-preload="true"] img')
-      );
-      const allDecoded =
-        finalImgs.length >= 4 &&
-        finalImgs.every((img) => img.complete && img.naturalWidth > 0);
-
-      if (!allDecoded && retriesLeft > 0) {
-        const retryTimer = window.setTimeout(() => landFinalQuartet(retriesLeft - 1), 90);
-        spinTimersRef.current.push(retryTimer);
-        return;
-      }
-
-      // Land main product + all 3 floating cards in the exact same render once decoded,
-      // then queue and start warming a fresh random quartet for the next spin.
-      setSpotlightProduct(finalQuartet.main);
-      setHeroFloaters(finalQuartet.floaters);
-      setIsSpinning(false);
-      setBounceKey((k) => k + 1);
-      setSprinkleKey((k) => k + 1);
-      setCachedFlickPool((prev) => {
-        const seen = new Set(prev.map((p) => p.id));
-        const additions = [finalQuartet.main, ...finalQuartet.floaters].filter(
-          (p) => !seen.has(p.id)
-        );
-        return additions.length > 0 ? [...prev, ...additions] : prev;
-      });
-      setPreloadSpinQuartet(pickDistinctQuartet(groups, allProducts, finalQuartet.main.id));
-    };
-
-    SPIN_STEP_DELAYS.forEach((stepDelay, idx) => {
-      elapsed += stepDelay;
-      const isFinalStep = idx === SPIN_STEP_DELAYS.length - 1;
-      const timerId = window.setTimeout(() => {
-        if (isFinalStep) {
-          landFinalQuartet(18);
-        } else {
-          const frame = flickFrames[idx];
-          // Update main product + all 3 floating cards in the same render batch so they stay in step
-          setSpotlightProduct(frame.main);
-          setHeroFloaters(frame.floaters);
-        }
-      }, elapsed);
-      spinTimersRef.current.push(timerId);
-    });
-  }, [allProducts, groups, cachedFlickPool, preloadSpinQuartet, spotlightProduct.id, clearSpinTimers]);
-
-  const handlePickFloating = useCallback(
-    (accent: Product) => {
-      clearSpinTimers();
-      setIsSpinning(false);
-      setHeroFloaters((prev) =>
-        prev.map((item) => (item.id === accent.id ? spotlightProduct : item))
-      );
-      setSpotlightProduct(accent);
-      setBounceKey((k) => k + 1);
-    },
-    [clearSpinTimers, spotlightProduct]
-  );
-
-  const handleSelectCategory = (slug: string) => {
-    setActiveSlug(slug);
+  const scrollToCategorySection = useCallback((slug: string) => {
     const el = document.getElementById(`v2-cat-${slug}`);
     if (!el) return;
 
@@ -472,42 +239,33 @@ export default function ProductsV2Client({
       el.getBoundingClientRect().top + window.scrollY - barOffset + 2
     );
     window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectCategory = (slug: string) => {
+    setActiveSlug(slug);
+    scrollToCategorySection(slug);
   };
+
+  // Clear mood/search filter first if active, wait for DOM update, then scroll to category
+  const handleSeeAllFromHero = useCallback(
+    (slug: string) => {
+      if (selectedMood !== null || searchQuery.length > 0) {
+        setSelectedMood(null);
+        setSearchQuery('');
+      }
+      setActiveSlug(slug);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollToCategorySection(slug);
+        });
+      });
+    },
+    [selectedMood, searchQuery, scrollToCategorySection]
+  );
 
   const handleResetFilters = () => {
     setSelectedMood(null);
     setSearchQuery('');
-  };
-
-  const handleJumpToProduct = (target: Product) => {
-    if (selectedMood || searchQuery) {
-      setSelectedMood(null);
-      setSearchQuery('');
-    }
-    setActiveSlug(target.categorySlug);
-    setExpandedSlugs((prev) => ({ ...prev, [target.categorySlug]: true }));
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const cardBtn = document.querySelector<HTMLButtonElement>(
-          `[data-product-card-id="${target.id}"]`
-        );
-        if (cardBtn) {
-          cardBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          cardBtn.focus({ preventScroll: true });
-          setHighlightProductId(target.id);
-          if (highlightTimerRef.current !== null) {
-            window.clearTimeout(highlightTimerRef.current);
-          }
-          highlightTimerRef.current = window.setTimeout(() => {
-            setHighlightProductId(null);
-          }, 1500);
-        } else {
-          const sec = document.getElementById(`v2-cat-${target.categorySlug}`);
-          sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
   };
 
   const handleToggleExpand = (slug: string, sectionEl: HTMLElement | null) => {
@@ -540,13 +298,6 @@ export default function ProductsV2Client({
     setQuickViewProduct(product);
   };
 
-  const spotlightStageTint = useMemo(() => {
-    return (
-      groups.find((g) => g.category.slug === spotlightProduct.categorySlug)?.archFillColor ??
-      '#FCE3D2'
-    );
-  }, [groups, spotlightProduct.categorySlug]);
-
   const quickViewGroup = useMemo(() => {
     if (!quickViewProduct) return null;
     return groups.find((g) => g.category.slug === quickViewProduct.categorySlug) ?? null;
@@ -554,20 +305,9 @@ export default function ProductsV2Client({
 
   return (
     <div data-v2-page="" className={styles.pageInner}>
-      <HeroSpotlight
-        featuredProduct={spotlightProduct}
-        preloadWarmHeads={warmExtras}
-        preloadSpinQuartet={preloadSpinQuartet}
-        stageTint={spotlightStageTint}
-        floatingAccents={heroFloaters}
-        categories={categories}
-        totalProducts={allProducts.length}
-        bounceKey={bounceKey}
-        sprinkleKey={sprinkleKey}
-        isSpinning={isSpinning}
-        onFlavourSpin={handleFlavourSpin}
-        onPickFloating={handlePickFloating}
-        onJumpToProduct={handleJumpToProduct}
+      <HeroFlavourWheel
+        items={heroWheelItems}
+        onSeeAllCategory={handleSeeAllFromHero}
       />
 
       <MoodPickerBar
@@ -609,7 +349,7 @@ export default function ProductsV2Client({
                   initialCount={initialLimit}
                   isExpanded={Boolean(expandedSlugs[group.category.slug])}
                   isFiltered={isFiltered}
-                  highlightProductId={highlightProductId}
+                  highlightProductId={null}
                   favouriteSet={favouriteSet}
                   recentPopId={recentPopId}
                   onToggleExpand={handleToggleExpand}

@@ -32,12 +32,6 @@ const CATEGORY_SOFT_TINTS: Record<string, { sectionBg: string; archFill: string 
   'party-tubs': { sectionBg: '#FFF5E6', archFill: '#FCE2BF' },
 };
 
-const HERO_FLOATING_IDS = [
-  'falooda-red-rose-falooda',
-  'thickshakes-nutella-thickshake',
-  'waffles-nutella-waffle',
-];
-
 const PRODUCTS_V2_FAQS: FaqItem[] = [
   {
     question: 'What categories of desserts does 51 Rainbow offer?',
@@ -75,22 +69,11 @@ export default function ProductsPage() {
     };
   });
 
-  const initialSpotlight =
-    PRODUCTS.find((p) => p.slug === 'kesar-pista-ice-cream') ?? PRODUCTS[0];
-
-  const floatingAccents = HERO_FLOATING_IDS.map((id) =>
-    PRODUCTS.find((p) => p.id === id)
-  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
-
   return (
     <main className={styles.page}>
       <ProductsV2Client
         groups={groups}
         allProducts={PRODUCTS}
-        initialSpotlight={initialSpotlight}
-        floatingAccents={
-          floatingAccents.length >= 3 ? floatingAccents : PRODUCTS.slice(1, 4)
-        }
       />
 
       <FaqSection
