@@ -1228,6 +1228,8 @@
   align-items: center;
   justify-content: center;
   padding: 18px;
+  overscroll-behavior: contain;
+  touch-action: none;
   animation: qvFadeIn 180ms ease-out;
 }
 
@@ -1244,15 +1246,16 @@
   position: relative;
   width: 100%;
   max-width: 580px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   touch-action: pan-y;
   border-radius: 30px;
   background-color: var(--v2-cream);
   border: 2px solid var(--v2-sand);
   box-shadow: 0 28px 64px rgba(40, 30, 25, 0.28);
-  padding: 20px 24px 26px;
+  padding: clamp(14px, 2.2dvh, 20px) 24px clamp(16px, 2.8dvh, 26px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1327,7 +1330,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin: 4px 0 16px;
+  margin: 4px 0 clamp(8px, 1.5dvh, 16px);
 }
 
 .qvArrowBtn {
@@ -1385,7 +1388,7 @@
 
 /* Full vertical pill ("fullpill"): rounded top AND bottom like the /products capsule */
 .qvStageFullPill {
-  width: 212px;
+  width: clamp(128px, 21dvh, 212px);
   max-width: 100%;
   aspect-ratio: 3 / 4;
   border-radius: 9999px;
@@ -1393,7 +1396,7 @@
 
 /* Half pill ("halfpill"): rounded top arch with soft flat bottom */
 .qvStageHalfPill {
-  width: 236px;
+  width: clamp(144px, 24dvh, 236px);
   max-width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 9999px 9999px 30px 30px;
@@ -1436,7 +1439,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: clamp(8px, 1.5dvh, 16px);
 }
 
 .qvTextFade {
@@ -1517,8 +1520,8 @@
 /* 3 Related Products Inside Quick View */
 .qvRelatedWrap {
   width: 100%;
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: clamp(10px, 1.8dvh, 20px);
+  padding-top: clamp(10px, 1.6dvh, 16px);
   border-top: 1.5px solid var(--v2-sand);
   text-align: left;
 }
@@ -1530,7 +1533,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--v2-purple);
-  margin-bottom: 10px;
+  margin-bottom: clamp(6px, 1dvh, 10px);
   text-align: center;
 }
 
@@ -1566,8 +1569,8 @@
 }
 
 .qvRelatedThumb {
-  width: 48px;
-  height: 48px;
+  width: clamp(36px, 5.4dvh, 48px);
+  height: clamp(36px, 5.4dvh, 48px);
   border-radius: 14px;
   background-color: var(--v2-sand);
   display: flex;
@@ -1723,29 +1726,31 @@
    ========================================================================== */
 .floatingDock {
   position: fixed;
-  bottom: 22px;
-  right: 22px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 80;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
   pointer-events: none;
 }
 
 .myPicksFloatingBtn,
 .backToTopBtn {
+  position: relative;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 10px 18px;
-  border-radius: 9999px;
-  font-size: 14px;
-  font-weight: 800;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
   cursor: pointer;
-  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .myPicksFloatingBtn {
@@ -1766,14 +1771,19 @@
 }
 
 .myPicksCount {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 9999px;
   background-color: var(--v2-orange);
+  border: 2px solid var(--v2-cream);
   color: #FFFFFF;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1803,7 +1813,7 @@
 .closingWrap {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 0 clamp(14px, 3.5vw, 40px) clamp(84px, 8vw, 110px);
+  padding: 0 clamp(14px, 3.5vw, 40px) clamp(112px, 12vw, 136px);
 }
 
 .closingBanner {
@@ -2007,6 +2017,14 @@
     padding: calc(20px + var(--wheel-drip-overhang)) 0 0;
   }
 
+  /* Show only the centred active product on mobile (<= 600px) from first SSR paint */
+  .ssrSlotPrev,
+  .ssrSlotNext {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .stickyBarWrap {
     top: var(--v2-sticky-top, 100px);
     padding: 6px 12px 8px;
@@ -2089,26 +2107,84 @@
 
   .quickViewCard {
     max-width: 100%;
-    border-radius: 28px 28px 0 0;
+    max-height: calc(100dvh - 10px);
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    touch-action: none;
+    border-radius: 26px 26px 0 0;
     border-bottom: none;
-    padding: 12px 16px 26px;
+    padding: clamp(8px, 1.3dvh, 12px) 14px calc(clamp(12px, 1.8dvh, 20px) + env(safe-area-inset-bottom, 0px));
     animation: sheetSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .qvMediaRow {
     gap: 8px;
+    margin: clamp(2px, 0.5dvh, 4px) 0 clamp(6px, 1.4dvh, 14px);
   }
 
   .qvStageFullPill {
-    width: 170px;
+    width: clamp(104px, 20dvh, 168px);
   }
 
   .qvStageHalfPill {
-    width: 190px;
+    width: clamp(118px, 23dvh, 184px);
   }
 
   [data-pill-shape="fullpill"] .qvWheelSlot {
-    padding: 24px 16px;
+    padding: clamp(14px, 2.2dvh, 22px) 12px;
+  }
+
+  .qvMetaWrap {
+    margin-bottom: clamp(8px, 1.5dvh, 14px);
+  }
+
+  .qvCategoryPill {
+    font-size: 11px;
+    padding: 4px 12px;
+    margin-bottom: clamp(4px, 0.8dvh, 8px);
+  }
+
+  .qvTitle {
+    font-size: clamp(16px, 2.5dvh, 21px);
+    line-height: 1.18;
+    min-height: 2.36em;
+  }
+
+  .qvStoreBtn {
+    min-height: 44px;
+    padding: 9px 24px;
+    font-size: 14px;
+  }
+
+  .qvRelatedWrap {
+    margin-top: clamp(10px, 1.7dvh, 18px);
+    padding-top: clamp(8px, 1.5dvh, 14px);
+  }
+
+  .qvRelatedHeading {
+    font-size: 11px;
+    margin-bottom: clamp(6px, 1dvh, 8px);
+  }
+
+  .qvRelatedGrid {
+    gap: 6px;
+  }
+
+  .qvRelatedCard {
+    padding: clamp(5px, 0.9dvh, 8px) 4px;
+    gap: 4px;
+  }
+
+  .qvRelatedThumb {
+    width: clamp(34px, 5.2dvh, 46px);
+    height: clamp(34px, 5.2dvh, 46px);
+    border-radius: 12px;
+  }
+
+  .qvRelatedName {
+    font-size: clamp(10px, 1.45dvh, 11.5px);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
   }
 
   @keyframes sheetSlideUp {
@@ -2125,29 +2201,24 @@
   .sheetHandle {
     display: block;
     width: 44px;
-    height: 5px;
+    height: 4px;
     border-radius: 9999px;
     background-color: rgba(109, 86, 134, 0.25);
-    margin: 0 auto 10px;
+    margin: 0 auto clamp(4px, 0.9dvh, 8px);
   }
 
-  /* On mobile, place floating controls cleanly across opposite bottom corners or tucked dock
-     with dedicated page bottom clearance so they never overlap each other or bottom cards */
+  /* On mobile, stack round icon-only controls cleanly in the bottom-right corner with safe-area padding */
   .floatingDock {
-    left: 12px;
-    right: 12px;
-    bottom: 10px;
-    justify-content: space-between;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
   }
 
-  .backToTopLabel {
-    display: none;
-  }
-
+  .myPicksFloatingBtn,
   .backToTopBtn {
     width: 46px;
-    padding: 0;
-    font-size: 18px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
   }
 }
 
@@ -2166,19 +2237,40 @@
   }
 
   .qvStageFullPill {
-    width: 158px;
+    width: clamp(98px, 18.5dvh, 152px);
   }
 
   .qvStageHalfPill {
-    width: 170px;
+    width: clamp(112px, 21.5dvh, 168px);
   }
 
   .qvRelatedGrid {
-    gap: 6px;
+    gap: 5px;
+  }
+
+  .qvRelatedCard {
+    padding: clamp(5px, 0.8dvh, 7px) 3px;
   }
 
   .qvRelatedName {
-    font-size: 11px;
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Allow hidden-scrollbar scrolling only on very short screens or mobile landscape */
+@media (max-height: 559px), (max-width: 900px) and (orientation: landscape) {
+  .quickViewCard {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: none;
+  }
+
+  .quickViewCard::-webkit-scrollbar {
+    display: none;
   }
 }
 
