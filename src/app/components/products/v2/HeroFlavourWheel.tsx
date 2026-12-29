@@ -66,6 +66,13 @@ const HERO_WHEEL_DIMS: Record<string, { w: number; h: number }> = {
   'party-tubs': { w: 835, h: 900 },
 };
 
+/** The category's own picture, or its first product when it has none. */
+function wheelPicture({ category, leadProduct }: HeroWheelGroup) {
+  const src = category.composition || leadProduct.image;
+  const known = src.startsWith('/images/products-hero-wheel/') && HERO_WHEEL_DIMS[category.slug];
+  return { src, dims: known || { w: 720, h: 900 } };
+}
+
 const RIM_PHRASES = [
   'Scoop happiness',
   "Surat's own since 1980",
@@ -1246,8 +1253,7 @@ export default function HeroFlavourWheel({
           <div ref={cupsStageRef} className={styles.wheelCupsStage}>
             {items.map((item, idx) => {
               const isCenter = idx === activeIndex;
-              const dims = HERO_WHEEL_DIMS[item.category.slug] ?? { w: 720, h: 900 };
-              const imgSrc = `/images/products-hero-wheel/${item.category.slug}.webp`;
+              const { src: imgSrc, dims } = wheelPicture(item);
               const shouldEagerLoad =
                 idx < 3 ||
                 idx === items.length - 1 ||
@@ -1301,11 +1307,11 @@ export default function HeroFlavourWheel({
         {/* Hidden preload cache for upcoming step targets so transitions never flash blank */}
         <div className={styles.wheelPreloadCache} aria-hidden="true">
           {preloadItems.map((item) => {
-            const dims = HERO_WHEEL_DIMS[item.category.slug] ?? { w: 720, h: 900 };
+            const { src, dims } = wheelPicture(item);
             return (
               <Image
                 key={`wheel-preload-${item.category.slug}`}
-                src={`/images/products-hero-wheel/${item.category.slug}.webp`}
+                src={src}
                 alt=""
                 width={dims.w}
                 height={dims.h}

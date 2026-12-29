@@ -3,29 +3,35 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { blogPosts } from "@/app/content/blog-data";
+import FramedImage from "@/app/components/common/FramedImage";
+import type { BlogPost } from "@/app/content/blog-data";
 import styles from "./BlogsPage.module.css";
 
-export default function BlogsPage() {
+interface BlogsPageProps {
+  posts: BlogPost[];
+  /** In display order. */
+  categories: string[];
+}
+
+export default function BlogsPage({ posts, categories: allCategories }: BlogsPageProps) {
   const [activeCategory, setActiveCategory] = useState("All");
 
   const categories = [
     "All",
-    ...Array.from(
-      new Set(blogPosts.map((post) => post.category))
+    ...allCategories.filter((category) =>
+      posts.some((post) => post.category === category)
     ),
   ];
 
   const filteredPosts = useMemo(() => {
     if (activeCategory === "All") {
-      return blogPosts;
+      return posts;
     }
 
-    return blogPosts.filter(
+    return posts.filter(
       (post) => post.category === activeCategory
     );
-  }, [activeCategory]);
+  }, [activeCategory, posts]);
 
   return (
     <main className={styles.blogsPage}>
@@ -89,11 +95,11 @@ export default function BlogsPage() {
                 className={styles.blogCard}
               >
                 <div className={styles.imageWrapper}>
-                  {post.coverImage && (
-                    <Image
-                      src={post.coverImage}
+                  {post.thumbnail && (
+                    <FramedImage
+                      src={post.thumbnail}
                       alt={post.title}
-                      fill
+                      crop={post.cropPhotos}
                       sizes="(max-width: 600px) 50vw, 45vw"
                       className={styles.blogImage}
                       priority={index < 4}
@@ -125,7 +131,7 @@ export default function BlogsPage() {
         ) : (
           <div className={styles.emptyState}>
             <h2>No stories just yet!</h2>
-            <p>We're preparing something sweet. Check back soon.</p>
+            <p>We&apos;re preparing something sweet. Check back soon.</p>
           </div>
         )}
 

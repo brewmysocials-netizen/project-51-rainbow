@@ -58,7 +58,7 @@ export default function CategoryHero({ category }: CategoryHeroProps) {
       <h1 className="category-page-title">{category.name}</h1>
 
       {/* Primary Category Tagline */}
-      <p className="category-page-lead">{category.subtitle}</p>
+      {category.subtitle ? <p className="category-page-lead">{category.subtitle}</p> : null}
 
       {/* Subtle horizontal decorative lines with center motif */}
       <div className="category-decorative-rule" aria-hidden="true">

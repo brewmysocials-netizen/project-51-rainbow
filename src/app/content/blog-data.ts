@@ -11,6 +11,11 @@ export interface BlogPost {
   excerpt: string;
   content: string[];
   coverImage?: string;
+  /** The picture on the Blogs page. */
+  thumbnail?: string;
+  /** Crop photos to fill their frame, instead of showing the whole photo. */
+  cropPhotos?: boolean;
+  pdf?: string;
 }
 
 const fallbackCoverImages = [

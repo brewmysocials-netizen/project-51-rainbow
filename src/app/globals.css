@@ -754,3 +754,24 @@ li {
 .legacy-vertical-wrapper figure {
   margin: 0;
 }
+
+/* The admin area has its own header, so hide the public navigation and footer. */
+body:has([data-admin]) > header,
+body:has([data-admin]) > footer {
+  display: none;
+}
+
+html:has([data-admin]) ::-webkit-scrollbar-track,
+html:has([data-admin])::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html:has([data-admin]) ::-webkit-scrollbar-thumb,
+html:has([data-admin])::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background: #8d8199 content-box;
+}
+
+html:has([data-theme="dark"]) {
+  background: #211830;
+}

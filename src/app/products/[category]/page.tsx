@@ -1,5 +1,4 @@
 import { Metadata } from 'next';
-import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import {
   CategoryHero,
@@ -8,9 +7,10 @@ import {
   getCategoryThemeStyles,
   isScoopCategory,
 } from '@/app/components/products';
-import { CATEGORIES, getCategoryBySlug, getAllCategorySlugs } from '@/data/categories';
-import { getProductsByCategory } from '@/data/products';
+import { getCategories, getProducts } from '@/lib/server/public-content';
 import '@/styles/products.css';
+
+export const dynamic = 'force-dynamic';
 
 interface CategoryPageProps {
   params: Promise<{
@@ -18,15 +18,9 @@ interface CategoryPageProps {
   }>;
 }
 
-export async function generateStaticParams() {
-  return getAllCategorySlugs().map((slug) => ({
-    category: slug,
-  }));
-}
-
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { category: slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const category = (await getCategories()).find((c) => c.slug === slug.toLowerCase());
 
   if (!category) {
     return {
@@ -36,28 +30,20 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   return {
     title: `${category.name} | 51 Rainbow Ice Cream`,
-    description: category.subtitle,
+    description: category.subtitle || `${category.name} from 51 Rainbow Ice Cream, Surat.`,
   };
 }
 
-function CategoryLoadingFallback() {
-  return (
-    <div className="category-loading-skeleton" aria-busy="true" aria-label="Loading collection">
-      <div className="skeleton-hero" />
-      <div className="skeleton-grid" />
-    </div>
-  );
-}
-
-async function CategoryPageContent({ params }: CategoryPageProps) {
+export default async function CategoryPage({ params }: CategoryPageProps) {
   const { category: slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const categories = await getCategories();
+  const category = categories.find((c) => c.slug === slug.toLowerCase());
 
   if (!category) {
     notFound();
   }
 
-  const products = getProductsByCategory(category.slug);
+  const products = (await getProducts()).filter((p) => p.categorySlug === category.slug);
   const isScoop = isScoopCategory(category.slug);
 
   return (
@@ -69,7 +55,7 @@ async function CategoryPageContent({ params }: CategoryPageProps) {
       <CategoryHero category={category} />
 
       {/* Clean Category Navigation Pills Bar */}
-      <CategoryQuickNav categories={CATEGORIES} currentSlug={category.slug} />
+      <CategoryQuickNav categories={categories} currentSlug={category.slug} />
 
       {/* Product Cards Grid with Clean White Surfaces & Signature Melting Edges */}
       <CategoryProductGrid
@@ -78,13 +64,5 @@ async function CategoryPageContent({ params }: CategoryPageProps) {
         categoryName={category.name}
       />
     </main>
-  );
-}
-
-export default function CategoryPage({ params }: CategoryPageProps) {
-  return (
-    <Suspense fallback={<CategoryLoadingFallback />}>
-      <CategoryPageContent params={params} />
-    </Suspense>
   );
 }

@@ -1,86 +1,27 @@
 
-import Image from "next/image";
+import Image from "@/app/components/common/SiteImage";
+import type { GalleryImage } from "@/data/gallery";
 import styles from "./GalleryImageGridSection.module.css";
 
-const galleryRows = [
-  {
-    direction: "leftToRight",
-    images: [
-      {
-        src: "/gallary/DSC05293-640x480.webp",
-        alt: "A Rainbow dessert served at the shop",
-        size: "small",
-      },
-      {
-        src: "/gallary/RAJ_9247-640x480.webp",
-        alt: "The colorful 51 Rainbow storefront",
-        size: "large",
-      },
-      {
-        src: "/gallary/assorted-rainbow-ice-cream-scoops-fresh-toppings.webp",
-        alt: "Assorted ice cream scoops with fresh toppings",
-        size: "large",
-      },
-      {
-        src: "/gallary/51-rainbow-creamz-premium-ice-cream-parfait-collection.webp",
-        alt: "The Rainbow Creamz premium parfait collection",
-        size: "medium",
-      },
-    ],
-  },
-  {
-    direction: "rightToLeft",
-    images: [
-      {
-      src: "/gallary/51falooda.webp",
-      alt: "A 51 Rainbow falooda",
-        size: "medium",
-      },
-      {
-      src: "/gallary/51-rainbow-earth-shake-milkshake-natural-drink-banner.webp",
-      alt: "A Rainbow milkshake",
-        size: "large",
-      },
-      {
-      src: "/gallary/51-rainbow-ice-cream-serving-happiness-fresh-live.webp",
-      alt: "Freshly prepared Rainbow ice cream",
-        size: "large",
-      },
-      {
-      src: "/gallary/51scoop.webp",
-      alt: "A scoop of 51 Rainbow ice cream",
-        size: "small",
-      },
-    ],
-  },
-  {
-    direction: "leftToRight",
-    images: [
-      {
-      src: "/gallary/51thickshake.webp",
-      alt: "A 51 Rainbow thickshake",
-        size: "small",
-      },
-      {
-      src: "/gallary/51-rainbow-ice-cream-menu-highlights-desserts.webp",
-      alt: "Highlights from the 51 Rainbow dessert menu",
-        size: "large",
-      },
-      {
-      src: "/gallary/RAJ_9321-640x480.webp",
-      alt: "A sweet moment at 51 Rainbow",
-        size: "large",
-      },
-      {
-      src: "/gallary/51-rainbow-ice-cream-shop-front-colorful-decor.webp",
-      alt: "Colorful decor at a 51 Rainbow shop",
-        size: "medium",
-      },
-    ],
-  },
-] as const;
+const ROWS = ["1", "2", "3"] as const;
+// The marquee needs enough images to fill a wide screen before it loops.
+const MIN_IMAGES_PER_ROW = 4;
 
-export default function GalleryImageGridSection() {
+function fillRow(images: GalleryImage[]): GalleryImage[] {
+  if (images.length === 0) return images;
+  const copies = Math.ceil(MIN_IMAGES_PER_ROW / images.length);
+  return Array.from({ length: copies }, () => images).flat();
+}
+
+export default function GalleryImageGridSection({
+  images,
+}: {
+  images: GalleryImage[];
+}) {
+  const galleryRows = ROWS.map((row) =>
+    fillRow(images.filter((image) => image.row === row))
+  ).filter((row) => row.length > 0);
+
   return (
     <section
       id="gallery-images"
@@ -105,7 +46,7 @@ export default function GalleryImageGridSection() {
           <div
             key={rowIndex}
             className={`${styles.row} ${
-              row.direction === "leftToRight"
+              rowIndex % 2 === 0
                 ? styles.leftToRight
                 : styles.rightToLeft
             }`}
@@ -117,15 +58,15 @@ export default function GalleryImageGridSection() {
                   className={styles.group}
                   aria-hidden={copy === 1}
                 >
-                  {row.images.map((image, imageIndex) => (
+                  {row.map((image, imageIndex) => (
                     <figure
-                      key={`${copy}-${image.src}-${imageIndex}`}
+                      key={`${copy}-${image.image}-${imageIndex}`}
                       className={`${styles.card} ${
                         styles[image.size]
                       }`}
                     >
                       <Image
-                        src={image.src}
+                        src={image.image}
                         alt={copy === 0 ? image.alt : ""}
                         fill
                         sizes="(max-width: 700px) 75vw, 35vw"

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import Image from '@/app/components/common/SiteImage';
 import Link from 'next/link';
 import { Product } from '@/data/products';
 import styles from './ProductsV2.module.css';

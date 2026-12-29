@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 51 Rainbow website
 
-## Getting Started
+Next.js on Cloudflare Workers, through [OpenNext](https://opennext.js.org/cloudflare). A push to `master` deploys the live site.
 
-First, run the development server:
+## Editing content
+
+Blogs, events, products, Rainbow Club and the gallery are edited in the dashboard. Changes are live as soon as they are saved.
+
+The same build runs as two Workers that share one database and one file store:
+
+| Worker | Config | Serves |
+|---|---|---|
+| `project-51-rainbow` | `wrangler.jsonc` | The website. `/admin` is blocked here. |
+| `rainbow-admin` | `wrangler.admin.jsonc` | Only the dashboard, at `/admin`. |
+
+`worker/index.js` decides what each one serves. When the domain is connected, add it to both Workers and update `SITE_URL` in `wrangler.admin.jsonc`.
+
+- Uploaded files stay in the media library until someone deletes them there. A file that is in use cannot be deleted.
+- Text is stored in Cloudflare D1 (`DB`). Uploaded images and PDFs are stored in Cloudflare R2 (`MEDIA`) and served from `/media/`.
+- If the database cannot be reached, the site shows the content it launched with (`src/lib/content/seed.ts`).
+- Everything else, including merchandise, the home page and product categories, is still edited in code.
+
+## Run it on your computer
 
 ```bash
+npm ci
+npm run db:migrate:local
+npm run admin:password:local -- you@example.com
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use `npm run preview` to test the real Workers build.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## First-time Cloudflare setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Turn on R2 in the dashboard of the Cloudflare account that hosts the site, then log in to that account:
 
-## Learn More
+```bash
+npx wrangler login
+npx wrangler whoami
+npx wrangler d1 create rainbow-content
+npx wrangler r2 bucket create rainbow-media
+```
 
-To learn more about Next.js, take a look at the following resources:
+Put the account id and database id in both Wrangler configs. Then create the tables, import the launch content and set the admin password:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run db:migrate
+npm run admin:password -- you@example.com
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Do this before pushing: a deploy fails if the database or bucket does not exist.
 
-## Deploy on Vercel
+## Later changes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Forgotten password:** run `npm run admin:password -- you@example.com` again. It also logs that admin out everywhere.
+- **Database changes:** add a new numbered file in `migrations/` and run `npm run db:migrate` before deploying. Never edit a migration that has been applied.
+- **Backup:** `npx wrangler d1 export DB --remote --output backup.sql`. Keep the file private, because it contains the admin password hash.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Navbar from "./components/common/Navbar";
 import SiteFooter from "./components/common/SiteFooter";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const shrikhand = localFont({
@@ -61,13 +62,18 @@ const recoletaFull = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Resolved against each page, so every page names its own address as the main one.
+  alternates: { canonical: "./" },
   title: "51 Rainbow Ice Cream | Surat, since 1980",
   description:
     "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+  twitter: { card: "summary_large_image" },
   openGraph: {
-    title: "51 Rainbow Ice Cream | Surat, since 1980",
-    description:
-      "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+    siteName: "51 Rainbow Ice Cream",
+    locale: "en_IN",
+    type: "website",
+    // No title here: each page's own title and description are used.
     images: [
       {
         url: "/home/bento/merchandise.webp",

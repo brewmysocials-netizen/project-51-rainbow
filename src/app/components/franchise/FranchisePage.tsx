@@ -1,7 +1,6 @@
 
+import { WHATSAPP_NUMBER } from "@/app/components/contact/contact.config";
 import styles from "./FranchisePage.module.css";
-
-const WHATSAPP_NUMBER = "91XXXXXXXXXX"; // Add your actual WhatsApp number
 
 const whatsappMessage =
   "Hi 51 Rainbow! I'm interested in exploring a franchise opportunity. I'd love to know more.";

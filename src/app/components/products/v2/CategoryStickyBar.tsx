@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/app/components/common/SiteImage';
 import { ProductCategory } from '@/data/categories';
 import styles from './ProductsV2.module.css';
 

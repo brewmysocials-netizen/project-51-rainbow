@@ -1,7 +1,6 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { CATEGORIES } from '@/data/categories';
-import { PRODUCTS, getProductsByCategory } from '@/data/products';
+import { getCategories, getProducts } from '@/lib/server/public-content';
 import { STORES } from '@/data/stores';
 import FaqSection, { FaqItem } from '@/app/components/common/FaqSection';
 import ProductsV2Client, {
@@ -9,6 +8,8 @@ import ProductsV2Client, {
 } from '@/app/components/products/v2/ProductsV2Client';
 import ClosingBanner from '@/app/components/products/v2/ClosingBanner';
 import styles from '@/app/components/products/v2/ProductsV2.module.css';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Explore The Products | 51 Rainbow Ice Cream',
@@ -32,11 +33,11 @@ const CATEGORY_SOFT_TINTS: Record<string, { sectionBg: string; archFill: string 
   'party-tubs': { sectionBg: '#FFF5E6', archFill: '#FCE2BF' },
 };
 
-const PRODUCTS_V2_FAQS: FaqItem[] = [
+const faqs = (categoryNames: string[]): FaqItem[] => [
   {
     question: 'What categories of desserts does 51 Rainbow offer?',
     answer:
-      '51 Rainbow offers 13 collections handcrafted with 100% pure dairy milk, fresh fruits, and zero artificial vegetable fats: Artisan Scoops, Royal Faloodas, Gourmet Thickshakes, Signature Sundaes, Ice Cream Cakes, Belgian Waffles, Brownie Dessert Tubs, Surti Cold Coco, Fruit Smoothies, Fresh Fruit Cream, Classic Milkshakes & Specials, Live Stone Ice Cream, and 750ml Family Party Tubs.',
+      `51 Rainbow offers ${categoryNames.length} collections handcrafted with 100% pure dairy milk, fresh fruits, and zero artificial vegetable fats: ${new Intl.ListFormat('en').format(categoryNames)}.`,
   },
   {
     question: 'Can I buy 51 Rainbow ice cream packs for parties or home gatherings?',
@@ -55,29 +56,30 @@ const PRODUCTS_V2_FAQS: FaqItem[] = [
   },
 ];
 
-export default function ProductsPage() {
-  const groups: CategoryGroup[] = CATEGORIES.map((category) => {
-    const palette = CATEGORY_SOFT_TINTS[category.slug] ?? {
+export default async function ProductsPage() {
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+
+  const groups: CategoryGroup[] = categories.map((category) => {
+    const palette = CATEGORY_SOFT_TINTS[category.colour ?? category.slug] ?? {
       sectionBg: '#FFF8EE',
       archFill: '#F6E9D5',
     };
     return {
       category,
-      products: getProductsByCategory(category.slug),
+      products: products.filter((p) => p.categorySlug === category.slug),
       tintBg: palette.sectionBg,
       archFillColor: palette.archFill,
     };
-  });
+  }).filter((group) => group.products.length > 0);
 
   return (
     <main className={styles.page}>
-      <ProductsV2Client
-        groups={groups}
-        allProducts={PRODUCTS}
-      />
+      {groups.length > 0 && (
+        <ProductsV2Client groups={groups} allProducts={products} />
+      )}
 
       <FaqSection
-        items={PRODUCTS_V2_FAQS}
+        items={faqs(groups.map((group) => group.category.name))}
         heading="Questions, Scooped"
         headingId="products-v2-faq-title"
         showContactCta={true}

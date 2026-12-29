@@ -1,9 +1,15 @@
+// The public website. The admin dashboard is a second Worker: wrangler.admin.jsonc.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "project-51-rainbow",
-  "main": ".open-next/worker.js",
+  "account_id": "48e1eadb7bd2c2d1c94b5c035b0ad074",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "vars": {
+    "SITE_ROLE": "public"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -15,6 +21,20 @@
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "project-51-rainbow"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rainbow-content",
+      "database_id": "2d0f755e-a8fc-43e2-8a7b-c2ea1ce1928c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "rainbow-media"
     }
   ],
   "observability": {

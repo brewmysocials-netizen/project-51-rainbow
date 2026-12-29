@@ -20,6 +20,8 @@ export interface ProductCategory {
   composition: string;
   compositionFallback: string;
   bannerImage: string;
+  /** The built-in category whose colours this one uses. */
+  colour?: string;
   theme: CategoryTheme;
   productCount: number;
 }

@@ -77,6 +77,22 @@
   line-height: 1.95;
 }
 
+.pdfLink {
+  display: inline-block;
+  margin-top: 36px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--brand-purple);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pdfLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .articleFooter {
   margin-top: 52px;
   padding-top: 24px;

@@ -1,0 +1,84 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 78vh;
+  padding: 48px 20px 96px;
+  text-align: center;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.number b {
+  color: #6d5686;
+  font-family: var(--font-shrikhand), serif;
+  font-size: clamp(9rem, 27vw, 21rem);
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.scoop {
+  width: clamp(120px, 23vw, 300px);
+  height: auto;
+  margin: 0 clamp(-14px, -1vw, 0px);
+  transform: rotate(9deg);
+}
+
+.page h1 {
+  max-width: 18ch;
+  margin: 0;
+  color: #b93a12;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.page p {
+  max-width: 46ch;
+  margin: 16px 0 28px;
+  color: #3d3347;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.links :is(a, button) {
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 2px solid #6d5686;
+  border-radius: 999px;
+  background: transparent;
+  color: #6d5686;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.links :is(a, button):first-child {
+  background: #6d5686;
+  color: #fff;
+}
+
+.links :is(a, button):hover {
+  border-color: #57436d;
+  background: #57436d;
+  color: #fff;
+}
+
+.links :is(a, button):focus-visible {
+  outline: 3px solid #f1592b;
+  outline-offset: 3px;
+}

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import React from 'react';
 import { STORES } from '@/data/stores';
 import FaqSection, { FaqItem } from '@/app/components/common/FaqSection';
@@ -35,7 +36,7 @@ export default function StoreLocatorPage() {
       const addressCountry = store.country.toLowerCase() === 'united states' ? 'US' : 'IN';
       const item: Record<string, unknown> = {
         '@type': 'IceCreamShop',
-        '@id': `https://51rainbow.com/storelocator#${store.slug}`,
+        '@id': `${SITE_URL}/storelocator#${store.slug}`,
         name: store.name,
         address: {
           '@type': 'PostalAddress',
