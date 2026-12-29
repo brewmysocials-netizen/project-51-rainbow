@@ -300,13 +300,44 @@ export default function HeroFlavourWheel({
           pCountEl.style.visibility = pCountOpacity > 0.02 ? 'visible' : 'hidden';
         }
 
-        // 3. Products move LEFT in lockstep with orange category names on flat baseline
+        // 3. Products move LEFT in lockstep with orange category names on flat baseline.
+        // Mobile (<= 600px): show only the single centred product with clean sequential handoff.
         const slotEl = cupSlotRefs.current[idx];
         if (slotEl) {
           const stepDiff = advanceDeg / stepDeg;
           const absStep = Math.abs(stepDiff);
+          const showSides = SHOW_SIDE_CUPS && !isPhone;
 
-          const maxVisible = SHOW_SIDE_CUPS ? 1.55 : 0.65;
+          if (!showSides) {
+            const singleHalfSpan = 0.48;
+            if (absStep >= singleHalfSpan) {
+              slotEl.style.visibility = 'hidden';
+              slotEl.style.opacity = '0';
+              slotEl.style.pointerEvents = 'none';
+              return;
+            }
+
+            const cupsWidth = cupsStageRef.current?.clientWidth ?? winW;
+            const travelX =
+              ORANGE_RING_DIRECTION * stepDiff * (cupsWidth * 0.24);
+            const y = isPortrait
+              ? -(1 - Math.cos(stepDiff * (Math.PI / 6))) * 6
+              : 0;
+            const progress = absStep / singleHalfSpan;
+            const scale = 1 - 0.1 * progress;
+            const opacity = Math.max(0, 1 - Math.pow(progress, 1.35));
+
+            slotEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
+            slotEl.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';
+            slotEl.style.zIndex = '20';
+            slotEl.style.opacity = opacity.toFixed(3);
+            slotEl.style.transform = `translate3d(${travelX.toFixed(2)}px, ${y.toFixed(
+              2
+            )}px, 0px) scale(${scale.toFixed(3)})`;
+            return;
+          }
+
+          const maxVisible = 1.55;
           if (absStep >= maxVisible) {
             slotEl.style.visibility = 'hidden';
             slotEl.style.opacity = '0';
@@ -323,15 +354,12 @@ export default function HeroFlavourWheel({
           const x = 2 * Math.sin(theta) * arcSpanX;
           const y = isPortrait ? -(1 - Math.cos(theta)) * (isPhone ? 6 : 10) : 0;
           const sideMinScale = isPortrait ? 0.48 : 0.56;
-          const scale = SHOW_SIDE_CUPS
-            ? Math.max(sideMinScale, 1 - (1 - sideMinScale) * absStep)
-            : 1 - 0.14 * absStep;
+          const scale = Math.max(sideMinScale, 1 - (1 - sideMinScale) * absStep);
 
-          const opacity = SHOW_SIDE_CUPS
-            ? absStep <= 1.08
+          const opacity =
+            absStep <= 1.08
               ? 1 - 0.14 * absStep
-              : Math.max(0, 0.86 * (1 - (absStep - 1.08) / 0.47))
-            : Math.max(0, 1 - absStep / 0.62);
+              : Math.max(0, 0.86 * (1 - (absStep - 1.08) / 0.47));
 
           slotEl.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
           slotEl.style.pointerEvents = opacity > 0.35 ? 'auto' : 'none';

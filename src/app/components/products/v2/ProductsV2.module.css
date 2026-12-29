@@ -2007,6 +2007,14 @@
     padding: calc(20px + var(--wheel-drip-overhang)) 0 0;
   }
 
+  /* Show only the centred active product on mobile (<= 600px) from first SSR paint */
+  .ssrSlotPrev,
+  .ssrSlotNext {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .stickyBarWrap {
     top: var(--v2-sticky-top, 100px);
     padding: 6px 12px 8px;
