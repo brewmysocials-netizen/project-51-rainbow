@@ -14,12 +14,71 @@ export default function CategoryQuickNav({
   currentSlug,
 }: CategoryQuickNavProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isStuck, setIsStuck] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   const activeCategory = categories.find(
     (c) => c.slug.toLowerCase() === currentSlug.toLowerCase()
   );
+
+  // Measure the live navbar + drip overhang so the sticky Filters bar sits right below the drip
+  // and keeps its solid cream curtain active above it once stuck.
+  useEffect(() => {
+    let rafId = 0;
+
+    const measure = () => {
+      rafId = 0;
+      const navEl = navRef.current;
+      const sentinelEl = sentinelRef.current;
+      if (!navEl || !sentinelEl) return;
+
+      const hdr = document.querySelector<HTMLElement>("header");
+      let stickyTop = 128;
+      if (hdr) {
+        const hdrRect = hdr.getBoundingClientRect();
+        const hdrH = Math.round(hdrRect.height);
+        const navMarginBottom =
+          parseFloat(window.getComputedStyle(hdr).marginBottom) || 56;
+        const afterStyle = window.getComputedStyle(hdr, "::after");
+        const afterHeight = parseFloat(afterStyle.height) || navMarginBottom;
+        const afterTop = parseFloat(afterStyle.top);
+        const dripBelowHdr = Number.isFinite(afterTop)
+          ? Math.max(0, afterTop - hdrH + afterHeight)
+          : afterHeight;
+        stickyTop = Math.ceil(hdrRect.bottom + dripBelowHdr);
+      }
+
+      navEl.style.setProperty("--cat-sticky-top", `${stickyTop}px`);
+      setIsStuck(sentinelEl.getBoundingClientRect().top <= stickyTop + 1);
+    };
+
+    const schedule = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    const hdrEl = document.querySelector<HTMLElement>("header");
+    const ro =
+      typeof ResizeObserver !== "undefined" && hdrEl
+        ? new ResizeObserver(schedule)
+        : null;
+    if (ro && hdrEl) {
+      ro.observe(hdrEl);
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   // Close on Escape key press and prevent body scroll when open
   useEffect(() => {
@@ -49,7 +108,16 @@ export default function CategoryQuickNav({
 
   return (
     <>
-      <nav className="category-quick-nav" aria-label="Category filter controls">
+      <div
+        ref={sentinelRef}
+        className="category-quick-nav-sentinel"
+        aria-hidden="true"
+      />
+      <nav
+        ref={navRef}
+        className={`category-quick-nav${isStuck ? " is-stuck" : ""}`}
+        aria-label="Category filter controls"
+      >
         <div className="category-filter-bar-inner">
           {/* Main "Filters" Button styled exactly as Image 2 (white pill, orange border, orange text & sliders icon) */}
           <button

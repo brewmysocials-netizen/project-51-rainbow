@@ -522,10 +522,25 @@ export default function HeroFlavourWheel({
   }, []);
 
   useIsomorphicLayoutEffect(() => {
+    let lastUnscrolledWidth = -1;
+
     const syncNavOffset = () => {
       const heroEl = heroRef.current;
       const hdr = document.querySelector<HTMLElement>('header');
       if (!heroEl || !hdr) return;
+
+      const isScrolled = window.scrollY > 80;
+      const viewportW = window.innerWidth;
+      const hasExistingOffset = Boolean(
+        heroEl.style.getPropertyValue('--wheel-nav-offset')
+      );
+
+      // Keep --wheel-nav-offset anchored to the resting (unscrolled) navbar height
+      // so scrolling down/resizing while the navbar is shrunk never makes the hero taller
+      // and clips the bottom rim when returning to the top.
+      if (isScrolled && hasExistingOffset && lastUnscrolledWidth === viewportW) {
+        return;
+      }
 
       const hdrH = Math.round(hdr.getBoundingClientRect().height);
       const navMarginBottom = parseFloat(window.getComputedStyle(hdr).marginBottom) || 56;
@@ -545,6 +560,9 @@ export default function HeroFlavourWheel({
         `${Math.round(hdrH + navMarginBottom)}px`
       );
       heroEl.style.setProperty('--wheel-drip-overhang', `${dripOverhang}px`);
+      if (!isScrolled) {
+        lastUnscrolledWidth = viewportW;
+      }
     };
 
     const syncLayout = () => {
@@ -555,17 +573,30 @@ export default function HeroFlavourWheel({
 
     syncLayout();
 
+    let wasScrolled = window.scrollY > 80;
+    const handleScroll = () => {
+      const nowScrolled = window.scrollY > 80;
+      if (wasScrolled && !nowScrolled) {
+        syncLayout();
+      }
+      wasScrolled = nowScrolled;
+    };
+
+    const hdrEl = document.querySelector<HTMLElement>('header');
     const ro =
-      typeof ResizeObserver !== 'undefined' && visualWrapRef.current
-        ? new ResizeObserver(syncLayout)
-        : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncLayout) : null;
     if (ro && visualWrapRef.current) {
       ro.observe(visualWrapRef.current);
     }
+    if (ro && hdrEl) {
+      ro.observe(hdrEl);
+    }
 
     window.addEventListener('resize', syncLayout);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('resize', syncLayout);
+      window.removeEventListener('scroll', handleScroll);
       ro?.disconnect();
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
