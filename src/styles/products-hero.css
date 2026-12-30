@@ -228,6 +228,7 @@
   font-family: var(--font-editorial), var(--font-recoleta-full), "Recoleta", Georgia, serif;
   font-size: clamp(48px, 7.6vw, 116px);
   font-weight: 900;
+  font-style: italic;
   line-height: 0.92;
   letter-spacing: -0.02em;
   text-transform: uppercase;

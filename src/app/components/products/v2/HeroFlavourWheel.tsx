@@ -938,12 +938,28 @@ export default function HeroFlavourWheel({
                   />
                   <circle cx={D_CX} cy={D_CY} r={D_R_SAND} />
                 </clipPath>
+                {/* Shutter-matched 3D enamel lighting & bevel shadows for the rainbow arch */}
+                <radialGradient id="wheel-d-sheen" cx="50%" cy="18%" r="72%">
+                  <stop offset="0%" stopColor="rgb(255,252,238)" stopOpacity="0.22" />
+                  <stop offset="48%" stopColor="rgb(255,252,238)" stopOpacity="0" />
+                  <stop offset="100%" stopColor="rgb(17,17,17)" stopOpacity="0.22" />
+                </radialGradient>
+                <filter id="wheel-band-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="rgb(17,17,17)" floodOpacity="0.32" />
+                </filter>
+                <filter id="wheel-rim-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="rgb(17,17,17)" floodOpacity="0.36" />
+                </filter>
+                <filter id="wheel-text-shadow" x="-10%" y="-20%" width="120%" height="160%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="rgb(17,17,17)" floodOpacity="0.28" />
+                </filter>
               </defs>
 
               <g clipPath="url(#wheel-d-upper-clip)">
                 {/* Outer purple arch + edge-to-edge bottom purple band */}
                 <rect x="0" y={D_CY} width="1440" height="200" fill="#6D5686" />
                 <circle cx={D_CX} cy={D_CY} r={D_R_PURPLE} fill="#6D5686" />
+                <circle cx={D_CX} cy={D_CY} r={D_R_PURPLE} fill="url(#wheel-d-sheen)" />
                 <rect
                   ref={dBottomPurpleBarRef}
                   x="0"
@@ -954,7 +970,7 @@ export default function HeroFlavourWheel({
                 />
 
                 {/* Orange arch + seamless mitered orange bottom bar */}
-                <g clipPath="url(#wheel-d-above-purple)">
+                <g clipPath="url(#wheel-d-above-purple)" filter="url(#wheel-band-shadow)">
                   <rect
                     x={D_CX - D_R_ORANGE}
                     y={D_CY}
@@ -963,6 +979,7 @@ export default function HeroFlavourWheel({
                     fill="#F1592B"
                   />
                   <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} fill="#F1592B" />
+                  <circle cx={D_CX} cy={D_CY} r={D_R_ORANGE} fill="url(#wheel-d-sheen)" />
                   <rect
                     ref={dBottomOrangeBarRef}
                     x="0"
@@ -975,7 +992,7 @@ export default function HeroFlavourWheel({
                 </g>
 
                 {/* Sand arch + seamless mitered sand top rim */}
-                <g clipPath="url(#wheel-d-above-orange)">
+                <g clipPath="url(#wheel-d-above-orange)" filter="url(#wheel-rim-shadow)">
                   <rect
                     x={D_CX - D_R_SAND}
                     y={D_CY}
@@ -996,7 +1013,7 @@ export default function HeroFlavourWheel({
                 </g>
 
                 {/* Inner cream clipped cleanly flat along the top edge of the sand bottom rim */}
-                <g clipPath="url(#wheel-d-above-sand)">
+                <g clipPath="url(#wheel-d-above-sand)" filter="url(#wheel-rim-shadow)">
                   <rect
                     x={D_CX - D_R_CREAM}
                     y={D_CY}
@@ -1053,8 +1070,10 @@ export default function HeroFlavourWheel({
                     <text
                       fill="#FFFCEE"
                       fontSize={getDesktopOrangeSize(item.category.name)}
-                      fontWeight="400"
-                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                      fontWeight="700"
+                      fontStyle="italic"
+                      filter="url(#wheel-text-shadow)"
+                      style={{ fontFamily: 'var(--font-recoleta-full), "Recoleta", Georgia, serif' }}
                     >
                       <textPath
                         href="#wheel-d-orange-arc"
@@ -1078,8 +1097,8 @@ export default function HeroFlavourWheel({
                     <text
                       fill="#6D5686"
                       fontSize="25"
-                      fontWeight="400"
-                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                      fontWeight="700"
+                      style={{ fontFamily: 'var(--font-recoleta-full), "Recoleta", Georgia, serif' }}
                     >
                       <textPath
                         href="#wheel-d-sand-arc"
@@ -1125,13 +1144,29 @@ export default function HeroFlavourWheel({
                 <clipPath id="wheel-p-upper-clip">
                   <rect x="0" y="0" width="600" height="300" />
                 </clipPath>
+                <radialGradient id="wheel-p-sheen" cx="50%" cy="18%" r="72%">
+                  <stop offset="0%" stopColor="rgb(255,252,238)" stopOpacity="0.22" />
+                  <stop offset="48%" stopColor="rgb(255,252,238)" stopOpacity="0" />
+                  <stop offset="100%" stopColor="rgb(17,17,17)" stopOpacity="0.22" />
+                </radialGradient>
+                <filter id="wheel-p-band-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="rgb(17,17,17)" floodOpacity="0.32" />
+                </filter>
+                <filter id="wheel-p-rim-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="rgb(17,17,17)" floodOpacity="0.34" />
+                </filter>
+                <filter id="wheel-p-text-shadow" x="-10%" y="-20%" width="120%" height="160%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodColor="rgb(17,17,17)" floodOpacity="0.28" />
+                </filter>
               </defs>
 
               <g clipPath="url(#wheel-p-upper-clip)">
                 <circle cx={P_CX} cy={P_CY} r={300} fill="#6D5686" />
-                <circle cx={P_CX} cy={P_CY} r={270} fill="#F1592B" />
-                <circle cx={P_CX} cy={P_CY} r={206} fill="#F6E9D5" />
-                <circle cx={P_CX} cy={P_CY} r={170} fill="#FFFCEE" />
+                <circle cx={P_CX} cy={P_CY} r={300} fill="url(#wheel-p-sheen)" />
+                <circle cx={P_CX} cy={P_CY} r={270} fill="#F1592B" filter="url(#wheel-p-band-shadow)" />
+                <circle cx={P_CX} cy={P_CY} r={270} fill="url(#wheel-p-sheen)" />
+                <circle cx={P_CX} cy={P_CY} r={206} fill="#F6E9D5" filter="url(#wheel-p-rim-shadow)" />
+                <circle cx={P_CX} cy={P_CY} r={170} fill="#FFFCEE" filter="url(#wheel-p-rim-shadow)" />
 
                 <g ref={pRimGroupRef} className={styles.svgPortraitArcOrigin}>
                   {RIM_PHRASES.map((phrase, idx) => (
@@ -1179,8 +1214,10 @@ export default function HeroFlavourWheel({
                     <text
                       fill="#FFFCEE"
                       fontSize={getPortraitOrangeSize(item.category.name)}
-                      fontWeight="400"
-                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                      fontWeight="700"
+                      fontStyle="italic"
+                      filter="url(#wheel-p-text-shadow)"
+                      style={{ fontFamily: 'var(--font-recoleta-full), "Recoleta", Georgia, serif' }}
                     >
                       <textPath
                         href="#wheel-p-orange-arc"
@@ -1204,8 +1241,8 @@ export default function HeroFlavourWheel({
                     <text
                       fill="#6D5686"
                       fontSize="18"
-                      fontWeight="400"
-                      style={{ fontFamily: 'var(--font-shrikhand), serif' }}
+                      fontWeight="700"
+                      style={{ fontFamily: 'var(--font-recoleta-full), "Recoleta", Georgia, serif' }}
                     >
                       <textPath
                         href="#wheel-p-sand-arc"

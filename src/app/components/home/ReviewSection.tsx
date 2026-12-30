@@ -71,8 +71,8 @@ export default function ReviewSection() {
       <div className={styles.grid}>
         <div className={styles.copyCol}>
           <h2 id="review-title" className={styles.title}>
-            <span className={styles.titleLineTop}>Big smiles.</span>{' '}
-            <span className={styles.titleLineBottom}>Even bigger cravings.</span>
+            <span className={styles.titleLineTop}>Big Smiles.</span>{' '}
+            <span className={styles.titleLineBottom}>Even Bigger Cravings.</span>
           </h2>
 
           <div className={styles.quoteBlock} aria-live="polite" aria-atomic="true">

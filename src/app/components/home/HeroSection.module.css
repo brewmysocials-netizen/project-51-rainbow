@@ -12,6 +12,7 @@
   min-height: 540px;
   overflow: hidden;
   isolation: isolate;
+  container-type: size;
   background: var(--brand-purple);
   color: var(--brand-purple);
   font-family: var(--font-recoleta-full), Georgia, serif;
@@ -21,9 +22,32 @@
 .hero button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .hero :focus-visible { outline: 3px solid var(--brand-black); outline-offset: 3px; box-shadow: 0 0 0 3px var(--brand-cream); }
 
-.awning { position: absolute; inset: 0 0 auto; z-index: 9; display: flex; height: 84px; }
-.awning i { flex: 1; border-radius: 0 0 99px 99px; background: var(--brand-cream); }
-.awning i:nth-child(odd) { background: var(--brand-orange); }
+.awning {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 9;
+  display: flex;
+  height: 84px;
+  filter: drop-shadow(0 3px 3px rgb(17 17 17 / 32%)) drop-shadow(0 12px 14px rgb(17 17 17 / 40%));
+}
+.awning i {
+  flex: 1;
+  border-radius: 0 0 99px 99px;
+  background: var(--brand-cream);
+  box-shadow:
+    inset 0 14px 18px -10px rgb(255 252 238 / 55%),
+    inset 0 -12px 14px -5px rgb(17 17 17 / 24%),
+    inset 5px 0 7px -4px rgb(255 252 238 / 45%),
+    inset -5px 0 7px -4px rgb(17 17 17 / 20%);
+}
+.awning i:nth-child(odd) {
+  background: var(--brand-orange);
+  box-shadow:
+    inset 0 14px 18px -10px rgb(255 252 238 / 30%),
+    inset 0 -12px 14px -5px rgb(17 17 17 / 32%),
+    inset 5px 0 7px -4px rgb(255 252 238 / 20%),
+    inset -5px 0 7px -4px rgb(17 17 17 / 26%);
+}
 
 .machine {
   position: absolute;
@@ -35,7 +59,15 @@
   transform: scale(var(--u));
   transform-origin: 50% 0;
 }
-.machine > svg { position: absolute; top: -60px; left: 0; width: 440px; height: 220px; overflow: visible; }
+.machine > svg {
+  position: absolute;
+  top: -60px;
+  left: 0;
+  width: 440px;
+  height: 220px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px rgb(17 17 17 / 34%)) drop-shadow(0 16px 18px rgb(17 17 17 / 42%));
+}
 .orange { fill: var(--brand-orange); }
 .cream { fill: var(--brand-cream); }
 .sand { fill: var(--brand-sand); }
@@ -54,24 +86,97 @@
   place-items: center;
   box-sizing: border-box;
   height: 80px;
+  padding-inline: 14px;
   overflow: hidden;
   border: 7px solid var(--brand-orange);
   border-radius: 18px;
   background: var(--brand-cream);
   white-space: nowrap;
+  box-shadow:
+    inset 0 4px 8px rgb(17 17 17 / 18%),
+    inset 0 -3px 6px rgb(255 252 238 / 75%),
+    0 3px 3px rgb(17 17 17 / 38%),
+    0 14px 20px rgb(17 17 17 / 42%);
 }
-.sign span { font: 400 38px/1 var(--font-shrikhand), serif; }
-.sign i { position: absolute; bottom: 0; left: 0; width: 100%; height: 7px; background: var(--brand-purple); transform: scaleX(0); transform-origin: 0 0; }
+.sign span {
+  font: italic 700 38px/1 var(--font-recoleta-full), "Recoleta", Georgia, serif;
+  text-shadow: 0 1px 0 rgb(255 252 238 / 90%), 0 2px 3px rgb(17 17 17 / 18%);
+}
+.sign i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: var(--brand-purple);
+  box-shadow: inset 0 2px 2px rgb(255 252 238 / 28%);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
 
-.boards { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(17 17 17 / 18%) 0 2px, rgb(255 252 238 / 8%) 2px 4px, transparent 4px 92px) 50% 0; }
-.shelf { position: absolute; max-width: none; height: auto; pointer-events: none; }
+.boards {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, rgb(17 17 17 / 24%) 0 2px, rgb(255 252 238 / 11%) 2px 4px, transparent 4px 92px) 50% 0;
+}
+/* Top-centre parlour lighting vignette matching the shutter */
+.boards::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(76% 84% at 50% 34%, rgb(255 252 238 / 10%) 0%, transparent 48%, rgb(17 17 17 / 38%) 100%);
+  pointer-events: none;
+}
+/* Soft cast shadow falling directly beneath the awning */
+.boards::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(17 17 17 / 42%) 0%, transparent 20%, transparent 74%, rgb(17 17 17 / 28%) 100%);
+  pointer-events: none;
+}
+.shelf {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 5px rgb(17 17 17 / 32%)) drop-shadow(0 18px 20px rgb(17 17 17 / 42%));
+}
 
-.beam { position: absolute; left: 50%; background: var(--brand-cream); opacity: 0.2; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
-.flow { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.beam {
+  position: absolute;
+  left: 50%;
+  background: var(--brand-cream);
+  opacity: 0.2;
+  transform: translateX(-50%);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(180deg, black 0%, rgb(0 0 0 / 60%) 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, black 0%, rgb(0 0 0 / 60%) 62%, transparent 100%);
+}
+.flow { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 4px 6px rgb(17 17 17 / 26%)); }
 
-.hero .glass { position: absolute; top: 0; left: 0; z-index: 3; transform-origin: 50% 100%; will-change: transform; }
+.hero .glass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  filter: drop-shadow(0 12px 14px rgb(17 17 17 / 34%));
+}
 .glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.glass i { position: absolute; right: -14%; bottom: -2.6%; left: -6%; z-index: -1; height: 6.5%; border-radius: 50%; background: radial-gradient(closest-side, var(--brand-black), transparent); opacity: 0.55; }
+.glass i {
+  position: absolute;
+  right: -18%;
+  bottom: -3%;
+  left: -10%;
+  z-index: -1;
+  height: 7.5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--brand-black), transparent);
+  opacity: 0.68;
+}
 .glass img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 
 .counter {
@@ -85,7 +190,10 @@
   box-sizing: border-box;
   height: var(--counter);
   padding-top: 26px;
-  background: conic-gradient(var(--brand-orange) 25%, var(--brand-cream) 0 50%, var(--brand-orange) 0 75%, var(--brand-cream) 0) 50% 26px / var(--check) var(--check);
+  background:
+    linear-gradient(180deg, rgb(17 17 17 / 34%) 0%, transparent 28%, transparent 72%, rgb(17 17 17 / 26%) 100%),
+    conic-gradient(var(--brand-orange) 25%, var(--brand-cream) 0 50%, var(--brand-orange) 0 75%, var(--brand-cream) 0) 50% 26px / var(--check) var(--check);
+  box-shadow: 0 -6px 18px rgb(17 17 17 / 36%);
 }
 .belt {
   position: absolute;
@@ -94,38 +202,103 @@
   height: 27px;
   border-block: 4px solid var(--brand-sand);
   background: linear-gradient(90deg, var(--brand-purple) 4px, var(--brand-sand) 0) 0 0 / 44px 27px;
+  box-shadow:
+    inset 0 4px 6px rgb(255 252 238 / 45%),
+    inset 0 -4px 6px rgb(17 17 17 / 32%),
+    0 3px 4px rgb(17 17 17 / 30%),
+    0 10px 16px rgb(17 17 17 / 40%);
 }
-.actions { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 99px; background: var(--brand-cream); }
-.actions a { padding: 12px 24px; border: 2px solid var(--brand-purple); border-radius: 99px; color: var(--brand-purple); text-decoration: none; white-space: nowrap; }
-.actions a:first-child { background: var(--brand-purple); color: var(--brand-cream); }
-.actions a:hover { border-color: var(--brand-black); background: var(--brand-black); color: var(--brand-cream); }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 99px;
+  background: var(--brand-cream);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    inset 0 -3px 5px rgb(17 17 17 / 14%),
+    0 3px 3px rgb(17 17 17 / 38%),
+    0 12px 20px rgb(17 17 17 / 38%);
+}
+.actions a {
+  padding: 12px 24px;
+  border: 2px solid var(--brand-purple);
+  border-radius: 99px;
+  color: var(--brand-purple);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 40%),
+    0 2px 4px rgb(17 17 17 / 18%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.actions a:first-child {
+  background: var(--brand-purple);
+  color: var(--brand-cream);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 22%),
+    inset 0 -3px 5px rgb(17 17 17 / 24%),
+    0 3px 6px rgb(17 17 17 / 28%);
+}
+.actions a:hover {
+  border-color: var(--brand-black);
+  background: var(--brand-black);
+  color: var(--brand-cream);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 10px rgb(17 17 17 / 36%);
+}
 
+/* Shutter. --p is the height of one slat; every part is sized from it */
+.hero .door, .frame { --p: clamp(46px, min(8.6cqh, 15cqw), 104px); --bar: calc(var(--p) * 1.256); --hood: calc(var(--p) * 1.28); --rail: min(var(--p) * 0.62, 5.4cqw); }
 .hero .door {
   position: absolute;
   inset: 0;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--hood) 0 calc(var(--bar) + var(--p) * 0.3);
+  background: url('/home/hero/parlour/shutter-slats.webp') 50% calc(100% - var(--bar)) / max(100%, calc(var(--p) * 30.77)) calc(var(--p) * 4);
+  box-shadow: 0 14px 34px 6px rgb(17 17 17 / 55%);
+  will-change: transform;
+  animation: rattle 4.6s ease-in-out 1.6s infinite;
+}
+/* Light falls from the top centre, so the corners are darker */
+.door::before { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 85% at 50% 42%, transparent 45%, rgb(17 17 17 / 34%)); }
+.door::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bar);
+  background: url('/home/hero/parlour/shutter-bar.webp') 50% 0 / max(100%, calc(var(--p) * 30.77)) 100%;
+  box-shadow: 0 -5px 12px rgb(17 17 17 / 38%);
+}
+/* The shutter lifts a little, like someone is about to open it */
+@keyframes rattle { 0%, 80%, 90%, 100% { translate: 0; } 85% { translate: 0 -11px; } 94% { translate: 0 -4px; } }
+.plate { position: relative; width: min(80cqw, calc(var(--p) * 6.7)); height: auto; margin: auto; filter: drop-shadow(0 2px 2px rgb(17 17 17 / 45%)) drop-shadow(0 14px 14px rgb(17 17 17 / 38%)); }
+.hint {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 100%;
-  border-bottom: 18px solid var(--brand-purple);
-  background: repeating-linear-gradient(var(--brand-orange) 0 70px, var(--brand-purple) 70px 78px);
-  will-change: transform;
-}
-.card { display: grid; place-items: center; width: min(74vw, 497px); aspect-ratio: 497 / 388; border-radius: 36px; background: var(--brand-cream); }
-.card img { display: block; width: 75%; height: auto; }
-.hint {
-  position: absolute;
-  bottom: 48px;
-  left: 50%;
-  padding: 13px 32px;
-  border-radius: 99px;
-  background: var(--brand-cream);
-  font: 400 clamp(22px, 1.7vw, 32px)/1.1 var(--font-shrikhand), serif;
+  width: calc(var(--p) * 3.9);
+  aspect-ratio: 773 / 198;
+  background: url('/home/hero/parlour/shutter-tag.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(0 2px 2px rgb(17 17 17 / 45%)) drop-shadow(0 8px 8px rgb(17 17 17 / 32%));
+  font: 700 calc(var(--p) * 0.4)/1 var(--font-recoleta-full), "Recoleta", Georgia, serif;
   white-space: nowrap;
-  transform: translateX(-50%);
-  animation: nudge 1.6s ease-in-out infinite alternate;
 }
-@keyframes nudge { to { transform: translate(-50%, -10px); } }
+.hero .door:focus-visible { outline: 0; box-shadow: none; }
+.door:focus-visible .hint { outline: 3px solid var(--brand-black); outline-offset: 2px; border-radius: 99px; }
+
+/* Roller box and side rails. They stay still while the shutter rolls up, then slide away. --away goes from 0 to 1 */
+.frame { --away: 0; position: absolute; inset: 0; z-index: 21; overflow: hidden; pointer-events: none; }
+.rail { position: absolute; inset: 0 auto 0 0; width: var(--rail); background: url('/home/hero/parlour/shutter-rail.webp') 0 0 / 100% 100%; box-shadow: 0 0 16px 2px rgb(17 17 17 / 55%); transform: translateX(calc(var(--away) * -190%)); }
+.rail + .rail { inset: 0 0 0 auto; transform: translateX(calc(var(--away) * 190%)); }
+.hood { position: absolute; inset: 0 0 auto; height: var(--hood); background: url('/home/hero/parlour/shutter-hood.webp') 50% 0 / max(100%, calc(var(--p) * 30.77)) 100%; box-shadow: 0 10px 26px 4px rgb(17 17 17 / 60%); transform: translateY(calc(var(--away) * -150%)); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
@@ -136,7 +309,7 @@
   .actions a { padding: 10px 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lever { transition: none; }
-  .hint { animation: none; }
+  .lever, .actions a { transition: none; }
+  .hero .door { animation: none; }
   .hero[data-pouring] .machine { animation: none; }
 }

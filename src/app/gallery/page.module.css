@@ -1,4 +1,4 @@
 .page {
-  background-color: var(--brand-cream);
+  background: transparent;
   min-height: calc(100vh - 80px);
 }

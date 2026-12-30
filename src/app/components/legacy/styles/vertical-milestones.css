@@ -58,17 +58,17 @@
   align-items: center;
   justify-content: center;
   overflow: visible;
-  /* Soft, diffused natural silhouette shadow (no rectangular cards) */
+  /* Tactile layered silhouette shadow matching homepage clock tower & hero */
   filter:
-    drop-shadow(0 20px 34px rgba(44, 24, 16, 0.16))
-    drop-shadow(0 6px 14px rgba(109, 86, 134, 0.08));
+    drop-shadow(0 8px 10px rgb(17 17 17 / 18%))
+    drop-shadow(0 22px 26px rgb(17 17 17 / 22%));
   transition: filter 400ms ease;
 }
 
 .legacy-vertical__milestone:hover .legacy-vertical__artwork-wrapper {
   filter:
-    drop-shadow(0 26px 40px rgba(44, 24, 16, 0.22))
-    drop-shadow(0 8px 18px rgba(185, 39, 47, 0.12));
+    drop-shadow(0 12px 14px rgb(17 17 17 / 22%))
+    drop-shadow(0 28px 34px rgb(17 17 17 / 26%));
 }
 
 .legacy-vertical__artwork-img {
@@ -116,10 +116,12 @@
   font-family: var(--font-recoleta-full), "Recoleta", Georgia, serif;
   font-size: clamp(26px, 2.7vw, 38px);
   font-weight: 800;
+  font-style: italic;
   line-height: 1.15;
   letter-spacing: -0.4px;
   text-transform: uppercase;
   color: #6D5686; /* Brand purple */
+  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 4px 10px rgb(17 17 17 / 12%);
   transition: color 280ms ease;
 }
 

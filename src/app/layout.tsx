@@ -5,12 +5,6 @@ import SiteFooter from "./components/common/SiteFooter";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const shrikhand = localFont({
-  src: "../../public/fonts/shrikhand/shrikhand-regular.ttf",
-  variable: "--font-shrikhand",
-  display: "swap",
-});
-
 const recoleta = localFont({
   src: "../../public/fonts/recoleta/recoleta-regular.woff2",
   variable: "--font-recoleta",
@@ -89,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${shrikhand.variable} ${recoleta.variable} ${recoletaFull.variable} h-full antialiased`}
+      className={`${recoleta.variable} ${recoletaFull.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Navbar />

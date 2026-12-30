@@ -17,7 +17,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
-  background-color: var(--v2-cream);
+  background-color: transparent;
   color: var(--v2-ink);
   font-family: var(--font-recoleta-full), "Recoleta", Georgia, serif;
   /* clip keeps position: sticky working while blocking horizontal overflow */
@@ -93,6 +93,7 @@
   width: 100%;
   flex-shrink: 0;
   pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgb(17 17 17 / 22%)) drop-shadow(0 18px 26px rgb(17 17 17 / 18%));
 }
 
 .wheelArchSvg {
@@ -162,6 +163,11 @@
   bottom: 0;
   height: 28px;
   background-color: #6D5686;
+  box-shadow:
+    inset 0 3px 5px rgb(255 252 238 / 24%),
+    inset 0 -4px 6px rgb(17 17 17 / 34%),
+    0 -4px 12px rgb(17 17 17 / 24%),
+    0 6px 14px rgb(17 17 17 / 28%);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -332,7 +338,7 @@
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 12px 18px rgba(40, 30, 25, 0.14));
+  filter: drop-shadow(0 6px 8px rgb(17 17 17 / 22%)) drop-shadow(0 18px 24px rgb(17 17 17 / 24%));
 }
 
 .wheelPreloadCache {
@@ -349,7 +355,7 @@
    ========================================================================== */
 .moodSection {
   width: 100%;
-  background-color: var(--v2-cream);
+  background-color: transparent;
   padding: clamp(22px, 3vw, 34px) clamp(14px, 3.5vw, 40px) clamp(16px, 2vw, 24px);
 }
 
@@ -378,8 +384,10 @@
   margin: 0;
   font-size: clamp(20px, 2vw, 25px);
   font-weight: 900;
+  font-style: italic;
   color: var(--v2-purple);
   line-height: 1.15;
+  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 3px 8px rgb(17 17 17 / 12%);
 }
 
 .moodStatus {
@@ -409,12 +417,19 @@
   font-size: 14.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    inset 0 -2px 4px rgb(17 17 17 / 6%),
+    0 3px 6px rgb(17 17 17 / 10%);
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .moodChip:hover {
   border-color: var(--v2-orange);
   transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    0 6px 12px rgb(241 89 43 / 18%);
 }
 
 .moodChip:focus-visible {
@@ -426,7 +441,10 @@
   background-color: var(--v2-purple);
   border-color: var(--v2-purple);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(109, 86, 134, 0.25);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 24%),
+    inset 0 -3px 5px rgb(17 17 17 / 28%),
+    0 6px 16px rgb(109 86 134 / 30%);
 }
 
 .moodDot {
@@ -486,7 +504,9 @@
 }
 
 .stickyBarStuck {
-  box-shadow: 0 10px 26px rgba(40, 30, 25, 0.08);
+  box-shadow:
+    0 4px 8px rgb(17 17 17 / 8%),
+    0 12px 26px rgb(17 17 17 / 12%);
 }
 
 /* Extends solid #FFFCEE behind the navbar orange wave so cards never peek through */
@@ -604,7 +624,10 @@
   height: 44px;
   border-radius: 9999px;
   background-color: var(--v2-orange);
-  box-shadow: 0 4px 12px rgba(241, 89, 43, 0.25);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 28%),
+    inset 0 -3px 5px rgb(17 17 17 / 26%),
+    0 4px 12px rgb(241 89 43 / 30%);
   z-index: 0;
   pointer-events: none;
   transition:
@@ -630,7 +653,10 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 160ms ease, border-color 160ms ease, color 180ms ease;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    0 2px 5px rgb(17 17 17 / 8%);
+  transition: transform 160ms ease, border-color 160ms ease, color 180ms ease, box-shadow 160ms ease;
 }
 
 .catThumbBtn:not(.catThumbActive):hover {
@@ -654,6 +680,7 @@
   height: 32px;
   border-radius: 50%;
   background-color: var(--v2-sand);
+  box-shadow: inset 0 2px 5px rgb(17 17 17 / 14%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -689,7 +716,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(40, 30, 25, 0.14);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    0 4px 12px rgb(17 17 17 / 18%);
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
@@ -730,7 +759,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(40, 30, 25, 0.05);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    0 4px 12px rgb(17 17 17 / 10%);
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
@@ -897,8 +928,10 @@
   margin: 0 0 8px;
   font-size: clamp(30px, 3.4vw, 44px);
   font-weight: 900;
+  font-style: italic;
   line-height: 1.06;
   color: var(--v2-purple);
+  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 4px 10px rgb(17 17 17 / 12%);
 }
 
 .categorySubtitle {
@@ -986,7 +1019,11 @@
   border-radius: 26px;
   border: 1.5px solid rgba(246, 233, 213, 0.95);
   background-color: var(--v2-cream-card);
-  box-shadow: 0 8px 20px rgba(40, 30, 25, 0.05);
+  box-shadow:
+    inset 0 2px 4px rgb(255 252 238 / 85%),
+    inset 0 -3px 6px rgb(17 17 17 / 6%),
+    0 4px 8px rgb(17 17 17 / 12%),
+    0 14px 24px -8px rgb(17 17 17 / 16%);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease,
@@ -995,7 +1032,10 @@
 
 .productCardWrap:hover {
   border-color: var(--v2-orange);
-  box-shadow: 0 4px 10px rgba(241, 89, 43, 0.14);
+  box-shadow:
+    inset 0 2px 4px rgb(255 252 238 / 90%),
+    0 8px 14px rgb(17 17 17 / 16%),
+    0 20px 30px -10px rgb(241 89 43 / 26%);
 }
 
 .productGridCell:nth-child(odd) .productCardWrap:hover {
@@ -1049,6 +1089,7 @@
   aspect-ratio: 1 / 1.04;
   border-radius: 9999px 9999px 22px 22px;
   background: linear-gradient(180deg, #FBF2E6 0%, #F6E9D5 100%);
+  box-shadow: inset 0 5px 12px rgb(17 17 17 / 12%), inset 0 -2px 4px rgb(255 252 238 / 50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1078,15 +1119,15 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 12px 18px rgba(40, 30, 25, 0.16));
+  filter: drop-shadow(0 6px 8px rgb(17 17 17 / 18%)) drop-shadow(0 16px 20px rgb(17 17 17 / 20%));
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
 }
 
-/* On hover: product lifts, its shadow shrinks, arch fills with category tint */
+/* On hover: product lifts, its shadow softens */
 .productCardWrap:hover .productCardImg,
 .productCardBtn:focus-visible .productCardImg {
   transform: translateY(-6px) scale(1.06);
-  filter: drop-shadow(0 5px 8px rgba(40, 30, 25, 0.1));
+  filter: drop-shadow(0 10px 14px rgb(17 17 17 / 16%)) drop-shadow(0 20px 26px rgb(17 17 17 / 16%));
 }
 
 .productCardName {
@@ -1115,7 +1156,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(40, 30, 25, 0.08);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    0 3px 8px rgb(17 17 17 / 14%);
   transition: transform 180ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
@@ -1206,6 +1249,7 @@
   margin: 0 0 8px;
   font-size: clamp(22px, 2.4vw, 28px);
   font-weight: 900;
+  font-style: italic;
   color: var(--v2-purple);
 }
 
@@ -1478,6 +1522,7 @@
   justify-content: center;
   font-size: clamp(20px, 2.3vw, 27px);
   font-weight: 900;
+  font-style: italic;
   line-height: 1.15;
   color: var(--v2-purple);
 }
@@ -1530,6 +1575,7 @@
   display: block;
   font-size: 12px;
   font-weight: 800;
+  font-style: italic;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--v2-purple);
@@ -1613,6 +1659,7 @@
   margin: 0;
   font-size: clamp(24px, 2.5vw, 28px);
   font-weight: 900;
+  font-style: italic;
   color: var(--v2-purple);
 }
 
@@ -1757,7 +1804,10 @@
   border: 1.5px solid var(--v2-orange);
   background-color: #FFFFFF;
   color: var(--v2-ink);
-  box-shadow: 0 10px 26px rgba(40, 30, 25, 0.16);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 90%),
+    inset 0 -2px 4px rgb(17 17 17 / 8%),
+    0 6px 14px rgb(17 17 17 / 20%);
 }
 
 .myPicksFloatingBtn:hover {
@@ -1793,7 +1843,10 @@
   border: 1.5px solid var(--v2-purple);
   background-color: var(--v2-purple);
   color: #FFFFFF;
-  box-shadow: 0 10px 26px rgba(109, 86, 134, 0.28);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 24%),
+    inset 0 -3px 5px rgb(17 17 17 / 24%),
+    0 6px 14px rgb(17 17 17 / 26%);
 }
 
 .backToTopBtn:hover {
@@ -1824,7 +1877,11 @@
   padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 48px);
   text-align: center;
   overflow: hidden;
-  box-shadow: 0 22px 48px rgba(109, 86, 134, 0.24);
+  box-shadow:
+    inset 0 3px 6px rgb(255 252 238 / 22%),
+    inset 0 -6px 14px rgb(17 17 17 / 30%),
+    0 8px 16px rgb(17 17 17 / 20%),
+    0 24px 48px rgb(17 17 17 / 26%);
 }
 
 .closingEyebrow {
@@ -1845,8 +1902,10 @@
   margin: 0 0 10px;
   font-size: clamp(30px, 4vw, 52px);
   font-weight: 900;
+  font-style: italic;
   line-height: 1.04;
   color: #FFFCEE;
+  text-shadow: 0 2px 6px rgb(17 17 17 / 28%);
 }
 
 .closingDesc {
@@ -1876,7 +1935,10 @@
   font-size: 15px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 28%),
+    inset 0 -3px 5px rgb(17 17 17 / 24%),
+    0 6px 14px rgb(17 17 17 / 28%);
   transition: transform 180ms ease, background-color 180ms ease;
 }
 

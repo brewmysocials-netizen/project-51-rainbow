@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function LegacyPage() {
   return (
-    <main className="legacy-vertical-wrapper relative w-full min-h-screen bg-[#FFFCEE] text-[#28231F] selection:bg-[#B9272F] selection:text-white">
+    <main className="legacy-vertical-wrapper relative w-full min-h-screen bg-transparent text-[#28231F] selection:bg-[#B9272F] selection:text-white">
       <VerticalSection />
     </main>
   );

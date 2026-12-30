@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './HeroSection.module.css';
 
 type Dessert = {
@@ -36,9 +36,6 @@ const SLOTS = 7;
 const BITS = 6;
 const SHELF_RATIO = 1240 / 669;
 const TICK = 44; // px between the marks on the belt
-
-/** Logo on the closed shutter */
-const CARD_LOGO = '/home/hero/parlour/logo-card.png';
 
 /** Persists for the current page load only: resets to false on full page reload. */
 let shutterOpenedThisLoad = false;
@@ -154,6 +151,7 @@ function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Con
   const beam = find<HTMLElement>('beam');
   const belt = find<HTMLElement>('belt');
   const door = find<HTMLElement>('door');
+  const frameParts = find<HTMLElement>('frame');
   const stream = find<SVGPathElement>('stream');
   const bits = [...root.querySelectorAll<SVGImageElement>('[data-part="bit"]')];
   const shelves = [...root.querySelectorAll<HTMLElement>('[data-part="shelf"]')];
@@ -366,19 +364,23 @@ function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Con
   const shutterOpenPx = () => Math.min(travelPx(), root.offsetHeight * 0.44);
   function roll() {
     if (shutterOpenedThisLoad) {
-      door.style.transform = 'translateY(-101%)';
+      door.style.transform = 'translateY(-108%)';
       door.style.display = 'none';
+      frameParts.style.setProperty('--away', '1');
+      frameParts.style.display = 'none';
       open = true;
       door.inert = true;
       return;
     }
     const f = clamp(-track.getBoundingClientRect().top / Math.max(1, shutterOpenPx()));
-    door.style.transform = `translateY(${-101 * f}%)`;
+    door.style.transform = `translateY(${-108 * f}%)`;
+    frameParts.style.setProperty('--away', String(clamp((f - 0.8) / 0.2)));
     open = f > 0.8;
     door.inert = open;
     if (f >= 0.98) {
       shutterOpenedThisLoad = true;
       door.style.display = 'none';
+      frameParts.style.display = 'none';
     }
   }
 
@@ -414,12 +416,11 @@ export default function HeroSection() {
   const trackRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls | null>(null);
-  const [alreadyOpened, setAlreadyOpened] = useState(false);
 
   useEffect(() => {
     if (!trackRef.current || !rootRef.current) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (shutterOpenedThisLoad) setAlreadyOpened(true);
+    if (shutterOpenedThisLoad) trackRef.current.classList.add(styles.trackOpened);
     const parlour = startParlour(trackRef.current, rootRef.current, calm);
     controls.current = parlour;
     return parlour.stop;
@@ -428,7 +429,7 @@ export default function HeroSection() {
   return (
     <section
       ref={trackRef}
-      className={`${styles.track} ${alreadyOpened ? styles.trackOpened : ''}`}
+      className={styles.track}
       aria-label="51 Rainbow parlour"
     >
       <div ref={rootRef} className={styles.hero}>
@@ -489,12 +490,15 @@ export default function HeroSection() {
         </div>
 
         <button type="button" className={styles.door} data-part="door" aria-label="Open the parlour" onClick={() => controls.current?.open()}>
-          <span className={styles.card}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={CARD_LOGO} alt="" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.plate} src="/home/hero/parlour/shutter-sign.webp" width={1196} height={943} alt="" draggable={false} />
           <span className={styles.hint}>Scroll to open</span>
         </button>
+        <div className={styles.frame} data-part="frame" aria-hidden="true">
+          <i className={styles.rail} />
+          <i className={styles.rail} />
+          <i className={styles.hood} />
+        </div>
       </div>
     </section>
   );

@@ -15,6 +15,8 @@
 /* Milestone text typography */
 .legacy-milestone-heading {
   font-family: var(--font-condensed), var(--font-recoleta-full), "Recoleta", Georgia, serif;
+  font-weight: 700;
+  font-style: italic;
   font-size: var(--legacy-heading-font-size);
   line-height: var(--legacy-heading-line-height);
 }

@@ -339,6 +339,7 @@
   font-size: clamp(28px, 2.7vw, 44px);
   line-height: 1.12;
   font-weight: 900;
+  font-style: italic;
   color: var(--c-purple, #6D5686);
   letter-spacing: -0.02em;
   word-break: normal;
@@ -619,6 +620,7 @@
   font-size: clamp(34px, 4.4vw, 54px);
   line-height: 1.06;
   font-weight: 900;
+  font-style: italic;
   color: var(--c-brown-deep);
   letter-spacing: -0.6px;
 }
@@ -896,6 +898,8 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(22px, 2.5vw, 26px);
+  font-weight: 700;
+  font-style: italic;
   color: var(--c-purple);
   line-height: 1.1;
 }
@@ -1393,6 +1397,7 @@
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.24;
   font-weight: 900;
+  font-style: italic;
   color: #2C1810;
   text-align: center;
   transition: color 250ms ease;
@@ -1444,6 +1449,7 @@
   font-family: var(--font-display);
   font-size: clamp(24px, 3vw, 36px);
   font-weight: 900;
+  font-style: italic;
   color: var(--c-brown-deep);
   line-height: 1.15;
 }

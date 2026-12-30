@@ -5,7 +5,7 @@
 
 .section {
   padding: clamp(84px, 8vw, 120px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 84px);
-  background-color: var(--brand-cream, #FFFCEE);
+  background: transparent;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -28,7 +28,6 @@
   padding: 6px 18px;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--brand-orange, #F1592B);
   margin-bottom: 16px;
@@ -42,15 +41,17 @@
 .title {
   margin: 0;
   color: var(--brand-purple, #6D5686);
-  font-family: var(--font-shrikhand), serif;
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  letter-spacing: -0.03em;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(2.4rem, 5.5vw, 6rem);
   line-height: 1.05;
+  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 5px 12px rgb(17 17 17 / 14%);
 }
 
 .title span {
   color: var(--brand-orange, #F1592B);
-  font-family: var(--font-shrikhand), serif;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
 }
 
 .subtitle {
@@ -136,7 +137,10 @@
   border: 2px solid var(--brand-black);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 12px 12px 0 var(--brand-orange);
+  box-shadow:
+    inset 0 2px 4px rgb(255 252 238 / 90%),
+    12px 12px 0 var(--brand-orange),
+    18px 24px 34px rgb(17 17 17 / 22%);
   position: relative;
   /* Contain Leaflet's internal z-indexes (400-1000) so the map never paints above the sticky navbar (z-index 100). */
   z-index: 0;
@@ -221,6 +225,7 @@
   overflow: hidden;
   border-radius: 0 0 12px 12px;
   background: #e8e4d8;
+  box-shadow: inset 0 4px 10px rgb(17 17 17 / 18%);
 }
 
 .mapCanvasWrapper {
@@ -358,7 +363,9 @@
 .activeCardTitle {
   margin: 0 0 4px;
   font-size: 1.25rem;
-  font-family: var(--font-shrikhand), serif;
+  font-weight: 700;
+  font-style: italic;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
   color: var(--brand-purple, #6D5686);
   line-height: 1.25;
 }
@@ -463,7 +470,10 @@
   font-family: var(--font-recoleta), serif;
   text-decoration: none;
   transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
-  box-shadow: 0 8px 24px rgba(40, 30, 25, 0.14);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 22%),
+    inset 0 -3px 5px rgb(17 17 17 / 30%),
+    0 8px 22px rgb(17 17 17 / 22%);
 }
 
 .button:hover {
@@ -564,7 +574,9 @@
 .popupTitle {
   margin: 0 0 6px;
   font-size: 1.05rem;
-  font-family: var(--font-shrikhand), serif;
+  font-weight: 700;
+  font-style: italic;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
   color: #6D5686;
   line-height: 1.25;
 }

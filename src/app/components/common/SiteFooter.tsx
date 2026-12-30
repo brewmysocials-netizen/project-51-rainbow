@@ -102,13 +102,13 @@ export default function SiteFooter() {
           Terms and Conditions
         </Link>
         <p className={styles.credit}>
-          Developed by{" "}
+          Developed by{"    "}
           <a
-            href="https://the3rdlayers.com/"
+            href="https://project-51-rainbow.brewmysocials.workers.dev/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            THE THREE LAYERS
+            THE THREE LAYERS x BrewMySocial
           </a>
         </p>
       </div>

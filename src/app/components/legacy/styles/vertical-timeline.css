@@ -27,7 +27,10 @@
   background-color: #B9272F !important; /* 100% solid brand crimson */
   transform: translateX(-50%);
   border-radius: 9999px;
-  box-shadow: 0 4px 20px rgba(185, 39, 47, 0.28);
+  box-shadow:
+    inset 2px 0 3px rgb(255 252 238 / 22%),
+    inset -2px 0 4px rgb(17 17 17 / 28%),
+    0 6px 20px rgb(17 17 17 / 24%);
   z-index: 10;
   pointer-events: none;
 }
@@ -69,8 +72,10 @@
   border-radius: 9999px;
   border: none !important; /* White border removed */
   box-shadow:
-    0 6px 22px rgba(185, 39, 47, 0.42),
-    0 2px 8px rgba(44, 24, 16, 0.16);
+    inset 0 3px 4px rgb(255 252 238 / 26%),
+    inset 0 -4px 6px rgb(17 17 17 / 28%),
+    0 4px 6px rgb(17 17 17 / 26%),
+    0 12px 22px rgb(17 17 17 / 24%);
   z-index: 25;
   user-select: none;
   white-space: nowrap;
@@ -81,8 +86,10 @@
 .legacy-vertical__milestone:hover .legacy-vertical__year-marker {
   transform: scale(1.05);
   box-shadow:
-    0 8px 28px rgba(185, 39, 47, 0.52),
-    0 3px 10px rgba(44, 24, 16, 0.22);
+    inset 0 3px 4px rgb(255 252 238 / 30%),
+    inset 0 -4px 6px rgb(17 17 17 / 30%),
+    0 6px 10px rgb(17 17 17 / 28%),
+    0 16px 28px rgb(17 17 17 / 26%);
 }
 
 .legacy-vertical__year-text {
@@ -110,7 +117,10 @@
   pointer-events: none;
   display: flex;
   align-items: center;
-  box-shadow: 0 2px 6px rgba(185, 39, 47, 0.25);
+  box-shadow:
+    inset 0 1px 2px rgb(255 252 238 / 26%),
+    inset 0 -2px 2px rgb(17 17 17 / 24%),
+    0 3px 6px rgb(17 17 17 / 22%);
 }
 
 /* Left connector: stretches leftwards from year marker */
@@ -137,7 +147,9 @@
   border-radius: 50%;
   background-color: #B9272F;
   border: 3px solid #FFFCEE;
-  box-shadow: 0 2px 8px rgba(185, 39, 47, 0.45);
+  box-shadow:
+    inset 0 1px 2px rgb(255 252 238 / 28%),
+    0 3px 8px rgb(17 17 17 / 30%);
   flex-shrink: 0;
 }
 
