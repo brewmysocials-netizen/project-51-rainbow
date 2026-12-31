@@ -173,6 +173,16 @@ export default function StorySection() {
             One Legacy. Many Places. Endless Sweet Moments.
           </blockquote> */}
 
+          {/* Phones only: the tower stands in the text column, so the words can never run over it. */}
+          <Image
+            src="/home/clock-tower.webp"
+            alt="Illustration of the historic Surat clock tower"
+            width={579}
+            height={1575}
+            sizes="210px"
+            className={styles.storyTowerInline}
+          />
+
           <div className={styles.storyColumnRight}>
             <section className={styles.storyArticleBlock}>
               <h3 className={styles.storyColumnLabel}>Beyond Boundaries</h3>

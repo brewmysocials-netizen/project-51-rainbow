@@ -255,6 +255,11 @@
   /* Lower here, because the longest drip hangs right above the link. */
   .legacy-map__header { top: calc(var(--legacy-map-site-header) + 54px); }
 }
+/* Tablets have a taller site header. */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .legacy-map { --legacy-map-site-header: 76px; }
+  .legacy-map__stage { --legacy-map-inset: 96px; }
+}
 @media (max-width: 699px) {
   /* svh keeps the stage still while a phone's address bar slides away. */
   .legacy-map { --legacy-map-screen: max(100svh, 560px); }

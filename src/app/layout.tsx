@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Navbar from "./components/common/Navbar";
+import BackToTop from "./components/common/BackToTop";
 import SiteFooter from "./components/common/SiteFooter";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         {children}
         <SiteFooter />
+        <BackToTop />
       </body>
     </html>
   );

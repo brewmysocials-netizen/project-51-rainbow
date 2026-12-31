@@ -31,6 +31,14 @@ export default function CategoryStickyBar({
   const barRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const wasDraggedRef = useRef(false);
+  const dragRef = useRef<{
+    startX: number;
+    startLeft: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+  } | null>(null);
 
   const [isStuck, setIsStuck] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -107,7 +115,7 @@ export default function CategoryStickyBar({
     };
   }, []);
 
-  // Update edge fade/arrows & gliding pill size/position
+  // Update edge fade & gliding pill size/position
   useEffect(() => {
     updateRailScrollState();
     syncGlidingPill();
@@ -165,13 +173,57 @@ export default function CategoryStickyBar({
     setIsSearchOpen(false);
   };
 
-  const handleStepRail = (dir: -1 | 1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({
-      left: dir * Math.max(200, Math.round(rail.clientWidth * 0.6)),
-      behavior: 'smooth',
-    });
+  // Mouse users slide the tabs by dragging. Touch screens already scroll the rail natively.
+  const handleRailPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    wasDraggedRef.current = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startLeft: e.currentTarget.scrollLeft,
+      lastX: e.clientX,
+      lastTime: e.timeStamp,
+      velocity: 0,
+    };
+  };
+
+  const handleRailPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const rail = e.currentTarget;
+    if (!wasDraggedRef.current) {
+      if (e.buttons === 0) {
+        dragRef.current = null;
+        return;
+      }
+      if (Math.abs(e.clientX - drag.startX) < 5) return;
+      wasDraggedRef.current = true;
+      rail.setPointerCapture(e.pointerId);
+      rail.dataset.dragging = 'true';
+    }
+    const elapsed = Math.max(1, e.timeStamp - drag.lastTime);
+    drag.velocity = 0.7 * ((drag.lastX - e.clientX) / elapsed) + 0.3 * drag.velocity;
+    drag.lastX = e.clientX;
+    drag.lastTime = e.timeStamp;
+    rail.scrollLeft = drag.startLeft + drag.startX - e.clientX;
+  };
+
+  const handleRailPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    const rail = e.currentTarget;
+    delete rail.dataset.dragging;
+    // A quick flick glides on a little; a slow drag stops where it is let go
+    const isFlick = e.timeStamp - drag.lastTime < 80 && Math.abs(drag.velocity) > 0.25;
+    if (wasDraggedRef.current && isFlick) rail.scrollBy({ left: drag.velocity * 220 });
+  };
+
+  // Letting go after a drag must not open the tab under the mouse
+  const handleRailClickCapture = (e: React.MouseEvent) => {
+    if (!wasDraggedRef.current) return;
+    wasDraggedRef.current = false;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const fadeAttr =
@@ -194,20 +246,15 @@ export default function CategoryStickyBar({
       >
         <div className={styles.stickyBarInner}>
           <div className={styles.railOuter}>
-            {canScrollLeft && (
-              <button
-                type="button"
-                onClick={() => handleStepRail(-1)}
-                className={`${styles.railArrowBtn} ${styles.railArrowLeft}`}
-                aria-label="Scroll categories left"
-              >
-                ‹
-              </button>
-            )}
-
             <nav
               ref={railRef}
               onScroll={updateRailScrollState}
+              onPointerDown={handleRailPointerDown}
+              onPointerMove={handleRailPointerMove}
+              onPointerUp={handleRailPointerEnd}
+              onPointerCancel={handleRailPointerEnd}
+              onClickCapture={handleRailClickCapture}
+              onDragStart={(e) => e.preventDefault()}
               data-fade={fadeAttr}
               className={styles.thumbRail}
               aria-label="Product collections"
@@ -252,17 +299,6 @@ export default function CategoryStickyBar({
                 );
               })}
             </nav>
-
-            {canScrollRight && (
-              <button
-                type="button"
-                onClick={() => handleStepRail(1)}
-                className={`${styles.railArrowBtn} ${styles.railArrowRight}`}
-                aria-label="Scroll categories right"
-              >
-                ›
-              </button>
-            )}
           </div>
 
           <div

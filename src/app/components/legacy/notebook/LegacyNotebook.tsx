@@ -18,7 +18,7 @@ body>div[hidden]:has(.legacy-notebook){display:block!important}
 body>footer{order:1}
 .legacy-notebook{height:auto;margin-top:0}
 .legacy-notebook__stage{position:static;height:auto;overflow:visible}
-.legacy-notebook__stage>:not(.legacy-notebook__title,.legacy-notebook__items),.legacy-notebook__progress,.legacy-notebook__dot{display:none}
+.legacy-notebook__stage>:not(.legacy-notebook__title,.legacy-notebook__items),.legacy-notebook__dot{display:none}
 .legacy-notebook__items{padding:40px 32px 64px;max-width:40em}
 .legacy-notebook__item,.legacy-notebook__text{position:static;width:auto;transform:none}
 .legacy-notebook__item{margin-bottom:32px}`;
@@ -46,13 +46,6 @@ export default function LegacyNotebook() {
       <noscript>
         <style dangerouslySetInnerHTML={{ __html: NO_SCRIPT_STYLES }} />
       </noscript>
-
-      {/* Outside the stage, so that it can sit above the site header. */}
-      <div className="legacy-notebook__progress" aria-hidden="true">
-        <div className="legacy-notebook__track">
-          <div className="legacy-notebook__bar" data-notebook="bar" />
-        </div>
-      </div>
 
       <div className="legacy-notebook__stage" data-notebook="stage">
         <h1 id="legacy-notebook-title" className="legacy-notebook__title">Our Heritage Journey</h1>

@@ -42,3 +42,11 @@
   .pill { justify-content: center; width: min(100%, 320px); }
   .policies a { min-height: 44px; }
 }
+
+/* Keeps the credit clear of the round up-arrow in the bottom right corner */
+@media (min-width: 901px) {
+  .credit { padding-right: 64px; }
+}
+@media (max-width: 380px) {
+  .credit { padding: 0 48px; }
+}

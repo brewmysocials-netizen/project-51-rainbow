@@ -224,7 +224,7 @@ export default function HeroFlavourWheel({
       const winW = typeof window !== 'undefined' ? window.innerWidth : 1440;
       const winH = typeof window !== 'undefined' ? window.innerHeight : 900;
       const isPortrait = winW <= 900 && winH > winW;
-      const isPhone = winW <= 600;
+      const isHandheld = winW <= 1024; // phones and tablets
 
       // 1. Outer purple ring & motto move clockwise (to the RIGHT at top of arch)
       const rimDeg =
@@ -308,12 +308,12 @@ export default function HeroFlavourWheel({
         }
 
         // 3. Products move LEFT in lockstep with orange category names on flat baseline.
-        // Mobile (<= 600px): show only the single centred product with clean sequential handoff.
+        // Phones and tablets (<= 1024px): show only the single centred product with clean sequential handoff.
         const slotEl = cupSlotRefs.current[idx];
         if (slotEl) {
           const stepDiff = advanceDeg / stepDeg;
           const absStep = Math.abs(stepDiff);
-          const showSides = SHOW_SIDE_CUPS && !isPhone;
+          const showSides = SHOW_SIDE_CUPS && !isHandheld;
 
           if (!showSides) {
             const singleHalfSpan = 0.48;
@@ -353,14 +353,12 @@ export default function HeroFlavourWheel({
           }
 
           const cupsWidth = cupsStageRef.current?.clientWidth ?? winW;
-          const arcSpanX = isPortrait
-            ? cupsWidth * 0.172
-            : Math.min(410, cupsWidth * 0.21);
+          const arcSpanX = Math.min(410, cupsWidth * 0.21);
 
           const theta = ORANGE_RING_DIRECTION * stepDiff * (Math.PI / 6);
           const x = 2 * Math.sin(theta) * arcSpanX;
-          const y = isPortrait ? -(1 - Math.cos(theta)) * (isPhone ? 6 : 10) : 0;
-          const sideMinScale = isPortrait ? 0.48 : 0.56;
+          const y = 0;
+          const sideMinScale = 0.56;
           const scale = Math.max(sideMinScale, 1 - (1 - sideMinScale) * absStep);
 
           const opacity =

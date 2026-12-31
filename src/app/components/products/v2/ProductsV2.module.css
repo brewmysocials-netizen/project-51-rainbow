@@ -487,6 +487,7 @@
 .stickySentinel {
   width: 100%;
   height: 1px;
+  margin-top: clamp(28px, 4vw, 52px);
   margin-bottom: -1px;
   pointer-events: none;
 }
@@ -549,26 +550,41 @@
   scrollbar-width: none;
 }
 
+/* Slides by dragging with the mouse, only where there is more to see */
+.thumbRail:not([data-fade="none"]) {
+  cursor: grab;
+}
+
+.thumbRail[data-dragging] {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.thumbRail[data-dragging] > button {
+  cursor: grabbing;
+}
+
 .thumbRail::-webkit-scrollbar {
   display: none;
 }
 
-/* Soft edge fade on cut-off sides so truncated words dissolve smoothly before the arrow */
+/* Soft edge fade on cut-off sides so truncated words dissolve smoothly */
 .thumbRail[data-fade="right"] {
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(100% - 84px),
-    rgba(0, 0, 0, 0.28) calc(100% - 44px),
-    transparent calc(100% - 16px),
+    #000 calc(100% - 48px),
+    rgba(0, 0, 0, 0.28) calc(100% - 22px),
+    transparent calc(100% - 2px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(100% - 84px),
-    rgba(0, 0, 0, 0.28) calc(100% - 44px),
-    transparent calc(100% - 16px),
+    #000 calc(100% - 48px),
+    rgba(0, 0, 0, 0.28) calc(100% - 22px),
+    transparent calc(100% - 2px),
     transparent 100%
   );
 }
@@ -577,17 +593,17 @@
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    transparent 16px,
-    rgba(0, 0, 0, 0.28) 44px,
-    #000 84px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.28) 22px,
+    #000 48px,
     #000 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    transparent 16px,
-    rgba(0, 0, 0, 0.28) 44px,
-    #000 84px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.28) 22px,
+    #000 48px,
     #000 100%
   );
 }
@@ -596,23 +612,23 @@
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    transparent 16px,
-    rgba(0, 0, 0, 0.28) 44px,
-    #000 84px,
-    #000 calc(100% - 84px),
-    rgba(0, 0, 0, 0.28) calc(100% - 44px),
-    transparent calc(100% - 16px),
+    transparent 2px,
+    rgba(0, 0, 0, 0.28) 22px,
+    #000 48px,
+    #000 calc(100% - 48px),
+    rgba(0, 0, 0, 0.28) calc(100% - 22px),
+    transparent calc(100% - 2px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    transparent 16px,
-    rgba(0, 0, 0, 0.28) 44px,
-    #000 84px,
-    #000 calc(100% - 84px),
-    rgba(0, 0, 0, 0.28) calc(100% - 44px),
-    transparent calc(100% - 16px),
+    transparent 2px,
+    rgba(0, 0, 0, 0.28) 22px,
+    #000 48px,
+    #000 calc(100% - 48px),
+    rgba(0, 0, 0, 0.28) calc(100% - 22px),
+    transparent calc(100% - 2px),
     transparent 100%
   );
 }
@@ -696,49 +712,6 @@
   width: 28px;
   height: 28px;
   object-fit: contain;
-}
-
-.railArrowBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 3;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1.5px solid var(--v2-sand);
-  background-color: rgba(255, 253, 248, 0.96);
-  color: var(--v2-purple);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow:
-    inset 0 2px 3px rgb(255 252 238 / 90%),
-    0 4px 12px rgb(17 17 17 / 18%);
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-}
-
-.railArrowBtn:hover {
-  background-color: var(--v2-orange);
-  border-color: var(--v2-orange);
-  color: #FFFFFF;
-}
-
-.railArrowBtn:focus-visible {
-  outline: 2.5px solid var(--v2-orange);
-  outline-offset: 2px;
-}
-
-.railArrowLeft {
-  left: 2px;
-}
-
-.railArrowRight {
-  right: 2px;
 }
 
 /* Expandable Search Control */
@@ -1975,6 +1948,14 @@
     --wheel-nav-offset: 108px;
   }
 
+  /* Show only the centred active product on phones and tablets from first SSR paint */
+  .ssrSlotPrev,
+  .ssrSlotNext {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .stickyBarWrap {
     top: var(--v2-sticky-top, 108px);
   }
@@ -1992,7 +1973,14 @@
   }
 }
 
-/* Portrait Tablets & Phones: show full U-arch top + both vertical sides inside screen + 3 products */
+/* Tablets have a taller site header */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .wheelHero {
+    --wheel-nav-offset: 132px;
+  }
+}
+
+/* Portrait Tablets & Phones: show full U-arch top + both vertical sides inside screen */
 @media (max-width: 900px) and (orientation: portrait) {
   .wheelHero {
     --wheel-drip-overhang: 1px;
@@ -2028,14 +2016,6 @@
 
   .wheelCupSlot {
     width: 46%;
-  }
-
-  .ssrSlotPrev {
-    transform: translate3d(-17.2vw, -2px, 0) scale(0.48);
-  }
-
-  .ssrSlotNext {
-    transform: translate3d(17.2vw, -2px, 0) scale(0.48);
   }
 }
 
@@ -2079,14 +2059,6 @@
     padding: calc(20px + var(--wheel-drip-overhang)) 0 0;
   }
 
-  /* Show only the centred active product on mobile (<= 600px) from first SSR paint */
-  .ssrSlotPrev,
-  .ssrSlotNext {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
   .stickyBarWrap {
     top: var(--v2-sticky-top, 100px);
     padding: 6px 12px 8px;
@@ -2100,10 +2072,6 @@
   .railOuter {
     flex: 1 1 0%;
     min-width: 0;
-  }
-
-  .railArrowBtn {
-    display: none;
   }
 
   .searchControl {
@@ -2358,7 +2326,6 @@
 
   .stickyBarWrap,
   .glidingPill,
-  .railArrowBtn,
   .searchIconBtn,
   .moodChip,
   .moodResetBtn,

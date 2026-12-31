@@ -22,22 +22,6 @@
   overflow: hidden;
 }
 
-/* Progress, at the very top of the window */
-.legacy-notebook__progress {
-  position: sticky;
-  top: 0;
-  z-index: 101;
-  height: 0;
-  pointer-events: none;
-}
-.legacy-notebook__track { height: 6px; background: #3b2a57; }
-.legacy-notebook__bar {
-  height: 100%;
-  background: #f1592b;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
 /* The page heading, kept for screen readers and search engines only */
 .legacy-notebook__title {
   position: absolute;
@@ -223,6 +207,13 @@
 }
 @media (max-width: 1024px) and (orientation: portrait) {
   .legacy-notebook__stage { --legacy-notebook-inset: 96px; }
+}
+/* Tablets have a taller site header. */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .legacy-notebook { --legacy-notebook-site-header: 76px; }
+}
+@media (min-width: 601px) and (max-width: 1024px) and (orientation: portrait) {
+  .legacy-notebook__stage { --legacy-notebook-inset: 118px; }
 }
 @media (max-width: 699px) {
   /* svh keeps the stage still while a phone's address bar slides away. */

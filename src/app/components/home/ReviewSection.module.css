@@ -105,6 +105,13 @@
 }
 
 /* Mobile: heading, quote, people */
+/* Tablets */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .title {
+    font-size: clamp(72px, 9.2vw, 84px);
+  }
+}
+
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;
