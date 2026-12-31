@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy map journey: reference</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,600..900,100;1,9..144,600..900,100&display=swap">
+<style>
+body{margin:0;background:#3D2C5C}
+a{color:#FFFCEE}a:hover{color:#FFC3A6}
+.paper{background-image:url(assets/map/paper.webp);background-size:640px 640px}
+.trip:focus-visible{outline:3px solid #F1592B;outline-offset:-6px}
+a:focus-visible{outline:3px solid #F1592B;outline-offset:3px}
+</style>
+</head>
+<body>
+<section id="legacy-map" style="position: relative; background: #3D2C5C; color: #FFFCEE; font-family: 'DM Sans', system-ui, sans-serif">
+    <div data-stage="1" style="position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden">
+      <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+        <path data-land="1" d="M0 0" fill="#7A62A0"></path>
+        <path data-grid="5" d="M0 0" fill="none" stroke="#FFFCEE" stroke-opacity="0.13" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+        <path data-grid="1" d="M0 0" fill="none" stroke="#FFFCEE" stroke-opacity="0.09" stroke-width="1.2" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <div class="paper" aria-hidden="true" style="position: absolute; inset: 0"></div>
+      <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+        <path data-route="next" d="M0 0" fill="none" stroke="#FFFCEE" stroke-opacity="0.42" stroke-width="7" stroke-dasharray="20 11"></path>
+        <path data-route="ahead" d="M0 0" fill="none" stroke="#FFFCEE" stroke-opacity="0.42" stroke-width="7" stroke-dasharray="20 11"></path>
+        <path data-route="gone" d="M0 0" fill="none" stroke="#FFFCEE" stroke-width="7" stroke-dasharray="20 11"></path>
+      </svg>
+
+      
+        <div data-stop="0" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">1980<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">1980</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/baraf-gola.webp" alt="Baraf gola cart" style="position: absolute; left: 16.98%; top: 19.43%; width: 66.04%; height: 61.15%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="1" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">1985<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">1985</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/sharbat.webp" alt="Glass of iced sharbat" style="position: absolute; left: 21.89%; top: 14.86%; width: 56.22%; height: 70.28%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="2" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">1990<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">1990</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/manufacturing.webp" alt="Ice cream factory" style="position: absolute; left: 15.55%; top: 21.05%; width: 68.90%; height: 57.90%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="3" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">1995<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">1995</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/thick-shake.webp" alt="Thick shake in a tall glass" style="position: absolute; left: 30.53%; top: 9.43%; width: 38.95%; height: 81.14%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="4" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2000<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2000</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/sabras.webp" alt="Two bottles of 51 Sabras sharbat" style="position: absolute; left: 23.47%; top: 13.65%; width: 53.07%; height: 72.69%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="5" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2005<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2005</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/ice-cream-brand.webp" alt="51 Rainbow cup piled with scoops" style="position: absolute; left: 23.47%; top: 13.65%; width: 53.07%; height: 72.69%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="6" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2010<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2010</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/surat-store.webp" alt="51 Rainbow shopfront" style="position: absolute; left: 16.17%; top: 20.33%; width: 67.66%; height: 59.35%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="7" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2015<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2015</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/franchise.webp" alt="Two hands shaking" style="position: absolute; left: 11.52%; top: 26.68%; width: 76.97%; height: 46.65%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="8" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">INDIA<span style="display: block; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2016</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/live-ice-cream.webp" alt="Cup of live ice cream splashing" style="position: absolute; left: 23.23%; top: 13.83%; width: 53.54%; height: 72.35%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="9" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">USA<span style="display: block; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2017</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/usa.webp" alt="Statue of Liberty" style="position: absolute; left: 27.42%; top: 11.07%; width: 45.15%; height: 77.85%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="10" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">KSA<span style="display: block; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2018</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/ksa.webp" alt="Twin towers skyline" style="position: absolute; left: 22.77%; top: 14.17%; width: 54.46%; height: 71.65%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="11" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">UAE<span style="display: block; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2019</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/uae.webp" alt="Sail-shaped tower in Dubai" style="position: absolute; left: 31.19%; top: 9.12%; width: 37.61%; height: 81.76%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="12" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">INDIA<span style="display: block; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2020</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/india-franchises.webp" alt="Map of India" style="position: absolute; left: 20.86%; top: 15.71%; width: 58.29%; height: 68.57%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="13" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2021<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2021</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/fresh-ice-cream.webp" alt="Swirl of fresh ice cream" style="position: absolute; left: 24.70%; top: 12.79%; width: 50.61%; height: 74.42%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="14" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2024<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2024</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/ice-cream-cake.webp" alt="Ice cream cake with a cherry" style="position: absolute; left: 16.84%; top: 19.58%; width: 66.32%; height: 60.84%; object-fit: contain">
+          </div>
+        </div>
+
+        <div data-stop="15" style="position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden">
+          <svg data-part="pin" aria-hidden="true" width="66" height="92" viewBox="0 0 66 92" style="position: absolute; left: -33px; top: -84px; overflow: visible">
+            <ellipse cx="33" cy="84" rx="16" ry="7" fill="#F9B98F"></ellipse>
+            <path d="M33 84C27 66 3 52 3 32A30 30 0 0 1 63 32C63 52 39 66 33 84Z" fill="#F1592B"></path>
+            <circle cx="33" cy="31" r="15" fill="#FFFCEE"></circle>
+          </svg>
+          <p data-part="name" style="position: absolute; margin: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; color: #FFFCEE">2026<span style="display: none; margin-top: 3px; font-size: 0.5em; font-weight: 700; letter-spacing: 0">2026</span></p>
+          <div data-part="card" style="position: absolute; box-sizing: border-box; border-radius: 50%; background: #FFFCEE; border: 7px solid #F1592B">
+            <img src="assets/map/2026-store.webp" alt="Families walking up to a 51 Rainbow store" style="position: absolute; left: 10.18%; top: 29.04%; width: 79.64%; height: 41.92%; object-fit: contain">
+          </div>
+        </div>
+
+
+      <img data-ride="right" src="assets/map/cart-right.webp" alt="" style="position: absolute; left: 0; top: 0; width: 120px; height: auto; visibility: hidden">
+      <img data-ride="left" src="assets/map/cart-left.webp" alt="" style="position: absolute; left: 0; top: 0; width: 120px; height: auto; visibility: hidden">
+      <img data-ride="plane" src="assets/map/plane.webp" alt="" style="position: absolute; left: 0; top: 0; width: 120px; height: auto; visibility: hidden">
+
+      
+        <div data-story="0" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Baraf Gola</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">It all began with a small cart, a big dream, and a love for ice.</p>
+        </div>
+
+        <div data-story="1" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Sharbat</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Sharbat became the next chapter, filling every moment with freshness.</p>
+        </div>
+
+        <div data-story="2" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Ice cream manufacturing begins</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our journey into ice cream manufacturing began.</p>
+        </div>
+
+        <div data-story="3" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Thick shake</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">The Thick Shake joined the journey and won more hearts.</p>
+        </div>
+
+        <div data-story="4" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Sharbat brand: Sabras</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our very own Sabras brand came to life.</p>
+        </div>
+
+        <div data-story="5" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">51 Rainbow ice cream brand</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">The Rainbow Ice Cream brand journey began.</p>
+        </div>
+
+        <div data-story="6" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Stores in Surat</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our stores started spreading across the Surat area.</p>
+        </div>
+
+        <div data-story="7" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Franchise model</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">The Franchise Model opened a new chapter.</p>
+        </div>
+
+        <div data-story="8" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Live ice cream</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Live ice cream brought a whole new experience to life.</p>
+        </div>
+
+        <div data-story="9" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Hello, USA</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our flavours crossed the ocean and reached the USA.</p>
+        </div>
+
+        <div data-story="10" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Next stop, KSA</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our flavours reached KSA.</p>
+        </div>
+
+        <div data-story="11" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Landing in the UAE</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our flavours reached the UAE.</p>
+        </div>
+
+        <div data-story="12" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">70+ franchises across India</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Our family grew to 70+ franchises across India.</p>
+        </div>
+
+        <div data-story="13" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Fresh ice cream</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Fresh ice cream joined our growing family.</p>
+        </div>
+
+        <div data-story="14" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">Ice cream cake</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">Ice Cream Cake added more happiness to our journey.</p>
+        </div>
+
+        <div data-story="15" style="position: absolute; left: 24px; right: 24px; bottom: 58px; text-align: center; visibility: hidden">
+          <h2 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(31px, 3vw, 40px); line-height: 1.06; text-wrap: balance">90+ franchises across India</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; text-wrap: balance">And beyond... More flavours. More smiles. More stories.</p>
+        </div>
+
+
+      <header style="position: absolute; left: 0; right: 0; top: 0; padding: 16px 32px; box-sizing: border-box; display: flex; gap: 20px; align-items: center; justify-content: space-between">
+        <h1 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 800; font-size: clamp(20px, 2.3vw, 30px); line-height: 1.1">Our Heritage Journey</h1>
+        <a href="#products" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 16px; text-align: right">Explore Artisan Products</a>
+      </header>
+
+      <p data-cue="1" style="position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; display: flex; gap: 8px; align-items: center; justify-content: center; font-weight: 700; font-size: 17px">Scroll to travel <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 13l7 7 7-7"></path></svg></p>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #2B1B45"><div data-bar="1" style="height: 100%; width: 100%; background: #F1592B; transform: scaleX(0); transform-origin: 0 50%"></div></div>
+    </div>
+</section>
+<script src="assets/map/land.js"></script>
+<script>
+
+class MapJourney {
+  constructor(section) {
+    this.section = section; this.stage = section.querySelector('[data-stage]');
+    // year (and country), title, story, picture, picture shape, description, [longitude, latitude]
+    // The places inside India only give the cart a route to follow; they are not shop addresses.
+    this.S = [
+      ['1980', 'Baraf Gola', 'It all began with a small cart, a big dream, and a love for ice.', 'baraf-gola.webp', 1.08, 'Baraf gola cart', [72.9, 21.2]],
+      ['1985', 'Sharbat', 'Sharbat became the next chapter, filling every moment with freshness.', 'sharbat.webp', 0.8, 'Glass of iced sharbat', [78, 22.2]],
+      ['1990', 'Ice cream manufacturing begins', 'Our journey into ice cream manufacturing began.', 'manufacturing.webp', 1.19, 'Ice cream factory', [83.2, 21.5]],
+      ['1995', 'Thick shake', 'The Thick Shake joined the journey and won more hearts.', 'thick-shake.webp', 0.48, 'Thick shake in a tall glass', [87.5, 22.2]],
+      ['2000', 'Sharbat brand: Sabras', 'Our very own Sabras brand came to life.', 'sabras.webp', 0.73, 'Two bottles of 51 Sabras sharbat', [82.8, 20.8]],
+      ['2005', '51 Rainbow ice cream brand', 'The Rainbow Ice Cream brand journey began.', 'ice-cream-brand.webp', 0.73, '51 Rainbow cup piled with scoops', [78, 20.1]],
+      ['2010', 'Stores in Surat', 'Our stores started spreading across the Surat area.', 'surat-store.webp', 1.14, '51 Rainbow shopfront', [72.9, 21.2]],
+      ['2015', 'Franchise model', 'The Franchise Model opened a new chapter.', 'franchise.webp', 1.65, 'Two hands shaking', [78, 22.3]],
+      ['2016 INDIA', 'Live ice cream', 'Live ice cream brought a whole new experience to life.', 'live-ice-cream.webp', 0.74, 'Cup of live ice cream splashing', [83, 21.6]],
+      ['2017 USA', 'Hello, USA', 'Our flavours crossed the ocean and reached the USA.', 'usa.webp', 0.58, 'Statue of Liberty', [-74, 40.7]],
+      ['2018 KSA', 'Next stop, KSA', 'Our flavours reached KSA.', 'ksa.webp', 0.76, 'Twin towers skyline', [46.7, 24.7]],
+      ['2019 UAE', 'Landing in the UAE', 'Our flavours reached the UAE.', 'uae.webp', 0.46, 'Sail-shaped tower in Dubai', [55.3, 25.2]],
+      ['2020 INDIA', '70+ franchises across India', 'Our family grew to 70+ franchises across India.', 'india-franchises.webp', 0.85, 'Map of India', [74.6, 22.4]],
+      ['2021', 'Fresh ice cream', 'Fresh ice cream joined our growing family.', 'fresh-ice-cream.webp', 0.68, 'Swirl of fresh ice cream', [78.9, 21.4]],
+      ['2024', 'Ice cream cake', 'Ice Cream Cake added more happiness to our journey.', 'ice-cream-cake.webp', 1.09, 'Ice cream cake with a cherry', [83.2, 22.4]],
+      ['2026', '90+ franchises across India', 'And beyond... More flavours. More smiles. More stories.', '2026-store.webp', 1.9, 'Families walking up to a 51 Rainbow store', [87.6, 22.5]]
+    ];
+    this.N = this.S.length; this.G = this.S.map((s) => [s[6][0], -Math.log(Math.tan(Math.PI / 4 + s[6][1] * Math.PI / 360)) * 180 / Math.PI]);
+    this.pins = this.S.map((s, n) => {
+      const h = 90 / Math.sqrt(1 + s[4] * s[4]), w = h * s[4], [year, land] = s[0].split(' ');
+      return { n, name: land || year, year, sub: land ? 'block' : 'none', title: s[1], text: s[2], img: 'assets/map/' + s[3], alt: s[5], left: 50 - w / 2 + '%', top: 50 - h / 2 + '%', w: w + '%', h: h + '%' };
+    });
+    // how much scrolling each trip takes, in screens; flights are longer
+    this.long = Array.from({ length: this.N - 1 }, (_, i) => this.flies(i) ? 2.1 : 1.3);
+    this.total = this.long.reduce((a, b) => a + b, 0); this.pos = 0;
+    this.onScroll = () => { if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.tick); } };
+    this.tick = (now) => {
+      this.raf = 0; const want = Math.max(0, Math.min(this.total, -this.section.getBoundingClientRect().top / this.stage.clientHeight)), gap = want - this.pos, dt = this.last ? Math.min(60, now - this.last) : 16; this.last = now;
+      this.pos = this.still() || Math.abs(gap) < 0.0004 ? want : this.pos + gap * (1 - Math.exp(-dt / 130));
+      this.draw(); if (this.pos !== want) this.raf = requestAnimationFrame(this.tick);
+    };
+  }
+  still() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  flies(i) { return i >= 8 && i <= 11; }
+  // every size that differs between phone, upright tablet and wide screens lives here; w and h are fractions of the screen
+  layout() {
+    const phone = { name: 'phone', pinY: 0.37, gap: 0.48, gapAbroad: 0.63, rise: 0.62, riseAbroad: 0.62, pic: 0.42, picAbroad: 0.35, picH: 0.21, picTop: 52, pin: 0.72, label: '25px', under: true, ride: 84, lift: 62, story: 0.115, title: '31px', text: '18px' };
+    const tablet = { name: 'tablet', pinY: 0.36, gap: 0.48, gapAbroad: 0.66, rise: 0.4, riseAbroad: 0.32, pic: 0.32, picAbroad: 0.26, picH: 0.29, picTop: 34, pin: 1.1, label: '40px', under: false, ride: 138, lift: 96, story: 0.12, title: '46px', text: '22px' };
+    const wide = { name: 'wide', pinY: 0.405, gap: 0.46, gapAbroad: 0.73, rise: 0.3, riseAbroad: 0.23, pic: 0.19, picAbroad: 0.19, picH: 0.29, picTop: 34, pin: 1, label: 'clamp(28px, 3.1vw, 44px)', under: false, ride: Math.min(132, this.H * 0.165), lift: 88, story: 0, title: 'clamp(31px, 3vw, 40px)', text: '18px' };
+    return this.W < 700 ? phone : this.H > this.W * 1.05 ? tablet : wide;
+  }
+  // how trip i sits on the screen when it starts: both ends and the zoom
+  frame(i) {
+    const W = this.W, H = this.H, [a, b] = [this.G[i], this.G[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], fly = this.flies(i), l = this.L;
+    const span = W * (fly ? l.gapAbroad : l.gap), z = span / Math.abs(dx), y = H * l.pinY, s = Math.sign(dx);
+    return { A: [W / 2 - s * span / 2, y - dy * z / 2], B: [W / 2 + s * span / 2, y + dy * z / 2], z, s, rise: span * (fly ? l.riseAbroad : l.rise) };
+  }
+  // the whole journey is one number, U: 3.5 is halfway from stop 3 to stop 4. Everything on screen follows from it.
+  draw() {
+    const el = this.stage; if (!el || !el.clientWidth) return;
+    const W = this.W = el.clientWidth, H = this.H = el.clientHeight, L = this.L = this.layout(), N = this.N, last = N - 2, q = (s) => el.querySelector(s);
+    const cut = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), soft = (v) => v * v * v * (v * (v * 6 - 15) + 10), mix = (a, b, k) => a + (b - a) * k;
+    let i = 0, u = Math.max(0, Math.min(this.total, this.pos)); while (i < last && u >= this.long[i]) { u -= this.long[i]; i++; }
+    const t = Math.min(1, u / this.long[i]), U = i + t;
+    // slower near a stop, quicker in between, never standing still
+    const pace = (v) => v - 0.5 * Math.sin(2 * Math.PI * v) / (2 * Math.PI), p = pace(t);
+    const F = {}, frame = (k) => F[k] || (F[k] = this.frame(k)), f = frame(i), g = i < last ? frame(i + 1) : null;
+    // the map: still at first, then it starts gliding while the cart is on its way, and by arrival the next trip is already in view
+    const c = g ? soft(cut(t, 0.3, 1)) : 0, z = g ? Math.exp(mix(Math.log(f.z), Math.log(g.z), c)) : f.z;
+    const ga = this.G[i], gb = this.G[i + 1], Q = [0, 1].map((k) => mix(ga[k], gb[k], p)), Z = [0, 1].map((k) => { const v = mix(f.A[k], f.B[k], p); return g ? mix(v, g.A[k], c) : v; });
+    const O = [Z[0] - Q[0] * z, Z[1] - Q[1] * z], at = (k) => [O[0] + this.G[k][0] * z, O[1] + this.G[k][1] * z];
+    const world = 'translate(' + O[0].toFixed(2) + ' ' + O[1].toFixed(2) + ') scale(' + z.toFixed(4) + ')';
+    [q('[data-land]'), q('[data-grid="5"]'), q('[data-grid="1"]')].forEach((e) => e.setAttribute('transform', world));
+    q('[data-grid="1"]').style.opacity = cut(z, 16, 60); q('[data-grid="5"]').style.opacity = cut(z, 2.5, 22);
+    // an arc: start, control and end point
+    const arc = (k) => { const a = at(k), b = at(k + 1), r = frame(k).rise * Math.min(1, z / frame(k).z); return [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 2 * r], b]; };
+    const on = ([a, m, b], v) => [0, 1].map((k) => (1 - v) * (1 - v) * a[k] + 2 * v * (1 - v) * m[k] + v * v * b[k]);
+    const line = (name, A, from, to) => {
+      const e = q('[data-route="' + name + '"]'); if (!A || to - from < 0.002) { e.style.visibility = 'hidden'; return; }
+      const s = on(A, from), t2 = on(A, to), m = [0, 1].map((k) => (1 - from) * (1 - to) * A[0][k] + (from + to - 2 * from * to) * A[1][k] + from * to * A[2][k]);
+      let len = 0, o = A[0]; for (let n = 1; n <= 24; n++) { const x = on(A, from * n / 24); len += Math.hypot(x[0] - o[0], x[1] - o[1]); o = x; }
+      e.style.visibility = 'visible'; e.setAttribute('d', 'M' + s.map((v) => v.toFixed(1)).join(' ') + 'Q' + m.map((v) => v.toFixed(1)).join(' ') + ' ' + t2.map((v) => v.toFixed(1)).join(' ')); e.setAttribute('stroke-dashoffset', (len % 31).toFixed(1));
+    };
+    const now = arc(i), then = g ? arc(i + 1) : null;
+    line('gone', now, p * soft(cut(t, 0.45, 1)), p); line('ahead', now, p, 1); line('next', then, 0, soft(cut(t, 0.62, 1)));
+    // stops: the one behind shrinks away before the one after next grows in, so there are never more than two
+    const wide = (k) => Math.min(W * (this.flies(k) ? L.picAbroad : L.pic), H * L.picH), D = g ? mix(wide(i), wide(i + 1), c) : wide(i), off = soft(cut(t, 0.36, 0.62)), come = soft(cut(t, 0.63, 0.96)), reach = soft(cut(t, 0.6, 1));
+    el.querySelectorAll('[data-stop]').forEach((e) => {
+      const k = +e.getAttribute('data-stop'), show = k === i ? (g ? 1 - off : 1) : k === i + 1 ? 1 : k === i + 2 && g ? come : 0;
+      if (show <= 0) { e.style.visibility = 'hidden'; return; }
+      const [x, y] = at(k), size = (k === i ? 1 : k === i + 1 ? mix(0.84, 1, reach) : 0.84) * mix(0.35, 1, show), part = (n) => e.querySelector('[data-part="' + n + '"]').style;
+      e.style.visibility = 'visible'; e.style.opacity = show; e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + size.toFixed(4) + ')';
+      const pin = part('pin'), name = part('name'), card = part('card');
+      pin.transformOrigin = '50% 91%'; pin.transform = 'scale(' + L.pin + ')';
+      name.fontSize = L.label; name.textAlign = L.under ? 'center' : 'right';
+      name.left = L.under ? '0' : '-34px'; name.top = L.under ? '10px' : '-28px'; name.transform = L.under ? 'translateX(-50%)' : 'translateX(-100%)';
+      card.width = card.height = D + 'px'; card.left = -D / 2 + 'px'; card.top = L.picTop + 'px';
+    });
+    // the ride follows the arcs, rounded off at every stop so it sweeps over the pin instead of bouncing off it
+    const raw = (v) => { const w = Math.max(0, Math.min(N - 1, v)), k = Math.min(last, Math.floor(w)); return on(arc(k), pace(w - k)); };
+    const w = 0.09; let X = 0, Y = 0, sum = 0; for (let n = -6; n <= 6; n++) { const m = 7 - Math.abs(n), P = raw(U + n / 7 * w); X += P[0] * m; Y += P[1] * m; sum += m; } X /= sum; Y /= sum;
+    const j = Math.round(U), d = Math.min(1, Math.abs(U - j) / 0.24), calm = 0.5 + 0.5 * Math.cos(Math.PI * d); Y -= L.lift * calm;
+    // direction of travel, turned gradually across each stop
+    const head = (v) => { const k = Math.max(0, Math.min(last, Math.floor(v))), a = on(arc(k), Math.max(0, pace(v - k) - 0.01)), b = on(arc(k), Math.min(1, pace(v - k) + 0.01)); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
+    const R = 0.16, near = j > 0 && j < N - 1 && Math.abs(U - j) < R, k2 = near ? soft((U - j + R) / (2 * R)) : 0, side = (k) => frame(Math.max(0, Math.min(last, k))).s;
+    const lean = (a, s) => s > 0 ? a : ((a + 360) % 360) - 180, turn = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
+    const h0 = head(near ? j - R : U), h1 = near ? head(j + R) : h0, s0 = side(near ? j - 1 : i), s1 = near ? side(j) : s0;
+    const tilt = mix(lean(h0, s0), lean(h1, s1), k2) * 0.42 * (1 - calm);
+    // it keeps facing the way it came while it is at a stop, and turns round as it sets off again
+    const J = Math.floor(U), set = J > 0 && J < N - 1 && U - J < 0.2, k3 = set ? soft((U - J) / 0.2) : 0;
+    const face = J === 8 ? side(7) : J === 12 ? side(12) : set ? mix(side(J - 1), side(J), k3) : side(i), ang = set ? turn(head(J === 8 ? J + 0.2 : J - 1e-6), head(J + 0.2), k3) : head(U);
+    // cart into plane and back, just after the stop: one shrinks while the other is already growing, so something is always there
+    const grow = (a, b) => soft(cut(U, a, b)), plane = grow(8.03, 8.15) * (1 - grow(12.02, 12.14)), cart = 1 - grow(8.02, 8.14) * (1 - grow(12.03, 12.15));
+    el.querySelectorAll('[data-ride]').forEach((e) => {
+      const kind = e.getAttribute('data-ride'), fly = kind === 'plane', size = fly ? plane : cart, way = kind === 'right' ? face : -face, flip = fly ? 1 : Math.sqrt(way * way * 0.84 + 0.16), blend = fly ? 1 : soft(cut(way, -0.3, 0.3));
+      if (size <= 0.001 || blend <= 0) { e.style.visibility = 'hidden'; return; }
+      const b = L.ride * (fly ? 1 : 0.94), hh = b * (fly ? 0.855 : 0.935), up = fly ? 0.5 : 0.8;
+      e.style.visibility = 'visible'; e.style.opacity = Math.min(1, blend * 2); e.style.width = b + 'px'; e.style.transformOrigin = '50% ' + up * 100 + '%';
+      e.style.transform = 'translate(' + (X - b / 2).toFixed(2) + 'px,' + (Y - hh * up).toFixed(2) + 'px) rotate(' + (fly ? ang + 38 : tilt).toFixed(2) + 'deg) scale(' + (size * flip).toFixed(4) + ',' + size.toFixed(4) + ')';
+    });
+    // stories hand over just before arrival, drifting up as they change
+    el.querySelectorAll('[data-story]').forEach((e) => {
+      const k = +e.getAttribute('data-story'), out = soft(cut(t, 0.6, 0.78)), inn = soft(cut(t, 0.8, 0.99)), o = k === i ? 1 - out : k === i + 1 ? inn : 0;
+      e.style.bottom = Math.max(58, H * L.story) + 'px'; e.children[0].style.fontSize = L.title; e.children[1].style.fontSize = L.text; e.style.visibility = o > 0.002 ? 'visible' : 'hidden'; e.style.opacity = o; e.style.transform = 'translateY(' + (k === i ? -22 * out : 22 * (1 - inn)).toFixed(1) + 'px)';
+    });
+    q('[data-bar]').style.transform = 'scaleX(' + Math.min(1, this.pos / this.total) + ')'; q('[data-cue]').style.opacity = Math.max(0, 1 - this.pos * 3);
+  }
+  start() {
+    const net = (step, x0, x1, y0, y1) => { const m = (v) => (-Math.log(Math.tan(Math.PI / 4 + v * Math.PI / 360)) * 180 / Math.PI).toFixed(2); let d = ''; for (let x = x0; x <= x1; x += step) d += 'M' + x + ' ' + m(y0) + 'V' + m(y1); for (let y = y0; y <= y1; y += step) d += 'M' + x0 + ' ' + m(y) + 'H' + x1; return d; };
+    this.stage.querySelector('[data-grid="5"]').setAttribute('d', net(5, -180, 180, -60, 80)); this.stage.querySelector('[data-grid="1"]').setAttribute('d', net(1, 35, 100, 5, 40));
+    this.section.style.height = (this.total + 1) * 100 + 'vh';
+    this.draw(); window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.ro = new ResizeObserver(() => this.draw()); this.ro.observe(this.stage);
+    // production: fetch('/assets/legacy/map/land.json'); here it comes from a script tag so the file opens by double-click
+    this.stage.querySelector('[data-land]').setAttribute('d', window.LAND.d);
+  }
+  stop() { this.ro.disconnect(); window.removeEventListener('scroll', this.onScroll); cancelAnimationFrame(this.raf); }
+}
+new MapJourney(document.getElementById('legacy-map')).start();
+</script>
+</body>
+</html>

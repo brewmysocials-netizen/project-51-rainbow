@@ -62,6 +62,10 @@ export const metadata: Metadata = {
   title: "51 Rainbow Ice Cream | Surat, since 1980",
   description:
     "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+  icons: {
+    icon: { url: "/icon.webp", type: "image/webp", sizes: "192x192" },
+    apple: { url: "/apple-icon.webp", type: "image/webp", sizes: "180x180" },
+  },
   twitter: { card: "summary_large_image" },
   openGraph: {
     siteName: "51 Rainbow Ice Cream",

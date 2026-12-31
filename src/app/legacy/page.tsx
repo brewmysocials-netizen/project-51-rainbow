@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import VerticalSection from "@/app/components/legacy/vertical/VerticalSection";
-import "@/styles/legacy-tokens.css";
+import LegacyNotebook from "@/app/components/legacy/notebook/LegacyNotebook";
 
 export const metadata: Metadata = {
   title: "Our Legacy | 51 RAINBOW — Heritage from 1980 to 2026",
@@ -16,8 +15,8 @@ export const metadata: Metadata = {
 
 export default function LegacyPage() {
   return (
-    <main className="legacy-vertical-wrapper relative w-full min-h-screen bg-transparent text-[#28231F] selection:bg-[#B9272F] selection:text-white">
-      <VerticalSection />
+    <main>
+      <LegacyNotebook />
     </main>
   );
 }
