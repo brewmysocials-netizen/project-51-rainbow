@@ -38,11 +38,6 @@ export default function SuratMapSection() {
     []
   );
 
-  const homeVerifiedCount = useMemo(
-    () => homeStores.filter((s) => s.verified).length,
-    [homeStores]
-  );
-
   const selectedStore = useMemo(() => {
     if (!selection.id) return null;
     return homeStores.find((s) => s.id === selection.id) || null;
@@ -79,7 +74,7 @@ export default function SuratMapSection() {
             onClick={() => selectOutlet(null)}
             className={`${styles.navPill} ${!selection.id ? styles.navPillActive : ''}`}
           >
-            <span aria-hidden="true"></span> All Outlets ({homeStores.length})
+            All Outlets
           </button>
 
           {homeStores.map((store) => {
@@ -104,21 +99,6 @@ export default function SuratMapSection() {
 
       {/* Main Map Frame */}
       <div className={styles.mapFrame}>
-        {/* Top Floating Map Layer Selector Bar */}
-        <div className={styles.mapToolbar}>
-          <div className={styles.statusIndicator}>
-            <span className={styles.liveDot} aria-hidden="true" />
-            <span className={styles.statusLabel}>
-              {selectedStore ? selectedStore.name : `${homeVerifiedCount} Verified Locations`}
-            </span>
-          </div>
-
-          {/* <div className={styles.mapProviderBadge} aria-label="Map provided by Google Maps">
-            <span className={styles.providerDot} aria-hidden="true">📍</span>
-            <span>Google Maps</span>
-          </div> */}
-        </div>
-
         {/* Dynamic Leaflet Map with Google Maps tiles */}
         <div className={styles.mapViewport}>
           <DynamicHomeMapInner
@@ -157,22 +137,6 @@ export default function SuratMapSection() {
           </div>
         </div>
       )}
-
-      {/* Quick Brand Features Row */}
-      <div className={styles.statsPillRow}>
-        <span className={styles.statPill}>
-          <span className={styles.statPillDiamond} aria-hidden="true">✦</span>
-          {homeVerifiedCount} Verified Outlets
-        </span>
-        <span className={styles.statPill}>
-          <span className={styles.statPillDiamond} aria-hidden="true">✦</span>
-          100% Real Dairy Craft
-        </span>
-        <span className={styles.statPill}>
-          <span className={styles.statPillDiamond} aria-hidden="true">✦</span>
-          Open Late for Cravings
-        </span>
-      </div>
 
       {/* Primary CTA Button */}
       <div className={styles.buttonWrapper}>
