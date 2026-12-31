@@ -1,12 +1,13 @@
 export default function LegacyLoading() {
   return (
     <div
+      data-legacy-loading
       style={{
         minHeight: "100vh",
         display: "grid",
         placeContent: "center",
-        backgroundColor: "#e6ca64ff",
-        color: "#28231F",
+        backgroundColor: "#FFFCEE",
+        color: "#3B2A57",
       }}
     >
       <div style={{ textAlign: "center" }}>
@@ -17,7 +18,7 @@ export default function LegacyLoading() {
             fontWeight: 800,
             letterSpacing: "0.25em",
             textTransform: "uppercase",
-            color: "#B9272F",
+            color: "#6D5686",
             marginBottom: "8px",
           }}
         >
@@ -28,7 +29,7 @@ export default function LegacyLoading() {
             fontFamily: "var(--font-recoleta-full), 'Recoleta', Georgia, serif",
             fontSize: "32px",
             fontWeight: 900,
-            color: "#B9272F",
+            color: "#3B2A57",
             textTransform: "uppercase",
             letterSpacing: "0.05em",
           }}

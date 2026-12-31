@@ -1,0 +1,234 @@
+/* Scroll-driven spiral notebook on /legacy. Sizes and positions come from notebook-engine.ts. */
+
+.legacy-notebook {
+  --legacy-notebook-screen: 100vh;
+  /* Height of the site header, and the 56px gap it leaves for its drips. */
+  --legacy-notebook-site-header: 74px;
+  position: relative;
+  height: calc(var(--legacy-notebook-screens) * var(--legacy-notebook-screen));
+  /* The scene starts at the very top of the page, underneath the site header. */
+  margin-top: calc((var(--legacy-notebook-site-header) + 56px) * -1);
+  background: #fffcee;
+  color: #3b2a57;
+  font-family: var(--font-body), serif;
+}
+
+.legacy-notebook__stage {
+  /* Space kept free for the site header where the notebook would run into it. Read by the engine, in px. */
+  --legacy-notebook-inset: 64px;
+  position: sticky;
+  top: 0;
+  height: var(--legacy-notebook-screen);
+  overflow: hidden;
+}
+
+/* Progress, at the very top of the window */
+.legacy-notebook__progress {
+  position: sticky;
+  top: 0;
+  z-index: 101;
+  height: 0;
+  pointer-events: none;
+}
+.legacy-notebook__track { height: 6px; background: #3b2a57; }
+.legacy-notebook__bar {
+  height: 100%;
+  background: #f1592b;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* The page heading, kept for screen readers and search engines only */
+.legacy-notebook__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Big year */
+.legacy-notebook__year { position: absolute; top: 0; left: 0; width: 0; height: 0; opacity: 0; }
+.legacy-notebook__year-text {
+  position: absolute;
+  color: #6d5686;
+  font-family: var(--font-heading), serif;
+  font-size: var(--legacy-notebook-year-size);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: pre;
+  transform: translate(-50%, -50%);
+}
+.legacy-notebook__year-text[data-lines="2"] { font-size: calc(var(--legacy-notebook-year-size) * 0.74); }
+
+/* Timeline: strong above the current milestone, quiet below it */
+.legacy-notebook__line {
+  position: absolute;
+  top: var(--legacy-notebook-line-top, 0);
+  bottom: 0;
+  left: calc(var(--legacy-notebook-line-x, 0px) - 1.5px);
+  width: 3px;
+  background: #d9cbe8;
+}
+.legacy-notebook__line::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--legacy-notebook-text-y, 0px) - var(--legacy-notebook-line-top, 0px));
+  background: #6d5686;
+  content: "";
+}
+
+.legacy-notebook__items { margin: 0; padding: 0; list-style: none; }
+.legacy-notebook__item { position: absolute; top: 0; left: 0; }
+
+.legacy-notebook__dot {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #f1592b;
+  border-radius: 50%;
+  background: #fffcee;
+}
+.legacy-notebook__dot-fill {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: #f1592b;
+  opacity: 0;
+}
+
+.legacy-notebook__text {
+  position: absolute;
+  left: 28px;
+  width: var(--legacy-notebook-text-width);
+  transform: translateY(-50%);
+}
+.legacy-notebook__small-year {
+  margin: 0 0 6px;
+  color: #6d5686;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+.legacy-notebook__heading {
+  margin: 0 0 8px;
+  font-size: var(--legacy-notebook-heading, 31px);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.legacy-notebook__description {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The notebook, drawn at 360 x 450. Nothing here may use opacity, filter or overflow on a 3D element. */
+.legacy-notebook__book {
+  position: absolute;
+  top: -225px;
+  left: -180px;
+  z-index: 2;
+  width: 360px;
+  height: 450px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.legacy-notebook__cover {
+  position: absolute;
+  inset: -9px -10px -9px -6px;
+  border-radius: 8px 20px 20px 8px;
+  background: #f1592b;
+}
+.legacy-notebook__sheet {
+  position: absolute;
+  inset: 5px -5px -5px 5px;
+  border-radius: 6px 14px 14px 6px;
+  background: #d9cbe8;
+  transform: translateZ(0.5px);
+}
+
+.legacy-notebook__page {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.legacy-notebook__face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* 15 holes, 30px apart. The first sits 15px down. */
+.legacy-notebook__face--front {
+  border-radius: 6px 14px 14px 6px;
+  background:
+    radial-gradient(circle at 16px 15px, #3b2a57 6px, transparent 6.6px) 0 0 / 30px 30px repeat-y,
+    #fffcee;
+}
+.legacy-notebook__face--back {
+  border-radius: 14px 6px 6px 14px;
+  background:
+    radial-gradient(circle at 14px 15px, #3b2a57 6px, transparent 6.6px) 100% 0 / 30px 30px repeat-y,
+    repeating-linear-gradient(#eadff3 0 28.5px, #cdbce0 28.5px 30px);
+  transform: rotateY(180deg);
+}
+.legacy-notebook__picture {
+  position: absolute;
+  top: 11%;
+  left: 12%;
+  width: 80%;
+  height: 78%;
+  object-fit: contain;
+}
+.legacy-notebook__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #3b2a57;
+  opacity: 0;
+}
+
+/* Far enough forward that a lifting page never passes in front of the rings. */
+.legacy-notebook__rings { position: absolute; top: 0; left: -17px; transform: translateZ(27px); }
+.legacy-notebook__ring {
+  display: block;
+  box-sizing: border-box;
+  width: 38px;
+  height: 9px;
+  margin: 10.5px 0 21px;
+  border-bottom: 3px solid #8d74ae;
+  border-radius: 999px;
+  background: #cdbce0;
+}
+.legacy-notebook__ring + .legacy-notebook__ring { margin-top: 0; }
+
+/* The site header changes height at these widths. */
+@media (max-width: 1024px) {
+  .legacy-notebook { --legacy-notebook-site-header: 52px; }
+}
+@media (max-width: 1024px) and (orientation: portrait) {
+  .legacy-notebook__stage { --legacy-notebook-inset: 96px; }
+}
+@media (max-width: 699px) {
+  /* svh keeps the stage still while a phone's address bar slides away. */
+  .legacy-notebook { --legacy-notebook-screen: 100svh; }
+}
+@media (max-width: 480px) {
+  .legacy-notebook { --legacy-notebook-site-header: 48px; }
+  .legacy-notebook__stage { --legacy-notebook-inset: 100px; }
+}

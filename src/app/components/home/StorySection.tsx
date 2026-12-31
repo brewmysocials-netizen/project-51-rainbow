@@ -86,7 +86,7 @@ export default function StorySection() {
 
       <figure className={styles.storyImageFrame}>
         <Image
-          src="/home/surat-background.jpg"
+          src="/home/surat-background.webp"
           alt=""
           aria-hidden="true"
           width={716}
@@ -95,7 +95,7 @@ export default function StorySection() {
           className={styles.storyBackdrop}
         />
         <Image
-          src="/home/clock-tower.png"
+          src="/home/clock-tower.webp"
           alt="A vintage-style red clock tower"
           width={579}
           height={1575}
@@ -203,7 +203,7 @@ export default function StorySection() {
       </div>
 
       <Image
-        src="/home/clock-tower.png"
+        src="/home/clock-tower.webp"
         alt="Illustration of the historic Surat clock tower"
         width={579}
         height={1575}

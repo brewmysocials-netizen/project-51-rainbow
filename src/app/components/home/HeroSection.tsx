@@ -23,10 +23,10 @@ type Dessert = {
 };
 
 const DESSERTS: Dessert[] = [
-  { name: 'Red Rose Falooda', id: 'rose', label: [0.1330, 0.3719, 0.8789, 0.8243], ratio: 421 / 683, fillTop: 0.215, pour: ['#a80f3c', '#e0325f', '#ee9db4', '#f7e6e4'], bit: '/home/hero/rose.png' },
-  { name: 'Chocolate Chips Coco', id: 'choco', label: [0.1848, 0.4143, 0.8060, 0.7906], ratio: 433 / 683, fillTop: 0.185, pour: ['#a8716a', '#bd8980'], bit: '/home/hero/choco.png' },
-  { name: 'Badam Shake', id: 'badam', label: [0.1476, 0.3944, 0.8499, 0.7830], ratio: 393 / 682, fillTop: 0.125, pour: ['#dcc58c', '#ead9a6'], bit: '/home/hero/almonds.png' },
-  { name: 'Mango Smoothie', id: 'mango', label: [0.1478, 0.4971, 0.9043, 0.6957], ratio: 230 / 690, fillTop: 0.062, pour: ['#f0c22c', '#f9d84a'], bit: '/home/hero/mango.png', narrow: true },
+  { name: 'Red Rose Falooda', id: 'rose', label: [0.1330, 0.3719, 0.8789, 0.8243], ratio: 421 / 683, fillTop: 0.215, pour: ['#a80f3c', '#e0325f', '#ee9db4', '#f7e6e4'], bit: '/home/hero/rose.webp' },
+  { name: 'Chocolate Chips Coco', id: 'choco', label: [0.1848, 0.4143, 0.8060, 0.7906], ratio: 433 / 683, fillTop: 0.185, pour: ['#a8716a', '#bd8980'], bit: '/home/hero/choco.webp' },
+  { name: 'Badam Shake', id: 'badam', label: [0.1476, 0.3944, 0.8499, 0.7830], ratio: 393 / 682, fillTop: 0.125, pour: ['#dcc58c', '#ead9a6'], bit: '/home/hero/almonds.webp' },
+  { name: 'Mango Smoothie', id: 'mango', label: [0.1478, 0.4971, 0.9043, 0.6957], ratio: 230 / 690, fillTop: 0.062, pour: ['#f0c22c', '#f9d84a'], bit: '/home/hero/mango.webp', narrow: true },
 ];
 
 /** Seconds after a glass stops under the machine. `move` is the length of the ride to the next stop. */

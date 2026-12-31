@@ -1,0 +1,265 @@
+/* Scroll-driven map journey on /legacy. Positions come from map-journey-engine.ts. */
+
+.legacy-map {
+  /* One screen of scrolling. The stage is never shorter than 560px. */
+  --legacy-map-screen: max(100vh, 560px);
+  /* Height of the site header, and the 56px gap it leaves for its drips. */
+  --legacy-map-site-header: 74px;
+  position: relative;
+  height: calc(var(--legacy-map-screens) * var(--legacy-map-screen));
+  /* The map starts at the very top of the page, underneath the site header. */
+  margin-top: calc((var(--legacy-map-site-header) + 56px) * -1);
+  background: #3d2c5c;
+  color: #fffcee;
+  font-family: var(--font-body), serif;
+}
+
+.legacy-map__stage {
+  /* Space the site header takes from the map. Read by the engine; keep it in px. */
+  --legacy-map-inset: 84px;
+  position: sticky;
+  top: 0;
+  height: var(--legacy-map-screen);
+  overflow: hidden;
+}
+
+.legacy-map__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.legacy-map__land { fill: #7a62a0; }
+
+.legacy-map__grid {
+  fill: none;
+  stroke: #fffcee;
+  vector-effect: non-scaling-stroke;
+}
+.legacy-map__grid--5 { stroke-opacity: 0.13; stroke-width: 1.5; }
+.legacy-map__grid--1 { stroke-opacity: 0.09; stroke-width: 1.2; }
+
+.legacy-map__paper { background: url("/assets/legacy/map/paper.webp") 0 0 / 640px 640px; }
+
+.legacy-map__route {
+  fill: none;
+  stroke: #fffcee;
+  stroke-dasharray: 20 11;
+  stroke-opacity: 0.42;
+  stroke-width: 7;
+}
+.legacy-map__route--gone { stroke-opacity: 1; }
+
+/* Stops */
+.legacy-map__stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+
+.legacy-map__pin {
+  position: absolute;
+  top: -84px;
+  left: -33px;
+  overflow: visible;
+  transform: scale(var(--legacy-map-pin, 1));
+  transform-origin: 50% 91%;
+}
+
+.legacy-map__label {
+  position: absolute;
+  top: -28px;
+  left: -34px;
+  margin: 0;
+  font-size: clamp(28px, 3.1vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: right;
+  white-space: nowrap;
+  transform: translateX(-100%);
+}
+
+.legacy-map__sub-label {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* The orange disc shows as a 7px ring around the cream face. */
+.legacy-map__card {
+  position: absolute;
+  top: var(--legacy-map-picture-top, 34px);
+  left: calc(var(--legacy-map-picture, 200px) / -2);
+  width: var(--legacy-map-picture, 200px);
+  height: var(--legacy-map-picture, 200px);
+  border-radius: 50%;
+  background: #f1592b;
+  transform-origin: 50% 0;
+}
+
+.legacy-map__face {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #fffcee;
+}
+
+.legacy-map__picture { position: absolute; object-fit: contain; }
+
+/* Cart and plane */
+.legacy-map__ride {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--legacy-map-ride, 120px) * 0.94);
+  height: auto;
+  visibility: hidden;
+  transform-origin: 50% 80%;
+  will-change: transform;
+}
+.legacy-map__ride--plane { width: var(--legacy-map-ride, 120px); transform-origin: 50% 50%; }
+
+/* Stories */
+.legacy-map__story {
+  position: absolute;
+  right: 24px;
+  bottom: 58px;
+  left: 24px;
+  text-align: center;
+  visibility: hidden;
+}
+
+.legacy-map__title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading), serif;
+  font-size: clamp(31px, 3vw, 40px);
+  font-weight: 800;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.legacy-map__text {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Heading and link, just below the site header's drips */
+.legacy-map__header {
+  position: absolute;
+  top: calc(var(--legacy-map-site-header) + 24px);
+  right: 0;
+  left: 0;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+}
+
+.legacy-map__heading {
+  margin: 0;
+  font-size: clamp(20px, 2.3vw, 30px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: normal;
+}
+
+.legacy-map__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fffcee;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+}
+.legacy-map__link:hover { color: #ffc3a6; }
+.legacy-map__link:focus-visible { outline: 3px solid #f1592b; outline-offset: 3px; }
+
+.legacy-map__cue {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.legacy-map__track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  background: #2b1b45;
+}
+.legacy-map__bar {
+  width: 100%;
+  height: 100%;
+  background: #f1592b;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Upright tablet */
+.legacy-map__stage[data-layout="tablet"] .legacy-map__label { font-size: 40px; }
+.legacy-map__stage[data-layout="tablet"] .legacy-map__story { bottom: max(58px, 12%); }
+.legacy-map__stage[data-layout="tablet"] .legacy-map__title { font-size: 46px; }
+.legacy-map__stage[data-layout="tablet"] .legacy-map__text { font-size: 22px; }
+
+/* Mobile */
+.legacy-map__stage[data-layout="phone"] .legacy-map__label {
+  top: 10px;
+  left: 0;
+  font-size: 25px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.legacy-map__stage[data-layout="phone"] .legacy-map__story { bottom: max(58px, 11.5%); }
+.legacy-map__stage[data-layout="phone"] .legacy-map__title { font-size: min(31px, 8vw); }
+
+/* The full story as text: hidden from sight, not from screen readers. */
+.legacy-map__milestones {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+}
+
+/* The site header changes height at these widths. */
+@media (max-width: 1024px) {
+  .legacy-map { --legacy-map-site-header: 52px; }
+  .legacy-map__stage { --legacy-map-inset: 72px; }
+  /* Lower here, because the longest drip hangs right above the link. */
+  .legacy-map__header { top: calc(var(--legacy-map-site-header) + 54px); }
+}
+@media (max-width: 699px) {
+  /* svh keeps the stage still while a phone's address bar slides away. */
+  .legacy-map { --legacy-map-screen: max(100svh, 560px); }
+}
+@media (max-width: 480px) {
+  .legacy-map { --legacy-map-site-header: 48px; }
+  .legacy-map__header { padding: 0 24px; }
+}
