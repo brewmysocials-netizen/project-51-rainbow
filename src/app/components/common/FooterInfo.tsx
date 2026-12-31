@@ -15,7 +15,6 @@ const LINK_ROWS = [
     ['Investors', '/investors'],
     ['Career', '/career'],
     ['Merchandise', '/merchandise'],
-    ['Checkout', '/merchandise/checkout'],
     ['Rainbow Club', '/rainbow-club'],
     ['Events', '/events'],
     ['Blogs', '/blogs'],
