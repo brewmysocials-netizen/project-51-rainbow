@@ -430,6 +430,7 @@ export default function HeroSection() {
     <section
       ref={trackRef}
       className={styles.track}
+      data-first-section
       aria-label="51 Rainbow parlour"
     >
       <div ref={rootRef} className={styles.hero}>

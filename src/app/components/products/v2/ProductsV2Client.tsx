@@ -9,6 +9,8 @@ import CategoryProductSection from './CategoryProductSection';
 import ProductQuickView from './ProductQuickView';
 import MyPicksModal from './MyPicksModal';
 import WaveDivider from './WaveDivider';
+import { scrollToTop } from '@/app/components/ui/BackToTop';
+import backToTopStyles from '@/app/components/ui/BackToTop.module.css';
 import styles from './ProductsV2.module.css';
 
 const FAVS_STORAGE_KEY = '51r-v2-favs';
@@ -399,8 +401,8 @@ export default function ProductsV2Client({
 
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className={styles.backToTopBtn}
+            onClick={scrollToTop}
+            className={`${backToTopStyles.button} ${backToTopStyles.docked}`}
             aria-label="Back to top"
           >
             <svg

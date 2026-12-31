@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Navbar from "./components/common/Navbar";
 import SiteFooter from "./components/common/SiteFooter";
+import BackToTop from "./components/ui/BackToTop";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Navbar />
         {children}
+        <BackToTop />
         <SiteFooter />
       </body>
     </html>

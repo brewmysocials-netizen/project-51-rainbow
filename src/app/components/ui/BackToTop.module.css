@@ -1,0 +1,68 @@
+.button {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  z-index: 80;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--brand-purple, #6d5686);
+  background-color: var(--brand-purple, #6d5686);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 24%),
+    inset 0 -3px 5px rgb(17 17 17 / 24%),
+    0 6px 14px rgb(17 17 17 / 26%);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.button:hover {
+  background-color: var(--brand-orange, #f1592b);
+  border-color: var(--brand-orange, #f1592b);
+  transform: translateY(-2px);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--brand-orange, #f1592b);
+  outline-offset: 2px;
+}
+
+.docked {
+  position: relative;
+  bottom: auto;
+  right: auto;
+}
+
+@media (max-width: 600px) {
+  .button {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+
+  .docked {
+    bottom: auto;
+    right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
