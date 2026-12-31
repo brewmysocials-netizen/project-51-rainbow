@@ -1,4 +1,3 @@
-
 .header {
   width: 100%;
   position: sticky;
@@ -16,28 +15,52 @@
   height: 56px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 80' preserveAspectRatio='none'%3E%3Cpath fill='%23f1592b' d='M0 29 C70 29 75 52 140 40 C210 27 240 24 315 29 C400 34 455 49 545 47 C625 46 675 31 755 34 C845 37 900 51 990 48 C1070 45 1120 31 1200 34 C1280 37 1330 49 1405 42 C1450 38 1475 28 1515 29 C1550 30 1570 43 1570 57 C1570 70 1572 80 1590 80 C1608 80 1610 67 1610 54 C1610 40 1618 30 1640 29 C1680 27 1700 44 1740 42 C1780 40 1790 24 1830 20 C1880 16 1915 0 2000 0 L2000 0 H0 Z'/%3E%3C/svg%3E")
     no-repeat left top / 100% 56px;
-  filter: drop-shadow(0 8px 4px var(--brand-cream));
+  transition: height 200ms ease, background-size 200ms ease;
   content: "";
   pointer-events: none;
+}
+
+.headerOverlay::after {
+  height: 56px;
+  background-size: 100% 56px;
+}
+
+.headerOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  backface-visibility: hidden;
+}
+
+@media (min-width: 1025px) {
+  .headerOverlay .inner {
+    min-height: 60px;
+  }
+
+  .headerOverlay .logo {
+    width: 210px;
+    margin-top: 0;
+  }
 }
 
 .inner {
   width: 100%;
   max-width: 1440px;
-  min-height: 64px;
+  min-height: 74px;
   margin: 0 auto;
   padding: 0 32px;
-
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  transition: min-height 200ms ease;
 }
 
 .leftNav,
 .rightNav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2vw, 30px);
+  gap: clamp(14px, 2vw, 28px);
 }
 
 .leftNav {
@@ -53,21 +76,45 @@
   display: none;
 }
 
-/* Navigation Links */
+/* Navigation Links: 19px bold for readable contrast on orange */
 
 .link {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
   color: var(--brand-cream);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   white-space: nowrap;
-  transition: color 0.3s ease;
-  filter: drop-shadow(0 0 8px rgba(249, 239, 193, 0.10));
+  padding-inline: 2px;
 }
 
-.link:hover {
-  color: var(--brand-purple);
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--brand-cream);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+
+.link:hover::after,
+.link:focus-visible::after,
+.linkActive::after {
+  transform: scaleX(1);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--brand-cream);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Center Logo */
@@ -77,21 +124,26 @@
   align-items: center;
   justify-content: center;
   line-height: 0;
+  min-height: 44px;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--brand-cream);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .logo {
   display: block;
-  width: 300px;
+  width: 280px;
   height: auto;
   object-fit: contain;
-  /* filter: drop-shadow(0 0 5px rgba(238, 220, 142, 0.307)); */
-  transition: transform 0.3s ease, filter 0.3s ease;
-  margin-top: 20px;
+  transition: transform 200ms ease, width 200ms ease, margin-top 200ms ease;
+  margin-top: 14px;
 }
 
 .brand:hover .logo {
-  /* filter: drop-shadow(0 0 9px rgba(249, 239, 193/ 80%)); */
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 /* Contact Button */
@@ -100,43 +152,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 20px;
   border-radius: 50px;
-
   background: var(--brand-purple);
   color: var(--brand-cream);
-
   text-decoration: none;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   white-space: nowrap;
-
-  border: 1px solid var(--brand-purple);
-
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
+  border: 2px solid var(--brand-purple);
+  transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
 }
 
-.contact:hover {
-  background: var(--brand-purple);
-  color: var(--brand-cream);
-
-  transform: translateY(-3px);
-
-  box-shadow: 5px 5px 0 var(--brand-cream);
+.contact:focus-visible {
+  outline: 2px solid var(--brand-cream);
+  outline-offset: 3px;
 }
+
 @media (max-width: 1024px) {
   .header::after {
-    top: calc(100% - 2px);
+    top: calc(100% - 1px);
     height: 58px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 768 80' preserveAspectRatio='none'%3E%3Cpath fill='%23f1592b' d='M0 22 C35 22 42 46 78 38 C110 31 116 19 150 20 C190 21 215 43 255 43 C300 43 320 33 355 32 C390 31 407 45 444 46 C478 47 493 34 525 30 C552 27 572 28 589 35 C601 40 604 55 606 68 C608 78 614 80 620 80 C630 80 635 70 635 59 C635 43 638 34 654 33 C674 32 684 48 704 45 C728 42 736 23 768 14 L768 0 H0 Z'/%3E%3C/svg%3E");
     background-size: 100% 58px;
   }
 
-  .header:has(.menuButton[aria-expanded='true'])::after {
-    filter: none;
+  .headerOverlay::after {
+    height: 58px;
+    background-size: 100% 58px;
   }
 
   .inner {
@@ -167,20 +211,16 @@
     grid-row: 1;
     justify-self: start;
     display: grid;
-    width: 40px;
-    height: 40px;
-    padding: 8px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
     align-content: center;
     justify-items: center;
-    gap: 4px;
+    gap: 5px;
     border: 0;
     border-radius: 50%;
     background: transparent;
     cursor: pointer;
-  }
-
-  .menuButton:focus:not(:focus-visible) {
-    outline: none;
   }
 
   .menuButton:focus-visible {
@@ -189,23 +229,19 @@
   }
 
   .menuButton:hover {
-    background: rgb(255 252 238 / 12%);
-  }
-
-  .menuButton:hover .menuIconLine {
-    background: var(--brand-purple);
+    background: rgb(255 252 238 / 16%);
   }
 
   .menuIconLine {
-    width: 20px;
-    height: 2px;
+    width: 22px;
+    height: 2.5px;
     border-radius: 2px;
     background: var(--brand-cream);
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
 
   .menuButton[aria-expanded='true'] .menuIconLine:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
+    transform: translateY(7.5px) rotate(45deg);
   }
 
   .menuButton[aria-expanded='true'] .menuIconLine:nth-child(2) {
@@ -213,19 +249,18 @@
   }
 
   .menuButton[aria-expanded='true'] .menuIconLine:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+    transform: translateY(-7.5px) rotate(-45deg);
   }
 
   .mobileNav {
     position: absolute;
-    top: calc(100% );
+    top: 100%;
     left: 0;
     width: 100%;
-    padding: 25px 20px 16px;
+    padding: 25px 20px 18px;
     background: var(--brand-orange);
-    box-shadow: 0 8px 16px rgb(44 24 16 / 12%);
+    border-bottom: 2px solid var(--brand-cream);
   }
-
 
   .mobileNavOpen {
     display: grid;
@@ -233,29 +268,40 @@
   }
 
   .mobileLink {
-    padding: 10px 4px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    padding: 6px 4px;
     color: var(--brand-cream);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 19px;
+    font-weight: 700;
     text-decoration: none;
-    transition: color 0.2s ease, transform 0.2s ease;
+    border-bottom: 3px solid transparent;
   }
 
   .mobileLink:hover,
+  .mobileLink:focus-visible,
+  .mobileLinkActive {
+    border-bottom-color: var(--brand-cream);
+  }
+
   .mobileLink:focus-visible {
-    color: var(--brand-purple);
+    outline: 2px solid var(--brand-cream);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .mobileContact {
     justify-self: start;
-    margin-top: 6px;
+    margin-top: 8px;
   }
 }
 
 @media (max-width: 480px) {
   .inner {
     min-height: 48px;
-    padding: 3px 16px;
+    padding: 2px 16px;
   }
 
   .logo {
@@ -265,5 +311,50 @@
   .mobileNav {
     padding-right: 16px;
     padding-left: 16px;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .inner { padding: 0 16px; }
+  .leftNav,
+  .rightNav { gap: 10px; }
+}
+
+/* Smaller bar after scrolling, desktop only */
+@media (min-width: 1025px) {
+  .header:not(.headerOverlay) { transition: margin-bottom 0.3s ease; }
+  .inner { transition: min-height 0.3s ease; }
+  .logo { transition: width 0.3s ease, margin-top 0.3s ease; }
+
+  .scrolled .inner { min-height: 60px; }
+  .scrolled .logo { width: 210px; margin-top: 0; }
+  /* 74 + 56 = 60 + 70, so the page under the bar never jumps */
+  .scrolled:not(.headerOverlay) { margin-bottom: 70px; }
+}
+
+/* Hover: only the text turns purple. No line under it */
+.link { transition: color 0.2s ease; }
+@media (hover: hover) {
+  .link:hover { color: var(--brand-purple); }
+  .link:not(.linkActive):hover::after { transform: scaleX(0); }
+  .contact:hover { background: var(--brand-purple); color: var(--brand-cream); transform: translateY(-3px); box-shadow: 5px 5px 0 var(--brand-cream); }
+}
+
+/* Home page: the bar comes down slowly from the top after the hero, and goes back up a little faster */
+.headerOverlay { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); transition: transform 1.1s cubic-bezier(0.33, 0, 0.2, 1), visibility 0s; }
+.headerOverlay.headerHidden { opacity: 1; visibility: hidden; transform: translate3d(0, calc(-100% - 64px), 0); pointer-events: none; transition: transform 0.6s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .headerOverlay,
+  .headerOverlay.headerHidden,
+  .header,
+  .header::after,
+  .inner,
+  .logo,
+  .link,
+  .link::after,
+  .contact,
+  .menuIconLine {
+    transition: none;
   }
 }

@@ -1,6 +1,6 @@
 .section {
   padding: clamp(40px, 5vw, 64px) clamp(18px, 5vw, 64px);
-  background: var(--brand-cream);
+  background: transparent;
 }
 
 .card {
@@ -12,6 +12,11 @@
   background: var(--brand-purple);
   color: var(--brand-cream);
   text-align: center;
+  box-shadow:
+    inset 0 4px 10px rgb(255 252 238 / 16%),
+    inset 0 -8px 16px rgb(17 17 17 / 18%),
+    0 5px 10px rgb(17 17 17 / 13%),
+    0 16px 28px -8px rgb(17 17 17 / 18%);
 }
 
 .eyebrow {
@@ -27,8 +32,11 @@
   max-width: 760px;
   margin: 0 auto;
   font-size: clamp(2.2rem, 5vw, 4.4rem);
+  font-weight: 700;
+  font-style: italic;
   line-height: 1.05;
   text-wrap: balance;
+  text-shadow: 0 2px 6px rgb(17 17 17 / 22%);
 }
 
 .description {
@@ -51,10 +59,16 @@
   color: var(--brand-cream);
   font-weight: 700;
   text-decoration: none;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 28%),
+    inset 0 -3px 5px rgb(17 17 17 / 18%),
+    0 3px 6px rgb(17 17 17 / 16%),
+    0 8px 16px -4px rgb(17 17 17 / 18%);
   transition:
     background-color 160ms ease,
     color 160ms ease,
-    transform 160ms ease;
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .button:hover {

@@ -11,8 +11,12 @@
     "media:clean": "node scripts/convert-media.mjs --delete-originals",
     "media:overwrite": "node scripts/convert-media.mjs --overwrite",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy && opennextjs-cloudflare deploy --config wrangler.admin.jsonc",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "admin:password": "node scripts/set-admin-password.mjs",
+    "admin:password:local": "node scripts/set-admin-password.mjs --local",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
@@ -27,7 +31,7 @@
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.20.17",
     "@tailwindcss/turbopack": "^4",
-    "@types/leaflet": "^1.9.22",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

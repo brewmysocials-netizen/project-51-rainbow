@@ -1,7 +1,7 @@
 .page {
   min-height: calc(100vh - 80px);
   padding: clamp(32px, 6vw, 64px) 24px 80px;
-  background: linear-gradient(180deg, #fffcee 0%, #fff5ef 100%);
+  background: transparent;
   color: #111;
 }
 
@@ -18,6 +18,11 @@
   padding: clamp(28px, 6vw, 64px);
   border-radius: 32px;
   background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 3px 6px rgb(255 252 238 / 85%),
+    inset 0 -3px 6px rgb(17 17 17 / 4%),
+    0 4px 10px rgb(17 17 17 / 7%),
+    0 14px 26px -8px rgb(17 17 17 / 10%);
 }
 
 .eyebrow {
@@ -33,10 +38,13 @@
   max-width: 900px;
   margin: 0;
   color: #6d5686;
-  font-family: var(--font-shrikhand), serif;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
+  font-weight: 700;
+  font-style: italic;
   font-size: clamp(2.8rem, 5vw, 5rem);
   letter-spacing: -0.05em;
   line-height: 0.98;
+  text-shadow: 0 2px 0 rgb(255 252 238 / 85%), 0 4px 10px rgb(17 17 17 / 10%);
 }
 
 .description {
@@ -58,7 +66,11 @@
   border: 1px solid rgba(109, 86, 134, 0.12);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 10px 24px rgba(109, 86, 134, 0.08);
+  box-shadow:
+    inset 0 2px 4px rgb(255 252 238 / 85%),
+    inset 0 -2px 4px rgb(17 17 17 / 4%),
+    0 3px 6px rgb(17 17 17 / 7%),
+    0 10px 20px -6px rgb(17 17 17 / 10%);
 }
 
 .imageFrame {
@@ -80,9 +92,10 @@
 .cardBody h2 {
   margin: 0;
   color: #6d5686;
-  font-family: var(--font-shrikhand), serif;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
   font-size: 1.3rem;
-  font-weight: 400;
+  font-weight: 700;
+  font-style: italic;
   line-height: 1.2;
 }
 

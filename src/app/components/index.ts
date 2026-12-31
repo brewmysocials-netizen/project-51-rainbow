@@ -1,6 +1,6 @@
 export { default as Navbar } from './common/Navbar';
 export { HeroSection, StorySection, ProductSection } from './home';
-export { default as FranchisePage } from './franchise/FranchisePage';
+export { default as FranchiseSpot } from './franchise/FranchiseSpot';
 export { default as StoreLocatorPage } from './storelocator/StoreLocatorPage';
 export { default as ContactPage } from './contact/ContactPage';
 export { default as InvestorsPage } from './investors/InvestorsPage';

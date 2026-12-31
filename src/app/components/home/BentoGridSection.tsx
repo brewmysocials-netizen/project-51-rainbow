@@ -5,7 +5,7 @@ export default function BentoGridSection() {
   return (
     <section className={styles.section} aria-labelledby="bento-grid-title">
       <h2 id="bento-grid-title" className={styles.title}>
-        A little taste of Rainbow
+        Little Taste of Rainbow
       </h2>
       <div className={styles.grid}>
         <div className={styles.brandTile} data-bento-slot="brand" >

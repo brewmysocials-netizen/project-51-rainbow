@@ -2,13 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Navbar from "./components/common/Navbar";
 import SiteFooter from "./components/common/SiteFooter";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
-
-const shrikhand = localFont({
-  src: "../../public/fonts/shrikhand/shrikhand-regular.ttf",
-  variable: "--font-shrikhand",
-  display: "swap",
-});
 
 const recoleta = localFont({
   src: "../../public/fonts/recoleta/recoleta-regular.woff2",
@@ -61,15 +56,34 @@ const recoletaFull = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Rainbow | Delightful Moments",
-  description: "A warm and vibrant lifestyle brand experience with playful design and joyful color.",
+  metadataBase: new URL(SITE_URL),
+  // Resolved against each page, so every page names its own address as the main one.
+  alternates: { canonical: "./" },
+  title: "51 Rainbow Ice Cream | Surat, since 1980",
+  description:
+    "Faloodas, thickshakes, smoothies and ice cream from Surat since 1980. See the menu and find your nearest 51 Rainbow parlour.",
+  twitter: { card: "summary_large_image" },
+  openGraph: {
+    siteName: "51 Rainbow Ice Cream",
+    locale: "en_IN",
+    type: "website",
+    // No title here: each page's own title and description are used.
+    images: [
+      {
+        url: "/home/bento/merchandise.webp",
+        width: 1672,
+        height: 941,
+        alt: "51 Rainbow Ice Cream",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${shrikhand.variable} ${recoleta.variable} ${recoletaFull.variable} h-full antialiased`}
+      className={`${recoleta.variable} ${recoletaFull.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Navbar />

@@ -1,10 +1,10 @@
-import { FranchisePage } from "@/app/components";
+import FranchiseSpot from "@/app/components/franchise/FranchiseSpot";
 import styles from './page.module.css';
 
 export default function Page() {
   return (
-    <div className={styles.page} data-page-root>
-      <FranchisePage />
-    </div>
+    <main className={styles.page} data-page-root>
+      <FranchiseSpot />
+    </main>
   );
 }

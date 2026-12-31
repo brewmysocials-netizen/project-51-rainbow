@@ -5,7 +5,7 @@
 
 .section {
   padding: clamp(84px, 8vw, 120px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 84px);
-  background-color: var(--brand-cream, #FFFCEE);
+  background: transparent;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -28,7 +28,6 @@
   padding: 6px 18px;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--brand-orange, #F1592B);
   margin-bottom: 16px;
@@ -42,15 +41,17 @@
 .title {
   margin: 0;
   color: var(--brand-purple, #6D5686);
-  font-family: var(--font-shrikhand), serif;
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  letter-spacing: -0.03em;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(2.4rem, 5.5vw, 6rem);
   line-height: 1.05;
+  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 5px 12px rgb(17 17 17 / 14%);
 }
 
 .title span {
   color: var(--brand-orange, #F1592B);
-  font-family: var(--font-shrikhand), serif;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
 }
 
 .subtitle {
@@ -64,41 +65,31 @@
 
 /* Quick Area Navigator Pills Bar */
 .navigatorContainer {
-  width: min(1200px, 100%);
-  margin: 0 auto clamp(16px, 2.5vw, 24px);
+  width: min(1120px, 100%);
+  margin: 0 auto clamp(16px, 2vw, 24px);
 }
 
 .pillsScrollWrapper {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 4px 12px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--brand-sand, #F6E9D5) transparent;
+  overflow-y: hidden;
+  padding: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   justify-content: flex-start;
-}
-
-@media (min-width: 1024px) {
-  .pillsScrollWrapper {
-    flex-wrap: wrap;
-    justify-content: center;
-    overflow-x: visible;
-    padding-bottom: 4px;
-  }
+  scroll-behavior: smooth;
 }
 
 .pillsScrollWrapper::-webkit-scrollbar {
-  height: 4px;
-}
-
-.pillsScrollWrapper::-webkit-scrollbar-thumb {
-  background: var(--brand-sand, #F6E9D5);
-  border-radius: 9999px;
+  display: none;
 }
 
 .navPill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -137,15 +128,19 @@
   box-shadow: 0 4px 14px rgba(109, 86, 134, 0.3) !important;
 }
 
-/* Map Frame */
+/* Map Frame — restored retro 1adca7a frame with hard orange offset shadow */
 .mapFrame {
-  width: min(1200px, 100%);
+  width: min(1120px, 100%);
   margin: 0 auto;
-  background: var(--brand-white, #FFFFFF);
-  border: 2px solid var(--brand-sand, #F6E9D5);
-  border-radius: 24px;
+  padding: 5px;
+  background: var(--brand-cream);
+  border: 2px solid var(--brand-black);
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 20px 48px rgba(40, 30, 25, 0.09);
+  box-shadow:
+    inset 0 2px 4px rgb(255 252 238 / 90%),
+    12px 12px 0 var(--brand-orange),
+    18px 24px 34px rgb(17 17 17 / 22%);
   position: relative;
   /* Contain Leaflet's internal z-indexes (400-1000) so the map never paints above the sticky navbar (z-index 100). */
   z-index: 0;
@@ -157,9 +152,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 18px;
-  background: #FFFDF8;
+  padding: 10px 14px;
+  background: var(--brand-cream);
   border-bottom: 1.5px solid var(--brand-sand, #F6E9D5);
+  border-radius: 12px 12px 0 0;
 }
 
 .statusIndicator {
@@ -179,9 +175,20 @@
 }
 
 @keyframes pulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.5); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(46, 125, 50, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.5);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(46, 125, 50, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+  }
 }
 
 .statusLabel {
@@ -213,8 +220,12 @@
 .mapViewport {
   position: relative;
   width: 100%;
-  height: clamp(380px, 50vh, 520px);
-  background: #E8E4D8;
+  aspect-ratio: 2;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+  background: #e8e4d8;
+  box-shadow: inset 0 4px 10px rgb(17 17 17 / 18%);
 }
 
 .mapCanvasWrapper {
@@ -229,13 +240,13 @@
 .mapCanvas {
   width: 100%;
   height: 100%;
-  min-height: 380px;
+  min-height: 300px;
 }
 
 .mapSkeleton {
   width: 100%;
   height: 100%;
-  min-height: 380px;
+  min-height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,13 +258,18 @@
 .skeletonPulse {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%);
   animation: skeletonShimmer 1.8s infinite;
 }
 
 @keyframes skeletonShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .skeletonContent {
@@ -273,7 +289,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .skeletonText {
@@ -286,8 +304,8 @@
 
 /* Active Store Showcase Card */
 .activeStoreCard {
-  width: min(1200px, 100%);
-  margin: 18px auto 0;
+  width: min(1120px, 100%);
+  margin: 22px auto 0;
   background: var(--brand-white, #FFFFFF);
   border: 1.5px solid var(--brand-sand, #F6E9D5);
   border-radius: 20px;
@@ -303,8 +321,15 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .activeCardContent {
@@ -338,7 +363,9 @@
 .activeCardTitle {
   margin: 0 0 4px;
   font-size: 1.25rem;
-  font-family: var(--font-shrikhand), serif;
+  font-weight: 700;
+  font-style: italic;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
   color: var(--brand-purple, #6D5686);
   line-height: 1.25;
 }
@@ -443,7 +470,10 @@
   font-family: var(--font-recoleta), serif;
   text-decoration: none;
   transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
-  box-shadow: 0 8px 24px rgba(40, 30, 25, 0.14);
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 22%),
+    inset 0 -3px 5px rgb(17 17 17 / 30%),
+    0 8px 22px rgb(17 17 17 / 22%);
 }
 
 .button:hover {
@@ -544,7 +574,9 @@
 .popupTitle {
   margin: 0 0 6px;
   font-size: 1.05rem;
-  font-family: var(--font-shrikhand), serif;
+  font-weight: 700;
+  font-style: italic;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
   color: #6D5686;
   line-height: 1.25;
 }
@@ -589,16 +621,18 @@
   }
 
   .mapViewport {
-    height: 340px;
-    min-height: 340px;
+    aspect-ratio: 1.3;
+    height: auto;
+    min-height: 260px;
   }
 
   .mapCanvas {
-    min-height: 340px;
+    min-height: 260px;
   }
 
   .mapFrame {
-    border-radius: 18px;
+    border-radius: 16px;
+    box-shadow: 8px 8px 0 var(--brand-orange);
   }
 
   .activeStoreCard {

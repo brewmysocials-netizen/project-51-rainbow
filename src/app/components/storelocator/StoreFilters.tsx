@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { StoreFilterCriteria } from '@/data/stores';
+import FilterDropdown from './FilterDropdown';
 import styles from './StoreLocatorPage.module.css';
 
 interface StoreFiltersProps {
@@ -11,9 +12,10 @@ interface StoreFiltersProps {
   countries: string[];
   states: string[];
   cities: string[];
-  pincodes: string[];
   totalCount: number;
 }
+
+type DropdownKey = 'country' | 'state' | 'city';
 
 export function StoreFilters({
   criteria,
@@ -22,16 +24,41 @@ export function StoreFilters({
   countries,
   states,
   cities,
-  pincodes,
   totalCount,
 }: StoreFiltersProps) {
+  const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
+
   const isFiltered = Boolean(
-    (criteria.country && criteria.country !== 'all') ||
+    (criteria.country && criteria.country !== 'India') ||
     (criteria.state && criteria.state !== 'all') ||
     (criteria.city && criteria.city !== 'all') ||
-    (criteria.pincode && criteria.pincode !== 'all') ||
     (criteria.search && criteria.search.trim() !== '')
   );
+
+  const countryOptions = useMemo(
+    () => countries.map((c) => ({ value: c, label: c })),
+    [countries]
+  );
+
+  const stateOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All States' },
+      ...states.map((st) => ({ value: st, label: st })),
+    ],
+    [states]
+  );
+
+  const cityOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All Cities' },
+      ...cities.map((city) => ({ value: city, label: city })),
+    ],
+    [cities]
+  );
+
+  const handleOpenChange = (key: DropdownKey) => (open: boolean) => {
+    setOpenDropdown(open ? key : null);
+  };
 
   return (
     <nav className={styles.filterBar} aria-label="Store locator filters">
@@ -42,7 +69,6 @@ export function StoreFilters({
             Search Store or Area
           </label>
           <div className={styles.searchInputWrap}>
-            {/* <span className={styles.searchIcon} aria-hidden="true">🔍</span> */}
             <input
               id="store-search-input"
               type="text"
@@ -67,81 +93,54 @@ export function StoreFilters({
 
         {/* Country Filter */}
         <div className={styles.filterField}>
-          <label htmlFor="filter-country" className={styles.filterLabel}>
+          <label id="filter-country-label" htmlFor="filter-country" className={styles.filterLabel}>
             Country
           </label>
-          <select
+          <FilterDropdown
             id="filter-country"
+            labelId="filter-country-label"
             value={criteria.country || 'India'}
-            onChange={(e) => onChange({ ...criteria, country: e.target.value })}
-            className={styles.filterSelect}
-          >
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            options={countryOptions}
+            onChange={(nextCountry) =>
+              onChange({ ...criteria, country: nextCountry, state: 'all', city: 'all' })
+            }
+            isOpen={openDropdown === 'country'}
+            onOpenChange={handleOpenChange('country')}
+          />
         </div>
 
         {/* State Filter */}
         <div className={styles.filterField}>
-          <label htmlFor="filter-state" className={styles.filterLabel}>
+          <label id="filter-state-label" htmlFor="filter-state" className={styles.filterLabel}>
             State
           </label>
-          <select
+          <FilterDropdown
             id="filter-state"
+            labelId="filter-state-label"
             value={criteria.state || 'all'}
-            onChange={(e) => onChange({ ...criteria, state: e.target.value, city: 'all', pincode: 'all' })}
-            className={styles.filterSelect}
-          >
-            <option value="all">All States (Gujarat)</option>
-            {states.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
+            options={stateOptions}
+            onChange={(nextState) =>
+              onChange({ ...criteria, state: nextState, city: 'all' })
+            }
+            isOpen={openDropdown === 'state'}
+            onOpenChange={handleOpenChange('state')}
+          />
         </div>
 
         {/* City Filter */}
         <div className={styles.filterField}>
-          <label htmlFor="filter-city" className={styles.filterLabel}>
+          <label id="filter-city-label" htmlFor="filter-city" className={styles.filterLabel}>
             City / Town
           </label>
-          <select
+          <FilterDropdown
             id="filter-city"
+            labelId="filter-city-label"
             value={criteria.city || 'all'}
-            onChange={(e) => onChange({ ...criteria, city: e.target.value, pincode: 'all' })}
-            className={styles.filterSelect}
-          >
-            <option value="all">All Cities ({cities.length})</option>
-            {cities.map((city) => (
-              <option key={city} value={city}>
-                {city}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Pincode Filter */}
-        <div className={styles.filterField}>
-          <label htmlFor="filter-pincode" className={styles.filterLabel}>
-            Pincode
-          </label>
-          <select
-            id="filter-pincode"
-            value={criteria.pincode || 'all'}
-            onChange={(e) => onChange({ ...criteria, pincode: e.target.value })}
-            className={styles.filterSelect}
-          >
-            <option value="all">All Pincodes</option>
-            {pincodes.map((pin) => (
-              <option key={pin} value={pin}>
-                {pin}
-              </option>
-            ))}
-          </select>
+            options={cityOptions}
+            onChange={(nextCity) => onChange({ ...criteria, city: nextCity })}
+            isOpen={openDropdown === 'city'}
+            onOpenChange={handleOpenChange('city')}
+          />
         </div>
       </div>
 
@@ -155,7 +154,10 @@ export function StoreFilters({
         {isFiltered && (
           <button
             type="button"
-            onClick={onReset}
+            onClick={() => {
+              setOpenDropdown(null);
+              onReset();
+            }}
             className={styles.resetButton}
             aria-label="Reset all search and dropdown filters"
           >

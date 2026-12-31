@@ -1,0 +1,416 @@
+.page {
+  min-height: calc(100vh - 80px);
+  background: transparent;
+  color: #382747;
+}
+
+.container {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+}
+
+/* Hero Section */
+
+.hero {
+  padding: clamp(24px, 4vw, 48px) 20px 0;
+}
+
+.header {
+  max-width: 720px;
+  margin: 0 auto clamp(24px, 3.2vw, 38px);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #6d5686;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: #6d5686;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
+  font-size: clamp(2.2rem, 4.5vw, 3.7rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  text-shadow: 0 2px 0 rgb(255 252 238 / 85%), 0 4px 10px rgb(17 17 17 / 10%);
+}
+
+.intro {
+  margin: 16px auto 0;
+  color: #382747;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  line-height: 1.65;
+}
+
+/* Hero Counter Lineup */
+
+.heroLineupStage {
+  position: relative;
+  width: min(1060px, 100%);
+  margin: 0 auto;
+  padding-top: 8px;
+  overflow: hidden;
+}
+
+.heroAvatarsRow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--hero-count, 6), minmax(0, 1fr));
+  align-items: end;
+  width: 100%;
+  padding: 0 clamp(10px, 2vw, 24px);
+  box-sizing: border-box;
+}
+
+.heroAvatarItem {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  animation: heroRise 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0ms)
+    both;
+  will-change: transform, opacity;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.heroAvatarSvg {
+  display: block;
+  width: clamp(78px, 17vw, 200px);
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.counterFront {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(56px, 7.2vw, 88px);
+  margin-top: calc(clamp(12px, 2vw, 28px) * -1);
+}
+
+.counterSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Team Cards Section */
+
+.cardsSection {
+  padding: clamp(36px, 4.5vw, 56px) 20px clamp(52px, 6.5vw, 80px);
+}
+
+.grid {
+  --team-gap: clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(36px, 4.5vw, 52px) var(--team-gap);
+}
+
+.card {
+  flex: 0 0 calc((100% - 2 * var(--team-gap)) / 3);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+}
+
+/* Arch Avatar Stage: the arch is the card */
+
+.archStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+}
+
+.archBackdrop {
+  position: absolute;
+  inset: 31% 0 0 0;
+  border-radius: 9999px 9999px 22px 22px;
+  box-shadow:
+    inset 0 6px 12px rgb(17 17 17 / 8%),
+    inset 0 -4px 8px rgb(255 252 238 / 55%),
+    0 3px 8px rgb(17 17 17 / 8%);
+}
+
+.archOrange {
+  background-color: #fde3d7;
+}
+
+.archPurple {
+  background-color: #ece6f2;
+}
+
+.archSand {
+  background-color: #f6e9d5;
+}
+
+.archAvatarClip {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+  overflow: hidden;
+}
+
+.archAvatarMotion {
+  width: 92%;
+  height: 98%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -6px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.card:hover .archAvatarMotion,
+.card:focus-within .archAvatarMotion {
+  transform: translateY(-6px);
+}
+
+.archAvatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* Text Below Arch (Left Aligned) */
+
+.cardText {
+  margin-top: 18px;
+  padding: 0 4px;
+}
+
+.cardHeading {
+  margin: 0;
+  color: #6d5686;
+  font-family: var(--font-recoleta-full), "Recoleta", serif;
+  font-size: clamp(1.32rem, 1.8vw, 1.55rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  overflow-wrap: break-word;
+}
+
+.cardRoleLabel {
+  margin: 6px 0 0;
+  color: #6d5686;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cardBio {
+  margin: 10px 0 0;
+  color: #382747;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+/* Full-width Careers Sand Band */
+
+.careersBand {
+  width: 100%;
+  background: #f6e9d5;
+  padding: clamp(44px, 5.5vw, 68px) 20px;
+  box-shadow:
+    inset 0 6px 14px -6px rgb(17 17 17 / 12%),
+    inset 0 -6px 14px -6px rgb(17 17 17 / 10%);
+}
+
+.careersInner {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.careersPrompt {
+  margin: 0;
+  color: #382747;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.careersButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 30px;
+  border-radius: 9999px;
+  background: #6d5686;
+  color: #fffcee;
+  font-family: var(--font-recoleta-full), Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow:
+    inset 0 2px 3px rgb(255 252 238 / 22%),
+    inset 0 -2px 4px rgb(17 17 17 / 18%),
+    0 4px 10px rgb(17 17 17 / 14%);
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.careersButton:hover {
+  background: #56426c;
+  transform: translateY(-2px);
+}
+
+.careersButton:focus-visible {
+  outline: 3px solid #6d5686;
+  outline-offset: 4px;
+}
+
+/* Tablet: 2 columns */
+
+@media (max-width: 1024px) {
+  .heroAvatarSvg {
+    width: clamp(78px, 18.5vw, 165px);
+  }
+
+  .grid {
+    --team-gap: 28px;
+  }
+
+  .card {
+    flex: 0 0 calc((100% - var(--team-gap)) / 2);
+  }
+}
+
+/* Mobile: overlapping lineup + horizontal card rows */
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 20px 12px 0;
+  }
+
+  .header {
+    margin-bottom: 20px;
+  }
+
+  .heroAvatarsRow {
+    padding: 0 12px;
+  }
+
+  .heroAvatarSvg {
+    width: clamp(74px, 21.5vw, 94px);
+  }
+
+  .counterFront {
+    height: 54px;
+    margin-top: -12px;
+  }
+
+  .cardsSection {
+    padding: 32px 16px 48px;
+  }
+
+  .grid {
+    gap: 28px;
+  }
+
+  .card {
+    flex: 0 0 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .archStage {
+    flex: 0 0 112px;
+    width: 112px;
+    aspect-ratio: 1 / 1.16;
+  }
+
+  .archBackdrop {
+    inset: 31% 0 0 0;
+    border-radius: 9999px 9999px 16px 16px;
+  }
+
+  .archAvatarClip {
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+  }
+
+  .cardText {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+    padding: 8px 0 0;
+  }
+
+  .cardHeading {
+    font-size: 1.24rem;
+  }
+
+  .cardBio {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .careersBand {
+    padding: 40px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroAvatarItem {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .archAvatarMotion,
+  .careersButton {
+    transition: none;
+  }
+
+  .card:hover .archAvatarMotion,
+  .card:focus-within .archAvatarMotion,
+  .careersButton:hover {
+    transform: none;
+  }
+}
