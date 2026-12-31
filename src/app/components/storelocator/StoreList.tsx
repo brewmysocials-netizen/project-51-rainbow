@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Store } from '@/data/stores';
 import styles from './StoreLocatorPage.module.css';
+
+const FIRST = 5;
+const STEP = 10;
 
 interface StoreListProps {
   stores: Store[];
@@ -17,11 +20,17 @@ export function StoreList({
   onSelectStore,
   onResetFilters,
 }: StoreListProps) {
-  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [shown, setShown] = useState(FIRST);
 
-  // Auto-scroll selected card into view in the list
+  // Auto-scroll selected card into view on desktop scrollable list
   useEffect(() => {
-    if (selectedStoreId && cardRefs.current[selectedStoreId]) {
+    if (
+      selectedStoreId &&
+      typeof window !== 'undefined' &&
+      window.innerWidth > 900 &&
+      cardRefs.current[selectedStoreId]
+    ) {
       cardRefs.current[selectedStoreId]?.scrollIntoView({
         behavior: 'smooth',
         block: 'nearest',
@@ -59,11 +68,13 @@ export function StoreList({
           const isSelected = store.id === selectedStoreId;
 
           return (
-            <div
+            <article
               key={store.id}
               ref={(el) => {
                 cardRefs.current[store.id] = el;
               }}
+              data-extra={index >= shown}
+              data-picked={isSelected}
               className={`${styles.storeCard} ${isSelected ? styles.storeCardSelected : ''}`}
             >
               {/* Card Header & Location Badges */}
@@ -126,10 +137,20 @@ export function StoreList({
                   Get directions <span aria-hidden="true">↗</span>
                 </a>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
+
+      {shown < stores.length && (
+        <button
+          type="button"
+          className={styles.showMore}
+          onClick={() => setShown((n) => n + STEP)}
+        >
+          Show more stores
+        </button>
+      )}
     </div>
   );
 }

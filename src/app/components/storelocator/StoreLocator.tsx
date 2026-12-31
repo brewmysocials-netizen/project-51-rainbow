@@ -38,15 +38,15 @@ export function StoreLocator({ initialStores }: StoreLocatorProps) {
     return filterStores(initialStores, criteria);
   }, [initialStores, criteria]);
 
-  // Handle store selection from list or map
-  const handleSelectStore = useCallback((store: Store) => {
+  // Handle store selection from list card or map pin
+  const handleSelectStore = useCallback((store: Store, source: 'card' | 'pin' = 'pin') => {
     setSelectedStoreId(store.id);
 
-    // On mobile devices, scroll the map into view when a store is selected from list
-    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+    // On mobile devices, scroll the map into view cleanly below the navbar when tapping "View on Map"
+    if (source === 'card' && typeof window !== 'undefined' && window.innerWidth <= 900) {
       const mapEl = document.getElementById('store-locator-map-section');
       if (mapEl) {
-        mapEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   }, []);
@@ -68,6 +68,8 @@ export function StoreLocator({ initialStores }: StoreLocatorProps) {
     setSelectedStoreId(null);
   }, []);
 
+  const filterKey = `${criteria.country}|${criteria.state}|${criteria.city}|${criteria.search}`;
+
   return (
     <div className={styles.locatorRoot}>
       {/* Top Filter Bar */}
@@ -86,9 +88,10 @@ export function StoreLocator({ initialStores }: StoreLocatorProps) {
         {/* Left Column: Scrollable Store List */}
         <div className={styles.listColumn}>
           <StoreList
+            key={filterKey}
             stores={filteredStores}
             selectedStoreId={selectedStoreId}
-            onSelectStore={handleSelectStore}
+            onSelectStore={(store) => handleSelectStore(store, 'card')}
             onResetFilters={handleResetFilters}
           />
         </div>
@@ -98,7 +101,7 @@ export function StoreLocator({ initialStores }: StoreLocatorProps) {
           <StoreMap
             stores={filteredStores}
             selectedStoreId={selectedStoreId}
-            onSelectStore={handleSelectStore}
+            onSelectStore={(store) => handleSelectStore(store, 'pin')}
           />
         </div>
       </div>
