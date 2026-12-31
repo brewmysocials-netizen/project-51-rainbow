@@ -50,7 +50,6 @@ export class NotebookEngine {
   private readonly book: HTMLElement;
   private readonly year: HTMLElement;
   private readonly yearText: HTMLElement;
-  private readonly bar: HTMLElement;
   private readonly pages: Page[];
   private readonly items: Item[];
   private readonly last: number;
@@ -85,7 +84,6 @@ export class NotebookEngine {
     this.book = find("book");
     this.year = find("year");
     this.yearText = find("year-text");
-    this.bar = find("bar");
     this.pages = [...section.querySelectorAll<HTMLElement>("[data-page]")].map((root) => ({
       root,
       front: root.querySelector<HTMLElement>("[data-front]")!,
@@ -288,7 +286,5 @@ export class NotebookEngine {
       text.style.opacity = near.toFixed(4);
       fill.style.opacity = clamp(P - k, -0.12, -0.02).toFixed(4);
     });
-
-    this.bar.style.transform = `scaleX(${(U / last).toFixed(5)})`;
   }
 }
