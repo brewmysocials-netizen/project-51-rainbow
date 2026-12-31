@@ -3,9 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Product } from '@/data/products';
 import { ProductCategory } from '@/data/categories';
-import { matchesMood, MoodId } from './moodUtils';
 import HeroFlavourWheel, { HeroWheelGroup } from './HeroFlavourWheel';
-import MoodPickerBar from './MoodPickerBar';
 import CategoryStickyBar, { CategoryThumbItem } from './CategoryStickyBar';
 import CategoryProductSection from './CategoryProductSection';
 import ProductQuickView from './ProductQuickView';
@@ -58,7 +56,6 @@ export default function ProductsV2Client({
   allProducts,
 }: ProductsV2ClientProps) {
   const [activeSlug, setActiveSlug] = useState<string>(groups[0]?.category.slug ?? 'scoop');
-  const [selectedMood, setSelectedMood] = useState<MoodId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedSlugs, setExpandedSlugs] = useState<Record<string, boolean>>({});
   const [initialLimit, setInitialLimit] = useState(8);
@@ -150,7 +147,7 @@ export default function ProductsV2Client({
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
-  }, [searchQuery, selectedMood]);
+  }, [searchQuery]);
 
   useEffect(() => {
     return () => {
@@ -180,27 +177,19 @@ export default function ProductsV2Client({
   );
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const isFiltered = normalizedQuery.length > 0 || selectedMood !== null;
+  const isFiltered = normalizedQuery.length > 0;
 
   const filteredGroups = useMemo(() => {
     if (!isFiltered) return groups;
     return groups
       .map((group) => ({
         ...group,
-        products: group.products.filter(
-          (p) =>
-            matchesMood(p, selectedMood) &&
-            (normalizedQuery.length === 0 ||
-              p.name.toLowerCase().includes(normalizedQuery))
+        products: group.products.filter((p) =>
+          p.name.toLowerCase().includes(normalizedQuery)
         ),
       }))
       .filter((group) => group.products.length > 0);
-  }, [groups, isFiltered, selectedMood, normalizedQuery]);
-
-  const matchedCount = useMemo(
-    () => filteredGroups.reduce((acc, g) => acc + g.products.length, 0),
-    [filteredGroups]
-  );
+  }, [groups, isFiltered, normalizedQuery]);
 
   const favouriteSet = useMemo(() => new Set(favouriteIds), [favouriteIds]);
   const favouriteProducts = useMemo(
@@ -246,11 +235,10 @@ export default function ProductsV2Client({
     scrollToCategorySection(slug);
   };
 
-  // Clear mood/search filter first if active, wait for DOM update, then scroll to category
+  // Clear active search filter if set, wait for DOM update, then scroll to category
   const handleSeeAllFromHero = useCallback(
     (slug: string) => {
-      if (selectedMood !== null || searchQuery.length > 0) {
-        setSelectedMood(null);
+      if (searchQuery.length > 0) {
         setSearchQuery('');
       }
       setActiveSlug(slug);
@@ -260,11 +248,10 @@ export default function ProductsV2Client({
         });
       });
     },
-    [selectedMood, searchQuery, scrollToCategorySection]
+    [searchQuery, scrollToCategorySection]
   );
 
   const handleResetFilters = () => {
-    setSelectedMood(null);
     setSearchQuery('');
   };
 
@@ -308,15 +295,6 @@ export default function ProductsV2Client({
       <HeroFlavourWheel
         items={heroWheelItems}
         onSeeAllCategory={handleSeeAllFromHero}
-      />
-
-      <MoodPickerBar
-        selectedMood={selectedMood}
-        hasActiveFilter={isFiltered}
-        matchCount={matchedCount}
-        totalCount={allProducts.length}
-        onSelectMood={setSelectedMood}
-        onResetFilters={handleResetFilters}
       />
 
       <CategoryStickyBar
@@ -371,7 +349,7 @@ export default function ProductsV2Client({
             <div className={styles.emptySearch} role="status">
               <h2 className={styles.emptyTitle}>No treats matched your pick</h2>
               <p className={styles.emptyDesc}>
-                Try another mood chip or search word like Kesar, Mango, Chocolate, or Kaju.
+                Try another search word like Kesar, Mango, Chocolate, or Kaju.
               </p>
               <button
                 type="button"

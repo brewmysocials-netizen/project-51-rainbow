@@ -66,9 +66,20 @@ export default function CategoryStickyBar({
       const headerEl = document.querySelector<HTMLElement>('header');
       if (!pageEl) return;
 
-      const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 64;
-      const dripExtra = window.innerWidth <= 480 ? 50 : window.innerWidth <= 1024 ? 54 : 56;
-      const stickyTop = headerH + dripExtra;
+      const headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+      const headerH = headerRect ? Math.round(headerRect.height) : 64;
+      let dripExtra = window.innerWidth <= 1024 ? 57 : 56;
+      if (headerEl) {
+        const afterStyle = window.getComputedStyle(headerEl, '::after');
+        const afterH = parseFloat(afterStyle.height);
+        const afterTop = parseFloat(afterStyle.top);
+        if (Number.isFinite(afterH) && afterH > 0) {
+          dripExtra = Number.isFinite(afterTop)
+            ? Math.max(0, Math.ceil(afterTop - headerH + afterH))
+            : Math.ceil(afterH);
+        }
+      }
+      const stickyTop = (headerRect ? Math.round(headerRect.bottom) : headerH) + dripExtra;
       pageEl.style.setProperty('--v2-sticky-top', `${stickyTop}px`);
 
       if (barRef.current) {
@@ -78,8 +89,18 @@ export default function CategoryStickyBar({
     };
 
     syncOffsets();
+    const hdrEl = document.querySelector<HTMLElement>('header');
+    const hdrRo =
+      typeof ResizeObserver !== 'undefined' && hdrEl
+        ? new ResizeObserver(syncOffsets)
+        : null;
+    if (hdrRo && hdrEl) hdrRo.observe(hdrEl);
+
     window.addEventListener('resize', syncOffsets);
-    return () => window.removeEventListener('resize', syncOffsets);
+    return () => {
+      hdrRo?.disconnect();
+      window.removeEventListener('resize', syncOffsets);
+    };
   }, [searchExpanded]);
 
   // Track stuck state accurately against dynamic --v2-sticky-top

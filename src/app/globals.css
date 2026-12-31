@@ -780,3 +780,8 @@ html:has([data-admin])::-webkit-scrollbar-thumb {
 html:has([data-theme="dark"]) {
   background: #211830;
 }
+
+/* Keep /products cleanly flat #FFFCEE without body edge shading bands */
+body:has([data-v2-page]) {
+  background: var(--brand-cream);
+}

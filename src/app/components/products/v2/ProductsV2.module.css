@@ -17,7 +17,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
-  background-color: transparent;
+  background-color: var(--v2-cream);
   color: var(--v2-ink);
   font-family: var(--font-recoleta-full), "Recoleta", Georgia, serif;
   /* clip keeps position: sticky working while blocking horizontal overflow */
@@ -351,142 +351,12 @@
 }
 
 /* ==========================================================================
-   2. "PICK YOUR MOOD" FILTER CHIPS
-   ========================================================================== */
-.moodSection {
-  width: 100%;
-  background-color: transparent;
-  padding: clamp(22px, 3vw, 34px) clamp(14px, 3.5vw, 40px) clamp(16px, 2vw, 24px);
-}
-
-.moodInner {
-  max-width: 1320px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 16px 20px;
-  border-radius: 26px;
-  background-color: var(--v2-cream-card);
-  border: 1.5px solid var(--v2-sand);
-  box-shadow: 0 8px 24px rgba(40, 30, 25, 0.04);
-}
-
-.moodHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.moodTitle {
-  margin: 0;
-  font-size: clamp(20px, 2vw, 25px);
-  font-weight: 900;
-  font-style: italic;
-  color: var(--v2-purple);
-  line-height: 1.15;
-  text-shadow: 0 2px 0 rgb(255 252 238 / 90%), 0 3px 8px rgb(17 17 17 / 12%);
-}
-
-.moodStatus {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--v2-ink-muted);
-  font-weight: 600;
-}
-
-.moodChipsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.moodChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--v2-sand);
-  background-color: #FFFFFF;
-  color: var(--v2-ink);
-  font-size: 14.5px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow:
-    inset 0 2px 3px rgb(255 252 238 / 90%),
-    inset 0 -2px 4px rgb(17 17 17 / 6%),
-    0 3px 6px rgb(17 17 17 / 10%);
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
-}
-
-.moodChip:hover {
-  border-color: var(--v2-orange);
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 2px 3px rgb(255 252 238 / 90%),
-    0 6px 12px rgb(241 89 43 / 18%);
-}
-
-.moodChip:focus-visible {
-  outline: 3px solid var(--v2-orange);
-  outline-offset: 2px;
-}
-
-.moodChipActive {
-  background-color: var(--v2-purple);
-  border-color: var(--v2-purple);
-  color: #FFFFFF;
-  box-shadow:
-    inset 0 2px 3px rgb(255 252 238 / 24%),
-    inset 0 -3px 5px rgb(17 17 17 / 28%),
-    0 6px 16px rgb(109 86 134 / 30%);
-}
-
-.moodDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.moodResetBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--v2-orange);
-  background-color: #FFF2ED;
-  color: var(--v2-orange);
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
-}
-
-.moodResetBtn:hover {
-  background-color: var(--v2-orange);
-  color: #FFFFFF;
-  transform: translateY(-1px);
-}
-
-.moodResetBtn:focus-visible {
-  outline: 3px solid var(--v2-purple);
-  outline-offset: 2px;
-}
-
-/* ==========================================================================
-   3. STICKY CATEGORY BAR + EXPANDABLE SEARCH
+   2. STICKY CATEGORY BAR + EXPANDABLE SEARCH
    ========================================================================== */
 .stickySentinel {
   width: 100%;
   height: 1px;
+  margin-top: 18px;
   margin-bottom: -1px;
   pointer-events: none;
 }
@@ -497,7 +367,6 @@
   z-index: 90;
   width: 100%;
   background-color: var(--v2-cream);
-  border-bottom: 1px solid rgba(246, 233, 213, 0.95);
   box-shadow: none;
   padding: 6px clamp(12px, 3vw, 28px) 7px;
   transition: box-shadow 200ms ease;
@@ -539,13 +408,15 @@
 
 .thumbRail {
   position: relative;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding: 3px 2px;
+  padding: 17px 14px;
+  margin: -14px -12px;
   scrollbar-width: none;
 }
 
@@ -867,13 +738,15 @@
    ========================================================================== */
 .catalogOuter {
   width: 100%;
-  padding-top: 8px;
+  padding-top: 0;
 }
 
 .waveDividerWrap {
+  position: relative;
   width: 100%;
   line-height: 0;
   overflow: hidden;
+  margin-block: -1px;
 }
 
 .waveDividerSvg {
@@ -2087,6 +1960,10 @@
     pointer-events: none;
   }
 
+  .stickySentinel {
+    margin-top: 10px;
+  }
+
   .stickyBarWrap {
     top: var(--v2-sticky-top, 100px);
     padding: 6px 12px 8px;
@@ -2123,15 +2000,6 @@
   .categorySection {
     scroll-margin-top: calc(var(--v2-sticky-bottom, 175px) + 12px);
     padding: 24px 12px 32px;
-  }
-
-  .moodSection {
-    padding: 16px 12px 12px;
-  }
-
-  .moodInner {
-    padding: 12px 14px;
-    border-radius: 20px;
   }
 
   .productGrid {
@@ -2360,8 +2228,6 @@
   .glidingPill,
   .railArrowBtn,
   .searchIconBtn,
-  .moodChip,
-  .moodResetBtn,
   .catThumbBtn,
   .searchInput,
   .productCardWrap,
