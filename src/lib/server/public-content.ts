@@ -134,21 +134,36 @@ export async function getClubItems(): Promise<ListingCard[]> {
   return (await load("club")).map((entry) => card(entry, text(entry, "tag"), []));
 }
 
+export interface EventListing extends ListingCard {
+  date: string;
+  time: string;
+  location: string;
+  buttonLabel: string;
+}
+
+export const indiaToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+
 const eventDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "UTC" });
 
 /** Upcoming events soonest first, past events most recent first. "Today" is India time. */
-export async function getEvents(): Promise<{ upcoming: ListingCard[]; past: ListingCard[] }> {
+export async function getEvents(): Promise<{ upcoming: EventListing[]; past: EventListing[] }> {
   const entries = [...(await load("events"))].sort((a, b) =>
     text(a, "date").localeCompare(text(b, "date"))
   );
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const toCard = (entry: Entry) =>
-    card(entry, eventDate.format(new Date(`${text(entry, "date")}T00:00:00Z`)), [
+  const today = indiaToday();
+  const toEvent = (entry: Entry): EventListing => ({
+    ...card(entry, eventDate.format(new Date(`${text(entry, "date")}T00:00:00Z`)), [
       text(entry, "time"),
       text(entry, "location"),
-    ]);
+    ]),
+    date: text(entry, "date"),
+    time: text(entry, "time"),
+    location: text(entry, "location"),
+    buttonLabel: text(entry, "linkLabel"),
+  });
   return {
-    upcoming: entries.filter((e) => text(e, "date") >= today).map(toCard),
-    past: entries.filter((e) => text(e, "date") < today).reverse().map(toCard),
+    upcoming: entries.filter((e) => text(e, "date") >= today).map(toEvent),
+    past: entries.filter((e) => text(e, "date") < today).reverse().map(toEvent),
   };
 }

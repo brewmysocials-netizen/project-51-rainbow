@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EventsPage } from "@/app/components";
-import ListingPage from "@/app/components/content/ListingPage";
-import { getEvents } from "@/lib/server/public-content";
+import EventShops, { type ShopEvent } from "@/app/components/events/EventShops";
+import { getEvents, indiaToday, type EventListing } from "@/lib/server/public-content";
 
 export const dynamic = "force-dynamic";
 
@@ -11,22 +11,28 @@ export const metadata: Metadata = {
     "See what 51 Rainbow is planning next, or get in touch with our team to ask about an event.",
 };
 
+const opt = (value: string) => value.trim() || undefined;
+
+const toShop = (event: EventListing): ShopEvent => ({
+  id: event.id,
+  title: event.title,
+  date: event.date,
+  time: opt(event.time),
+  location: opt(event.location),
+  description: opt(event.description),
+  image: opt(event.image),
+  buttonLink: opt(event.linkUrl),
+  buttonText: opt(event.buttonLabel),
+});
+
 export default async function Page() {
   const { upcoming, past } = await getEvents();
   if (upcoming.length + past.length === 0) return <EventsPage />;
   return (
-    <ListingPage
-      eyebrow="Save the date"
-      title="Events"
-      description="Come and share a scoop with us."
-      sections={[
-        {
-          heading: "Upcoming events",
-          items: upcoming,
-          empty: "No upcoming events right now. Check back soon.",
-        },
-        { heading: "Past events", items: past },
-      ]}
+    <EventShops
+      upcoming={upcoming.map(toShop)}
+      past={past.map(toShop)}
+      today={indiaToday()}
     />
   );
 }
