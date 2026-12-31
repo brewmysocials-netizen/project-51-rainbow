@@ -3,6 +3,9 @@ import Link from "next/link";
 import LegalInteractiveBody, {
   type LegalSectionItem,
 } from "./LegalInteractiveBody";
+import LegalLayout, {
+  type LegalSection as LegalLayoutSection,
+} from "./LegalLayout";
 import styles from "./LegalDocumentPage.module.css";
 
 export type LegalSection = LegalSectionItem;
@@ -45,19 +48,26 @@ export default function LegalDocumentPage({
   crossLinkLabel,
   crossLinkHref,
 }: LegalDocumentPageProps) {
+  const tocSections: LegalLayoutSection[] = sections.map(({ id, title: sectionTitle }) => ({
+    id,
+    title: sectionTitle,
+  }));
+
   return (
     <main className={styles.page}>
       <div className={styles.container}>
         <header className={styles.hero}>
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.lead}>{lead}</p>
-          <div className={styles.effectiveRow}>
+          {/* <div className={styles.effectiveRow}>
             <span>Effective Date:</span>
             <LegalPlaceholder token="EFFECTIVE DATE" />
-          </div>
+          </div> */}
         </header>
+      </div>
 
-        <LegalInteractiveBody title={title} sections={sections} />
+      <LegalLayout label={title} sections={tocSections}>
+        <LegalInteractiveBody sections={sections} />
 
         <aside
           className={styles.footerNavCard}
@@ -75,7 +85,7 @@ export default function LegalDocumentPage({
             </Link>
           </div>
         </aside>
-      </div>
+      </LegalLayout>
     </main>
   );
 }
