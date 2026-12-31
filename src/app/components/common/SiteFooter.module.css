@@ -4,102 +4,21 @@
   color: #281e19;
 }
 
-.brandStage {
-  position: relative;
-  display: flex;
-  height: clamp(230px, 24vw, 300px);
-  justify-content: center;
-  overflow: hidden;
-  padding: clamp(52px, 6vw, 72px) 12px 0;
-  isolation: isolate;
-}
-
-.brandLockup {
-  position: relative;
-  z-index: 1;
-  width: min(98vw, 1200px);
-  text-align: center;
-}
-
-.brandLogo {
+.brand {
   display: block;
-  width: 100%;
-  line-height: 0;
+  width: min(100% - 24px, 1200px);
+  margin-inline: auto;
+  padding-block: 16px 12px;
 }
 
-.brandLogoImage {
+.brandImage {
   display: block;
   width: 100%;
   height: auto;
-  object-fit: contain;
 }
 
-.person {
-  position: absolute;
-  z-index: 2;
-  display: block;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.personLeft {
-  top: 12px;
-  left: 11%;
-  width: clamp(52px, 6.7vw, 82px);
-}
-
-.personMiddle {
-  top: 88px;
-  left: 39%;
-  width: clamp(65px, 6.2vw, 90px);
-}
-
-.personCouple {
-  top: clamp(10px, 2vw, 5px);
-  left: 57%;
-  width: clamp(78px, 10.4vw, 126px);
-}
-
-.personRight {
-  top: clamp(90px, 7vw, 200px);
-  right: 22%;
-  width: clamp(45px, 5.2vw, 70px);
-}
-
-.brandLogo:focus-visible {
+.brand:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--brand-orange);
   outline-offset: 4px;
-}
-
-@media (max-width: 640px) {
-  .brandStage {
-    height: 195px;
-    padding-top: 58px;
-  }
-
-  .personLeft {
-    top: 3px;
-    left: 9%;
-    width: 11vw;
-  }
-
-  .personMiddle {
-    top: 2px;
-    left: 43%;
-    width: 10vw;
-  }
-
-  .personCouple {
-    top: 56px;
-    left: 65%;
-    width: 15vw;
-  }
-
-  .personRight {
-    top: 48px;
-    right: 2%;
-    width: 8vw;
-  }
 }
