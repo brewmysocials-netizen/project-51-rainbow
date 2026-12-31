@@ -1,26 +1,43 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Store } from '@/data/stores';
 import { createPinIcon } from '@/app/components/storelocator/pinIcon';
+import { cancelPendingView, showAllOutlets, showOutlet } from './homeMapView';
 import styles from './SuratMapSection.module.css';
+
+export interface MapSelection {
+  id: string | null;
+  request: number;
+}
 
 interface HomeMapInnerProps {
   stores: Store[];
-  selectedStore: Store | null;
-  onSelectStore: (store: Store) => void;
+  selection: MapSelection;
+  onSelectOutlet: (id: string | null) => void;
 }
 
 export default function HomeMapInner({
   stores,
-  selectedStore,
-  onSelectStore,
+  selection,
+  onSelectOutlet,
 }: HomeMapInnerProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<Record<string, L.Marker>>({});
+  const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const firstRunRef = useRef(true);
+
+  const indiaBounds = useMemo(
+    () =>
+      L.latLngBounds(
+        stores
+          .filter((s) => s.country.toLowerCase() === 'india')
+          .map((s) => [s.lat, s.lng] as [number, number])
+      ),
+    [stores]
+  );
 
   // 1. Initialize Map with Google Maps roadmap tiles
   useEffect(() => {
@@ -44,28 +61,26 @@ export default function HomeMapInner({
     }).addTo(map);
 
     mapInstanceRef.current = map;
+    firstRunRef.current = true;
 
     return () => {
+      cancelPendingView();
       map.remove();
       mapInstanceRef.current = null;
     };
   }, []); // Run once on mount
 
-  // 3. Render Store Pins
+  // 2. Render Store Pins
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // Remove existing markers
-    Object.values(markersRef.current).forEach((marker) => marker.remove());
-    markersRef.current = {};
+    const currentMarkers = markersRef.current;
+    currentMarkers.forEach((marker) => marker.remove());
+    currentMarkers.clear();
 
-    const bounds = L.latLngBounds([]);
-
-    // Filter to Surat / Gujarat stores for initial bounds, but keep all markers
     stores.forEach((store) => {
-      const isSelected = selectedStore?.id === store.id;
-      const icon = createPinIcon(L, isSelected);
+      const icon = createPinIcon(L, false);
 
       const popupHtml = `
         <div class="${styles.mapPopup}">
@@ -87,60 +102,44 @@ export default function HomeMapInner({
         .addTo(map)
         .bindPopup(popupHtml, {
           closeButton: true,
-          offset: [0, -42],
+          autoPan: false,
+          offset: [0, 0],
           className: styles.homeCustomPopup,
         });
 
       marker.on('click', () => {
-        onSelectStore(store);
+        onSelectOutlet(store.id);
       });
 
-      markersRef.current[store.id] = marker;
-
-      // Only extend bounds for Gujarat stores on initial fit to avoid spanning the whole globe
-      if (store.country.toLowerCase() === 'india') {
-        bounds.extend([store.lat, store.lng]);
-      }
+      currentMarkers.set(store.id, marker);
     });
+  }, [stores, onSelectOutlet]);
 
-    if (!selectedStore && bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stores, onSelectStore]);
-
-  // 4. Handle Selected Store Change (flyTo + popup)
+  // 3. Single place that moves the map on initial load or tab/pin click
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // Update marker icon states
+    const animate = !firstRunRef.current;
+    firstRunRef.current = false;
+
     stores.forEach((store) => {
-      const marker = markersRef.current[store.id];
-      if (marker) {
-        const isSelected = selectedStore?.id === store.id;
-        marker.setIcon(createPinIcon(L, isSelected));
-        if (isSelected) {
-          marker.setZIndexOffset(1000);
-          marker.openPopup();
-        } else {
-          marker.setZIndexOffset(0);
-        }
-      }
+      const marker = markersRef.current.get(store.id);
+      if (!marker) return;
+      const isSelected = selection.id === store.id;
+      marker.setIcon(createPinIcon(L, isSelected));
+      marker.setZIndexOffset(isSelected ? 1000 : 0);
     });
 
-    if (selectedStore) {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion) {
-        map.setView([selectedStore.lat, selectedStore.lng], 15);
-      } else {
-        map.flyTo([selectedStore.lat, selectedStore.lng], 15, {
-          duration: 1.2,
-          easeLinearity: 0.25,
-        });
-      }
+    const marker = selection.id ? markersRef.current.get(selection.id) : undefined;
+    if (marker) {
+      showOutlet(map, marker, animate);
+    } else if (indiaBounds.isValid()) {
+      showAllOutlets(map, indiaBounds, animate);
     }
-  }, [selectedStore, stores]);
+  }, [selection, stores, indiaBounds]);
+
+  useEffect(() => cancelPendingView, []);
 
   return (
     <div className={styles.mapCanvasWrapper}>

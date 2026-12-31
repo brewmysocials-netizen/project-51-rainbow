@@ -3,7 +3,8 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { STORES, Store } from '@/data/stores';
+import { STORES } from '@/data/stores';
+import type { MapSelection } from './HomeMapInner';
 import styles from './SuratMapSection.module.css';
 
 function MapSkeleton() {
@@ -24,7 +25,10 @@ const DynamicHomeMapInner = dynamic(() => import('./HomeMapInner'), {
 });
 
 export default function SuratMapSection() {
-  const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<MapSelection>({
+    id: null,
+    request: 0,
+  });
 
   const homeStores = useMemo(
     () =>
@@ -40,16 +44,12 @@ export default function SuratMapSection() {
   );
 
   const selectedStore = useMemo(() => {
-    if (!selectedStoreId) return null;
-    return homeStores.find((s) => s.id === selectedStoreId) || null;
-  }, [selectedStoreId, homeStores]);
+    if (!selection.id) return null;
+    return homeStores.find((s) => s.id === selection.id) || null;
+  }, [selection.id, homeStores]);
 
-  const handleSelectStore = useCallback((store: Store) => {
-    setSelectedStoreId(store.id);
-  }, []);
-
-  const handleResetView = useCallback(() => {
-    setSelectedStoreId(null);
+  const selectOutlet = useCallback((id: string | null) => {
+    setSelection((prev) => ({ id, request: prev.request + 1 }));
   }, []);
 
   return (
@@ -75,15 +75,15 @@ export default function SuratMapSection() {
           <button
             type="button"
             role="tab"
-            aria-selected={!selectedStoreId}
-            onClick={handleResetView}
-            className={`${styles.navPill} ${!selectedStoreId ? styles.navPillActive : ''}`}
+            aria-selected={!selection.id}
+            onClick={() => selectOutlet(null)}
+            className={`${styles.navPill} ${!selection.id ? styles.navPillActive : ''}`}
           >
             <span aria-hidden="true"></span> All Outlets ({homeStores.length})
           </button>
 
           {homeStores.map((store) => {
-            const isSelected = selectedStoreId === store.id;
+            const isSelected = selection.id === store.id;
             const isUSA = store.country.toLowerCase() === 'united states';
 
             return (
@@ -92,7 +92,7 @@ export default function SuratMapSection() {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => handleSelectStore(store)}
+                onClick={() => selectOutlet(store.id)}
                 className={`${styles.navPill} ${isSelected ? styles.navPillActive : ''}`}
               >
                 {isUSA ? 'Texas (USA)' : store.area}
@@ -123,8 +123,8 @@ export default function SuratMapSection() {
         <div className={styles.mapViewport}>
           <DynamicHomeMapInner
             stores={homeStores}
-            selectedStore={selectedStore}
-            onSelectStore={handleSelectStore}
+            selection={selection}
+            onSelectOutlet={selectOutlet}
           />
         </div>
       </div>
