@@ -67,92 +67,10 @@
   width: clamp(45px, 5.2vw, 70px);
 }
 
-.footerNav {
-  display: flex;
-  flex-direction: column;
-  min-height: 82px;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 16px 24px;
-  border-bottom: 2px solid rgba(40, 30, 25, 0.12);
-  margin-left: 75px;
-    margin-right: 75px;
-}
-
-.footerLinkRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px clamp(25px, 5vw, 50px);
-}
-
-.footerLinkRowAdditional {
-  width: min(100%, 820px);
-  justify-content: space-between;
-}
-
-.footerLink {
-  color: #281e19;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 160ms ease;
-  margin-top: 10px;
-}
-
-.footerLink:hover {
-  color: var(--brand-orange);
-}
-
-.footerLink:focus-visible,
 .brandLogo:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--brand-orange);
   outline-offset: 4px;
-}
-
-.legalBar {
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px clamp(20px, 5vw, 48px);
-  color: #705d50;
-  font-size: 0.7rem;
-}
-
-.legalLink,
-.credit {
-  margin-top: 15px;
-    margin-bottom: 15px;
-  color: #705d50;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.legalLink {
-  text-decoration: none;
-}
-
-.legalLink:hover,
-.credit a:hover {
-  color: var(--brand-orange);
-}
-
-.legalLink:focus-visible,
-.credit a:focus-visible {
-  border-radius: 2px;
-  outline: 2px solid var(--brand-orange);
-  outline-offset: 3px;
-}
-
-.credit a {
-  color: #281e19;
-  font-weight: 800;
-  text-decoration: none;
 }
 
 @media (max-width: 640px) {
@@ -183,39 +101,5 @@
     top: 48px;
     right: 2%;
     width: 8vw;
-  }
-
-  .footerNav {
-    min-height: 94px;
-    gap: 12px;
-    padding: 18px 22px;
-  }
-
-  .footerLinkRow {
-    gap: 12px 20px;
-  }
-
-  .footerLinkRowAdditional {
-    justify-content: space-around;
-  }
-
-  .footerLink {
-    font-size: 0.82rem;
-  }
-}
-
-@media (max-width: 460px) {
-  .legalBar {
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 10px 16px;
-    text-align: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footerLink {
-    transition: none;
   }
 }

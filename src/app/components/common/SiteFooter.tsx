@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import FooterInfo from "./FooterInfo";
 import styles from "./SiteFooter.module.css";
 
 const footerPeople = [
@@ -27,26 +28,6 @@ const footerPeople = [
     width: 768,
     height: 1376,
   },
-];
-
-const footerLinks = [
-  { label: "Home", href: "/" },
-  { label: "Legacy", href: "/legacy" },
-  { label: "Product", href: "/product" },
-  { label: "Franchise", href: "/franchise" },
-  { label: "Store Locator", href: "/storelocator" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Contact", href: "/contact" },
-];
-
-const additionalFooterLinks = [
-  { label: "Investors", href: "/investors" },
-  { label: "Career", href: "/career" },
-  { label: "Merchandise", href: "/merchandise" },
-  { label: "Rainbow Club", href: "/rainbow-club" },
-  { label: "Events", href: "/events" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "The Team", href: "/team" },
 ];
 
 export default function SiteFooter() {
@@ -80,38 +61,7 @@ export default function SiteFooter() {
         ))}
       </div>
 
-      <nav className={styles.footerNav} aria-label="Footer navigation">
-        <div className={styles.footerLinkRow}>
-          {footerLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={styles.footerLink}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-        <div className={`${styles.footerLinkRow} ${styles.footerLinkRowAdditional}`}>
-          {additionalFooterLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={styles.footerLink}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
-
-      <div className={styles.legalBar}>
-        <Link href="/terms-and-conditions" className={styles.legalLink}>
-          Terms and Conditions
-        </Link>
-        <p className={styles.credit}>
-          Developed by{"    "}
-          <a
-            href="https://project-51-rainbow.brewmysocials.workers.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            THE THREE LAYERS x BrewMySocial
-          </a>
-        </p>
-      </div>
+      <FooterInfo />
     </footer>
   );
 }
