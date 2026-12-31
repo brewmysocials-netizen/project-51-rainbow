@@ -1,6 +1,7 @@
 /* Extra height = shutter roll distance (44svh) + pinned open hold (~2 more scrolls) before next section */
 .track { position: relative; height: 182svh; min-height: 980px; }
 .trackOpened { height: 100svh; min-height: 540px; }
+.trackOpened .hero :is(.door, .frame) { display: none; }
 .hero {
   /* These three are set by HeroSection.tsx when the hero is measured */
   --counter: 130px;

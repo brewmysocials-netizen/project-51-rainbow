@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import styles from './HeroSection.module.css';
 
 type Dessert = {
@@ -39,6 +39,12 @@ const TICK = 44; // px between the marks on the belt
 
 /** Persists for the current page load only: resets to false on full page reload. */
 let shutterOpenedThisLoad = false;
+
+/** The shutter belongs to the first page of a visit, so it is skipped when the visit began on another page. */
+function visitBeganElsewhere() {
+  const [entry] = performance.getEntriesByType('navigation');
+  return !!entry && new URL(entry.name, window.location.href).pathname !== '/';
+}
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
@@ -185,6 +191,7 @@ function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Con
     const h = root.clientHeight;
     const tall = w <= h;
     const small = w <= 860;
+    const handheld = tall && w <= 1024; // glasses stand further apart here, so that they do not touch
     const counter = Math.min(150, Math.max(96, h * 0.16));
     const awning = small ? 60 : 84;
     const u = Math.min(1.25, (w - 28) / 440, Math.max(0.62, (h - counter) / 600));
@@ -193,7 +200,7 @@ function startParlour(track: HTMLElement, root: HTMLElement, calm: boolean): Con
     const base = h - counter + 13;
     const big = Math.min(base - nozzle - 30 * u, w * 0.86);
     width = w;
-    geo = { u, nozzle, base, big, gap: tall ? Math.max(w * 0.37, big * 0.44) : Math.min(w * 0.205, 390) };
+    geo = { u, nozzle, base, big, gap: handheld ? Math.max(w * 0.44, big * 0.53) : tall ? Math.max(w * 0.37, big * 0.44) : Math.min(w * 0.205, 390) };
     root.style.setProperty('--counter', `${counter}px`);
     root.style.setProperty('--machine-top', `${top}px`);
     root.style.setProperty('--u', String(u));
@@ -417,10 +424,21 @@ export default function HeroSection() {
   const rootRef = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls | null>(null);
 
+  // Before the first paint, so that the shutter never flashes on the way back to the homepage.
+  useLayoutEffect(() => {
+    if (visitBeganElsewhere()) shutterOpenedThisLoad = true;
+    if (shutterOpenedThisLoad) trackRef.current?.classList.add(styles.trackOpened);
+  }, []);
+
+  // Leaving for another page counts as opened. The path is checked because React's development mode
+  // also runs this once while the homepage is still showing.
+  useEffect(() => () => {
+    if (window.location.pathname !== '/') shutterOpenedThisLoad = true;
+  }, []);
+
   useEffect(() => {
     if (!trackRef.current || !rootRef.current) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (shutterOpenedThisLoad) trackRef.current.classList.add(styles.trackOpened);
     const parlour = startParlour(trackRef.current, rootRef.current, calm);
     controls.current = parlour;
     return parlour.stop;

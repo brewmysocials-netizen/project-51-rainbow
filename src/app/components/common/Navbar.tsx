@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Navbar.module.css';
 
 const leftNavItems = [
@@ -35,9 +35,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showOnHome, setShowOnHome] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const update = () => {
+      if (window.innerWidth > 1024) setMenuOpen(false);
       setScrolled((wasScrolled) => (wasScrolled ? window.scrollY > 24 : window.scrollY > 80));
       if (isHome) {
         const heroTrack = document.querySelector('main > section');
@@ -58,6 +60,24 @@ export default function Navbar() {
       window.removeEventListener('resize', update);
     };
   }, [isHome]);
+
+  // While the side menu is open the page behind it stays still, and Escape closes the menu
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      root.style.overflow = overflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   const isHidden = isHome && !showOnHome;
 
@@ -125,6 +145,7 @@ export default function Navbar() {
         </nav>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className={styles.menuButton}
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -137,6 +158,12 @@ export default function Navbar() {
           <span className={styles.menuIconLine} />
         </button>
       </div>
+
+      <div
+        className={`${styles.menuBackdrop} ${menuOpen ? styles.menuBackdropOpen : ''}`}
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+      />
 
       <nav
         id="mobile-navigation"

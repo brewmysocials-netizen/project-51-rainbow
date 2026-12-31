@@ -3,6 +3,9 @@
  *
  * Everything on screen follows from one number, U: 3.5 is halfway from milestone 3 to milestone 4.
  * Scrolling back therefore plays the whole thing exactly in reverse.
+ *
+ * One wheel gesture, swipe or key press moves exactly one milestone. Before the first milestone and
+ * after the last one the page scrolls normally.
  */
 
 interface Layout {
@@ -39,6 +42,15 @@ export const SCREENS_PER_TURN = 1.25;
 /** The notebook is drawn at this height and scaled to fit. */
 const BOOK_HEIGHT = 450;
 
+/** Time one milestone takes to change, in ms. */
+const STEP_MS = 950;
+/** Wheel events closer together than this belong to the same gesture, in ms. */
+const GESTURE_GAP = 150;
+/** How far a finger moves before a swipe counts, in px. */
+const SWIPE = 24;
+/** Scroll positions this close are the same, in screens. */
+const NEAR = 0.02;
+
 const clamp = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 const soft = (v: number) => v * v * v * (v * (v * 6 - 15) + 10);
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -68,6 +80,18 @@ export class NotebookEngine {
 
   private raf = 0;
   private then = 0;
+
+  /** The move to another milestone that is playing now. Positions are in screens. */
+  private step: { from: number; to: number; start: number; time: number } | null = null;
+  private busyUntil = 0;
+  private wheelTime = 0;
+  private wheelSize = 0;
+  /** True while the current wheel gesture has already been used for a step. */
+  private wheelUsed = false;
+  private touch: { x: number; y: number; mode: "undecided" | "ours" | "page"; used: boolean } | null = null;
+  private settleTimer = 0;
+  /** Direction of a swipe the browser scrolled by itself, so that it still counts as a step. */
+  private lean = 0;
   private observer?: ResizeObserver;
   private readonly motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -103,7 +127,13 @@ export class NotebookEngine {
     this.scrolled = this.readScroll();
     this.pos = this.target();
     this.draw();
-    window.addEventListener("scroll", this.wake, { passive: true });
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+    window.addEventListener("wheel", this.onWheel, { passive: false });
+    window.addEventListener("keydown", this.onKey);
+    this.section.addEventListener("touchstart", this.onTouchStart, { passive: true });
+    this.section.addEventListener("touchmove", this.onTouchMove, { passive: false });
+    this.section.addEventListener("touchend", this.onTouchEnd);
+    this.section.addEventListener("touchcancel", this.onTouchEnd);
     this.motion.addEventListener("change", this.wake);
     this.observer = new ResizeObserver(this.onResize);
     this.observer.observe(this.stage);
@@ -111,11 +141,131 @@ export class NotebookEngine {
 
   stop() {
     this.observer?.disconnect();
-    window.removeEventListener("scroll", this.wake);
+    window.removeEventListener("scroll", this.onScroll);
+    window.removeEventListener("wheel", this.onWheel);
+    window.removeEventListener("keydown", this.onKey);
+    this.section.removeEventListener("touchstart", this.onTouchStart);
+    this.section.removeEventListener("touchmove", this.onTouchMove);
+    this.section.removeEventListener("touchend", this.onTouchEnd);
+    this.section.removeEventListener("touchcancel", this.onTouchEnd);
+    window.clearTimeout(this.settleTimer);
     this.motion.removeEventListener("change", this.wake);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
+
+  private readonly onScroll = () => {
+    this.wake();
+    this.settleSoon();
+  };
+
+  /** After a scrollbar drag or a leftover glide, finish on the nearest milestone. */
+  private settleSoon() {
+    window.clearTimeout(this.settleTimer);
+    this.settleTimer = window.setTimeout(() => {
+      if (this.step || this.touch) return;
+      const { lean } = this;
+      this.lean = 0;
+      const u = this.readScroll() / SCREENS_PER_TURN;
+      if (u <= 0 || u >= this.last || Math.abs(u - Math.round(u)) < 0.01) return;
+      this.goTo(lean > 0 ? Math.ceil(u) : lean < 0 ? Math.floor(u) : Math.round(u));
+    }, 180);
+  }
+
+  /** The milestone one step away, or null where the page should scroll normally. */
+  private next(direction: number): number | null {
+    // The open side menu locks the page.
+    if (document.documentElement.style.overflow === "hidden") return null;
+    const u = this.readScroll() / SCREENS_PER_TURN;
+    if (u < -NEAR || u > this.last + NEAR) return null;
+    const k = direction > 0 ? Math.floor(u + NEAR) + 1 : Math.ceil(u - NEAR) - 1;
+    return k < 0 || k > this.last ? null : k;
+  }
+
+  private goTo(k: number) {
+    const to = k * SCREENS_PER_TURN;
+    const now = performance.now();
+    // A small correction takes less time than a whole step.
+    const time = STEP_MS * mix(0.3, 1, clamp(Math.abs(to - this.pos), 0, SCREENS_PER_TURN));
+    this.step = { from: this.pos, to, start: now, time };
+    this.busyUntil = now + (this.motion.matches ? 250 : time);
+    window.scrollTo({ top: this.sectionTop() + to * this.H, behavior: "instant" });
+    this.wake();
+  }
+
+  private readonly onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const now = performance.now();
+    const size = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? this.H : 1);
+    // A trackpad keeps sending shrinking events after the fingers lift. A new push grows again,
+    // and a turning mouse wheel sends equal, large ones.
+    const fresh =
+      now - this.wheelTime > GESTURE_GAP ||
+      size > this.wheelSize * 1.4 + 4 ||
+      (size >= 50 && size === this.wheelSize);
+    this.wheelTime = now;
+    this.wheelSize = size;
+
+    const direction = Math.sign(e.deltaY);
+    const past = this.readScroll() - this.total();
+    if (now < this.busyUntil || (this.wheelUsed && !fresh)) {
+      e.preventDefault();
+      return;
+    }
+    this.wheelUsed = false;
+    // Coming back up from the footer always stops at the last milestone first.
+    const returning = direction < 0 && past > NEAR && past * this.H <= size;
+    const k = returning ? this.last : this.next(direction);
+    if (k === null) return;
+    e.preventDefault();
+    this.wheelUsed = true;
+    this.goTo(k);
+  };
+
+  private readonly onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target instanceof Element && e.target.closest("a, button, input, select, textarea")) {
+      if (e.key === " ") return;
+    }
+    const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+    const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+    if (!down && !up) return;
+    const k = this.next(down ? 1 : -1);
+    if (k === null) return;
+    e.preventDefault();
+    if (performance.now() >= this.busyUntil) this.goTo(k);
+  };
+
+  private readonly onTouchStart = (e: TouchEvent) => {
+    const { clientX: x, clientY: y } = e.touches[0];
+    this.touch = { x, y, mode: e.touches.length > 1 ? "page" : "undecided", used: false };
+  };
+
+  private readonly onTouchMove = (e: TouchEvent) => {
+    const { touch } = this;
+    if (!touch || touch.mode === "page") return;
+    const dy = touch.y - e.touches[0].clientY;
+    const dx = touch.x - e.touches[0].clientX;
+    if (touch.mode === "undecided") {
+      if (!dx && !dy) return;
+      const busy = performance.now() < this.busyUntil;
+      const ours = Math.abs(dy) >= Math.abs(dx) && (busy || this.next(Math.sign(dy)) !== null);
+      touch.mode = ours && e.cancelable ? "ours" : "page";
+      this.lean = ours && !e.cancelable ? Math.sign(dy) : 0;
+      if (touch.mode === "page") return;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (touch.used || Math.abs(dy) < SWIPE || performance.now() < this.busyUntil) return;
+    const k = this.next(Math.sign(dy));
+    touch.used = true;
+    if (k !== null) this.goTo(k);
+  };
+
+  private readonly onTouchEnd = (e: TouchEvent) => {
+    if (e.touches.length) return;
+    this.touch = null;
+    this.settleSoon();
+  };
 
   private readonly wake = () => {
     if (this.raf) return;
@@ -131,6 +281,21 @@ export class NotebookEngine {
     const gap = target - this.pos;
     const dt = this.then ? Math.min(60, now - this.then) : 16;
     this.then = now;
+    // Something else, such as the up-arrow, moved the page during a step.
+    if (this.step && Math.abs(this.scrolled - this.step.to) > NEAR) this.step = null;
+    if (this.step && !this.motion.matches) {
+      const { from, to, start, time } = this.step;
+      const k = clamp(now, start, start + time);
+      this.pos = mix(from, to, mix(k, k * k * (3 - 2 * k), 0.6));
+      if (k === 1) {
+        this.pos = target;
+        this.step = null;
+      }
+      this.draw();
+      if (this.step || this.pos !== target) this.raf = requestAnimationFrame(this.tick);
+      return;
+    }
+    this.step = null;
     this.pos =
       this.motion.matches || Math.abs(gap) < 0.0004 ? target : this.pos + gap * (1 - Math.exp(-dt / 130));
     this.draw();
@@ -145,6 +310,7 @@ export class NotebookEngine {
     const position = this.scrolled;
     this.measure();
     if (before !== this.H && position > 0) {
+      this.step = null;
       const inside = Math.min(position, this.total()) * this.H;
       const past = Math.max(0, position - this.total()) * before;
       window.scrollTo({ top: this.sectionTop() + inside + past, behavior: "instant" });
@@ -280,7 +446,8 @@ export class NotebookEngine {
       // An item is gone before it reaches the notebook above it or, on wide screens, the site header.
       const [gone, full] = this.lineTop ? [0.62, 0.08] : [0.95, 0.6];
       const room = soft(clamp(y, L.textY - L.step * gone, L.textY - L.step * full));
-      const near = distance < 1 ? mix(1, 0.34, distance) : 0.34 * (1 - clamp(distance, 1, 1.5));
+      // Only the current milestone is written out once the notebook rests.
+      const near = 1 - soft(clamp(distance, 0.1, 0.75));
       root.style.transform = `translate(${L.lineX.toFixed(2)}px,${y.toFixed(2)}px)`;
       root.style.opacity = room.toFixed(4);
       text.style.opacity = near.toFixed(4);

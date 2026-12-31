@@ -72,6 +72,7 @@
 }
 
 .menuButton,
+.menuBackdrop,
 .mobileNav {
   display: none;
 }
@@ -206,7 +207,10 @@
     margin-top: 0;
   }
 
+  /* Above the side menu, so that it stays in place as the close button */
   .menuButton {
+    position: relative;
+    z-index: 3;
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
@@ -252,19 +256,55 @@
     transform: translateY(-7.5px) rotate(-45deg);
   }
 
+  .menuBackdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: rgb(17 17 17 / 45%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+
+  .menuBackdropOpen {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s ease, visibility 0s;
+  }
+
+  /* Side menu: slides in from the left */
   .mobileNav {
     position: absolute;
-    top: 100%;
+    top: 0;
     left: 0;
-    width: 100%;
-    padding: 25px 20px 18px;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    box-sizing: border-box;
+    width: min(78vw, 340px);
+    height: 100vh;
+    height: 100dvh;
+    padding: 76px 24px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--brand-orange);
-    border-bottom: 2px solid var(--brand-cream);
+    border-right: 2px solid var(--brand-cream);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 0.35s;
   }
 
   .mobileNavOpen {
-    display: grid;
-    gap: 4px;
+    box-shadow: 8px 0 24px rgb(17 17 17 / 28%);
+    transform: none;
+    visibility: visible;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
   }
 
   .mobileLink {
@@ -298,6 +338,16 @@
   }
 }
 
+/* Tablets: a taller bar. The legacy, franchise and product pages allow for this height too */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .inner { min-height: 76px; }
+  .logo { width: 210px; }
+  .menuIconLine { width: 26px; height: 3px; }
+  .menuButton[aria-expanded='true'] .menuIconLine:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menuButton[aria-expanded='true'] .menuIconLine:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  .mobileNav { padding-top: 96px; }
+}
+
 @media (max-width: 480px) {
   .inner {
     min-height: 48px;
@@ -309,8 +359,8 @@
   }
 
   .mobileNav {
-    padding-right: 16px;
-    padding-left: 16px;
+    padding-right: 20px;
+    padding-left: 20px;
   }
 }
 
@@ -354,7 +404,9 @@
   .link,
   .link::after,
   .contact,
-  .menuIconLine {
+  .menuIconLine,
+  .menuBackdrop,
+  .mobileNav {
     transition: none;
   }
 }

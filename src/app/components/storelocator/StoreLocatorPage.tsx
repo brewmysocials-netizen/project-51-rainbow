@@ -121,21 +121,6 @@ export default function StoreLocatorPage() {
         <header className={styles.hero}>
           <p className={styles.eyebrow}>Store Locator</p>
           <h1 className={styles.title}>Find 51 Rainbow Near You</h1>
-
-          <div className={styles.badgeRow}>
-            <span className={styles.accentBadge}>
-              <span className={styles.accentBadgeDiamond} aria-hidden="true">✦</span>
-              {STORES.length} Outlets across India &amp; USA
-            </span>
-            <span className={styles.accentBadge}>
-              <span className={styles.accentBadgeDiamond} aria-hidden="true">✦</span>
-              Handcrafted Artisanal Treats
-            </span>
-            <span className={styles.accentBadge}>
-              <span className={styles.accentBadgeDiamond} aria-hidden="true">✦</span>
-              100% Real Dairy Heritage
-            </span>
-          </div>
         </header>
 
         {/* Interactive Store Locator (Filter Bar, Scrollable List, Interactive Map) */}

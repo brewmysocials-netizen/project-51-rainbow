@@ -237,12 +237,10 @@ export default function ProductsV2Client({
     scrollToCategorySection(slug);
   };
 
-  // Clear active search filter if set, wait for DOM update, then scroll to category
+  // Clear the search first if active, wait for DOM update, then scroll to category
   const handleSeeAllFromHero = useCallback(
     (slug: string) => {
-      if (searchQuery.length > 0) {
-        setSearchQuery('');
-      }
+      setSearchQuery('');
       setActiveSlug(slug);
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
@@ -250,7 +248,7 @@ export default function ProductsV2Client({
         });
       });
     },
-    [searchQuery, scrollToCategorySection]
+    [scrollToCategorySection]
   );
 
   const handleResetFilters = () => {
@@ -349,9 +347,9 @@ export default function ProductsV2Client({
         ) : (
           <div className={styles.emptySearchWrap}>
             <div className={styles.emptySearch} role="status">
-              <h2 className={styles.emptyTitle}>No treats matched your pick</h2>
+              <h2 className={styles.emptyTitle}>No treats matched your search</h2>
               <p className={styles.emptyDesc}>
-                Try another search word like Kesar, Mango, Chocolate, or Kaju.
+                Try another word, like Kesar, Mango, Chocolate, or Kaju.
               </p>
               <button
                 type="button"

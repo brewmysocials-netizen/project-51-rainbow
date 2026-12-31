@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(104px, 15svh, 168px);
+  gap: clamp(68px, 10svh, 116px);
   box-sizing: border-box;
   min-height: max(100svh, 690px);
   margin-top: calc(-1 * var(--nav));
@@ -37,7 +37,7 @@
 .title {
   margin: 0;
   color: var(--brand-purple);
-  font: italic 700 clamp(40px, min(5.6vw, 9.4svh), 82px)/1.04 var(--font-recoleta-full), "Recoleta", Georgia, serif;
+  font: italic 700 clamp(60px, min(7.2vw, 12svh), 106px)/1.02 var(--font-recoleta-full), "Recoleta", Georgia, serif;
   text-wrap: balance;
   text-shadow: 0 2px 0 rgb(255 252 238 / 85%), 0 3px 8px rgb(17 17 17 / 9%);
 }
@@ -57,7 +57,7 @@
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  margin-top: clamp(10px, 1.8svh, 18px);
+  margin-top: clamp(44px, 6.8svh, 70px);
   padding: 8px;
   border-radius: 99px;
   background: var(--brand-cream);
@@ -213,9 +213,14 @@
 .srOnly { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 1024px) {
+  .title { font-size: clamp(50px, 10vw, 92px); }
   .page {
     --nav: 110px;
   }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .page { --nav: 134px; }
 }
 
 /* Upright tablets: bigger shops, and the street runs off both sides */
@@ -224,11 +229,19 @@
   .yours { width: 39vw; }
 }
 @media (max-width: 760px) {
-  .bar { flex-direction: column; width: 100%; max-width: 350px; border-radius: 40px; }
-  .input { width: 100%; text-align: center; }
-  .button { width: 100%; }
+  /* One row, as on wide screens */
+  .bar { gap: 4px; width: 100%; max-width: 400px; padding: 6px; }
+  .input { flex: 1; width: 0; min-width: 0; height: 48px; padding: 2px 4px 0 14px; font-size: 19px; }
+  .button { flex: none; gap: 7px; min-height: 48px; padding: 8px 14px; font-size: clamp(12.5px, 3.6vw, 15px); }
+  .button svg { width: 19px; height: 19px; }
+  /* The street is much shorter here, so 30 seconds would be a crawl */
+  .cart { animation-duration: 8s; animation-delay: -5s; }
   .shop { width: min(214px, 21.5svh); }
   .yours { width: min(280px, 28svh); }
+}
+/* Narrow phones: the button takes two lines, which leaves room to type a city */
+@media (max-width: 384px) {
+  .button { width: 152px; font-size: 13.5px; text-align: left; white-space: normal; }
 }
 @media (max-width: 480px) {
   .page {

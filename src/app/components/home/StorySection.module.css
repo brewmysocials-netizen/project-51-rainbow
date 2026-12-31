@@ -434,6 +434,10 @@ Legacy story section styles retained at the user's request.
   margin-bottom: 0;
 }
 
+.storyTowerInline {
+  display: none;
+}
+
 .storyColumnFeatured {
   grid-column: 1;
 }
@@ -483,6 +487,13 @@ Legacy story section styles retained at the user's request.
   content: "";
 }
 
+/* Large tablets held sideways: keeps the subtitle clear of the tower */
+@media (min-width: 1025px) and (max-width: 1300px) {
+  .storySubtitle {
+    max-width: 33vw;
+  }
+}
+
 @media (max-width: 1024px) {
   .storySection {
     min-height: 0;
@@ -499,7 +510,7 @@ Legacy story section styles retained at the user's request.
   }
 
   .storyTower {
-    top: clamp(300px, 34vw, 360px);
+    top: clamp(340px, 42vw, 430px);
     right: clamp(18px, 4vw, 36px);
     bottom: auto;
     left: auto;
@@ -514,8 +525,8 @@ Legacy story section styles retained at the user's request.
   }
 
   .storyTitle {
-    max-width: min(100%, 760px);
-    font-size: clamp(2.7rem, 6.5vw, 4.4rem);
+    max-width: 100%;
+    font-size: clamp(4.2rem, 9vw, 5.8rem);
   }
 
   .storyBody {
@@ -678,11 +689,16 @@ Legacy story section styles retained at the user's request.
   }
 
   .storyTower {
-    top: clamp(450px, 110vw, 560px);
-    right: 24px;
-    width: auto;
-    height: clamp(500px, 130vw, 600px);
-    max-width: 52%;
+    display: none;
+  }
+
+  .storyTowerInline {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    width: min(94%, 210px);
+    height: auto;
     transform: rotate(2.5deg);
   }
 
@@ -709,7 +725,8 @@ Legacy story section styles retained at the user's request.
   .storyBody {
     max-width: 100%;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 8px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 14px;
     row-gap: 16px;
     padding-bottom: 0;
     font-size: 0.9rem;
@@ -722,6 +739,7 @@ Legacy story section styles retained at the user's request.
 
   .storyColumnFeatured {
     grid-column: 1;
+    grid-row: 2 / span 2;
   }
 
   .storyColumnRight {
@@ -730,9 +748,8 @@ Legacy story section styles retained at the user's request.
 
   .storyColumnRight .storyArticleBlock:first-child {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     align-self: start;
-    margin-top: clamp(460px, calc(58vw + 285px), 740px);
   }
 
   .storyColumnRight .storyArticleBlock:not(:first-child) {

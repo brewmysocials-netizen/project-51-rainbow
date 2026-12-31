@@ -662,6 +662,15 @@ li {
   }
 }
 
+/* Tablets have a taller navbar */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .products-wrapper,
+  .legacy-wrapper,
+  .legacy-vertical-wrapper {
+    --navbar-height: 76px;
+  }
+}
+
 @media (max-width: 480px) {
   .products-wrapper,
   .legacy-wrapper,
@@ -763,6 +772,12 @@ li {
 /* The admin area has its own header, so hide the public navigation and footer. */
 body:has([data-admin]) > header,
 body:has([data-admin]) > footer {
+  display: none;
+}
+
+/* The admin area has no up-arrow, and the product page has its own next to My picks. */
+body:has([data-admin]) > [data-back-to-top],
+body:has([data-v2-page]) > [data-back-to-top] {
   display: none;
 }
 
