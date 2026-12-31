@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import styles from './Navbar.module.css';
 
-const rightNavItems = [
+const leftNavItems = [
   { label: 'Franchise', href: '/franchise' },
   { label: 'Store Locator', href: '/storelocator' },
 ];
 
-const leftNavItems = [
+const rightNavItems = [
   { label: 'Legacy', href: '/legacy' },
   { label: 'Product', href: '/product' },
   { label: 'Gallery', href: '/gallery' },
@@ -19,8 +19,8 @@ const leftNavItems = [
 
 const mobileNavItems = [
   { label: 'Home', href: '/' },
-  ...leftNavItems,
   ...rightNavItems,
+  ...leftNavItems,
 ];
 
 function isCurrentPath(pathname: string | null, href: string) {
@@ -38,7 +38,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const update = () => {
-      setScrolled(window.scrollY > 80);
+      setScrolled((wasScrolled) => (wasScrolled ? window.scrollY > 24 : window.scrollY > 80));
       if (isHome) {
         const heroTrack = document.querySelector('main > section');
         const pastHero = heroTrack
