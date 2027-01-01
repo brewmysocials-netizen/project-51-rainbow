@@ -210,6 +210,19 @@ function Shop({ event, today, past, hint, index }: {
   );
 }
 
+const BULBS = ['a', 'b', 'c', 'd', 'e'];
+
+/** Bulbs on the wire, above the details card. Only seen when there is one shop. */
+function Bulbs() {
+  return (
+    <div className={styles.bulbs} aria-hidden="true">
+      {BULBS.map((key) => (
+        <i key={key} />
+      ))}
+    </div>
+  );
+}
+
 /** True once the first shop is on screen, so its shutter can lift a little. */
 function useSeen() {
   const ref = useRef<HTMLDivElement>(null);
@@ -253,6 +266,7 @@ export default function EventShops({ upcoming, past, today }: Props) {
               {upcoming.map((event, index) => (
                 <Shop key={event.id} event={event} today={today} index={index} hint={seen && index === hintAt} />
               ))}
+              {upcoming.length === 1 && <Bulbs />}
             </div>
           ) : (
             <div className={styles.shops} data-count={1}>
@@ -268,8 +282,11 @@ export default function EventShops({ upcoming, past, today }: Props) {
                   </div>
                 </div>
               </article>
+              <Bulbs />
             </div>
           )}
+          <i className={styles.cone} aria-hidden="true" />
+          <i className={styles.table} aria-hidden="true" />
         </div>
         <svg className={styles.wave} aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none">
           <path d="M0 18C90 34 180 34 290 14 390 -2 460 26 570 30 700 34 760 6 900 10 1020 14 1080 34 1200 28 1310 22 1360 10 1440 16V40H0Z" />
