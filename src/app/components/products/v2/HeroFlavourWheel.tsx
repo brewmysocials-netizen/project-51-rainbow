@@ -22,6 +22,12 @@ const BOTTOM_RIM_REPEAT_COUNT = 7;
 // Pause duration (ms) between automatic category steps (360 / 13 deg per step).
 const AUTO_TURN_INTERVAL_MS = 2000;
 
+/** Wait after the user lets go, before the wheel turns by itself again. */
+const RESUME_AFTER_USER_MS = 2000;
+
+// Maximum time (ms) to wait for fonts and first 3 eager images before starting anyway.
+const ASSET_WAIT_MAX_MS = 4000;
+
 // Target settle duration (~800ms) for a spring-driven turn with a subtle playful overshoot.
 const SPRING_TURN_DURATION_MS = 800;
 
@@ -200,13 +206,12 @@ export default function HeroFlavourWheel({
   const lastFrameRef = useRef<number>(0);
 
   const isAssetsReadyRef = useRef(false);
-  const isHoveredRef = useRef(false);
-  const isFocusedRef = useRef(false);
-  const hasUserStoppedRef = useRef(false);
   const isOffscreenRef = useRef(false);
   const isTabHiddenRef = useRef(false);
   const isDraggingRef = useRef(false);
+  const nextTurnAtRef = useRef(Number.POSITIVE_INFINITY);
   const dragSuppressClickRef = useRef(false);
+  const removeDragListenersRef = useRef<(() => void) | null>(null);
 
   const dragStateRef = useRef<{
     pointerId: number;
@@ -379,18 +384,48 @@ export default function HeroFlavourWheel({
     [items, stepDeg]
   );
 
+  const canRun = useCallback(
+    () =>
+      isAssetsReadyRef.current &&
+      !isOffscreenRef.current &&
+      !isTabHiddenRef.current,
+    []
+  );
+
+  const waitForNextTurn = useCallback((ms: number) => {
+    nextTurnAtRef.current = performance.now() + ms;
+  }, []);
+
+  const stopLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
   const ensureLoopRunning = useCallback(() => {
     if (rafRef.current !== null || isDraggingRef.current) return;
 
     const tick = (now: number) => {
+      rafRef.current = null; // First line: never leave a stale frame id
+
       if (isDraggingRef.current) {
-        rafRef.current = null;
         return;
       }
 
       const reduced =
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Single clock controls auto-stepping every 2s (skipped under reduced motion)
+      if (!reduced && canRun() && now >= nextTurnAtRef.current) {
+        const nextStep = targetStepRef.current + 1;
+        targetStepRef.current = nextStep;
+        nextTurnAtRef.current = now + AUTO_TURN_INTERVAL_MS;
+        const wrappedIdx = ((nextStep % total) + total) % total;
+        setActiveIndex(wrappedIdx);
+      }
+
       const targetAngle = targetStepRef.current * stepDeg;
 
       if (reduced) {
@@ -400,7 +435,6 @@ export default function HeroFlavourWheel({
         if (rimMarqueeInnerRef.current) {
           rimMarqueeInnerRef.current.style.transform = 'translate3d(0px, 0px, 0px)';
         }
-        rafRef.current = null;
         return;
       }
 
@@ -409,12 +443,7 @@ export default function HeroFlavourWheel({
       const dt = Math.min(0.032, Math.max(0.001, rawDt));
 
       // Outer purple ring & bottom purple rim scroll slowly rightwards (clockwise)
-      const shouldSpinPurple =
-        isAssetsReadyRef.current &&
-        !isHoveredRef.current &&
-        !isFocusedRef.current &&
-        !isOffscreenRef.current &&
-        !isTabHiddenRef.current;
+      const shouldSpinPurple = canRun();
 
       if (shouldSpinPurple) {
         purpleIdleDegRef.current =
@@ -459,28 +488,31 @@ export default function HeroFlavourWheel({
 
       syncVisualsFromAngle(angleRef.current);
 
-      if (!springSettled || shouldSpinPurple) {
+      if (canRun() || (!springSettled && !isTabHiddenRef.current)) {
         rafRef.current = window.requestAnimationFrame(tick);
-      } else {
-        rafRef.current = null;
       }
     };
 
     lastFrameRef.current = performance.now();
     rafRef.current = window.requestAnimationFrame(tick);
-  }, [stepDeg, syncVisualsFromAngle]);
+  }, [canRun, total, stepDeg, syncVisualsFromAngle]);
+
+  const wake = useCallback(() => {
+    stopLoop();
+    if (!canRun()) return;
+    if (!isDraggingRef.current) waitForNextTurn(AUTO_TURN_INTERVAL_MS);
+    ensureLoopRunning();
+  }, [stopLoop, canRun, waitForNextTurn, ensureLoopRunning]);
 
   const stepToTarget = useCallback(
-    (nextStep: number, fromUserInteraction: boolean) => {
-      if (fromUserInteraction) {
-        hasUserStoppedRef.current = true;
-      }
+    (nextStep: number) => {
       targetStepRef.current = nextStep;
       const wrappedIdx = ((nextStep % total) + total) % total;
       setActiveIndex(wrappedIdx);
+      waitForNextTurn(RESUME_AFTER_USER_MS);
       ensureLoopRunning();
     },
-    [total, ensureLoopRunning]
+    [total, waitForNextTurn, ensureLoopRunning]
   );
 
   // Sync nav + lowest drip offset & desktop mitered bottom rim geometry cleanly
@@ -603,36 +635,56 @@ export default function HeroFlavourWheel({
       window.removeEventListener('resize', syncLayout);
       window.removeEventListener('scroll', handleScroll);
       ro?.disconnect();
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      stopLoop();
     };
-  }, [syncDesktopBottomRim, syncVisualsFromAngle]);
+  }, [syncDesktopBottomRim, syncVisualsFromAngle, stopLoop]);
 
-  // Wait for fonts & the first 3 eager images (prev, center, next) before starting auto-turn
+  // Wait for fonts & first 3 eager images (up to 4s max) and wire wake triggers
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
     let cancelled = false;
-    let timerId: number | null = null;
+    let maxWaitTimer: number | null = null;
 
     const io = new IntersectionObserver(
-      ([entry]) => {
-        isOffscreenRef.current = !entry.isIntersecting;
-        if (entry.isIntersecting && isAssetsReadyRef.current) {
-          ensureLoopRunning();
-        }
+      (entries) => {
+        isOffscreenRef.current = !entries[entries.length - 1].isIntersecting;
+        wake();
       },
-      { threshold: 0.15 }
+      { threshold: 0 }
     );
     io.observe(heroEl);
 
     const handleVisibility = () => {
       isTabHiddenRef.current = document.hidden;
-      if (!document.hidden && isAssetsReadyRef.current) {
-        ensureLoopRunning();
-      }
+      wake();
     };
+    const handlePageShow = () => {
+      isTabHiddenRef.current = document.hidden;
+      wake();
+    };
+    const reducedMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleReducedChange = () => {
+      wake();
+    };
+
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pageshow', handlePageShow);
+    reducedMql.addEventListener('change', handleReducedChange);
+
+    const markReadyAndWake = () => {
+      if (cancelled || isAssetsReadyRef.current) return;
+      if (maxWaitTimer !== null) {
+        window.clearTimeout(maxWaitTimer);
+        maxWaitTimer = null;
+      }
+      isAssetsReadyRef.current = true;
+      syncVisualsFromAngle(angleRef.current);
+      wake();
+    };
+
+    maxWaitTimer = window.setTimeout(markReadyAndWake, ASSET_WAIT_MAX_MS);
 
     const startAfterReady = async () => {
       try {
@@ -663,27 +715,7 @@ export default function HeroFlavourWheel({
           })
         );
       } finally {
-        if (!cancelled) {
-          isAssetsReadyRef.current = true;
-          syncVisualsFromAngle(angleRef.current);
-          ensureLoopRunning();
-          timerId = window.setInterval(() => {
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (
-              !isAssetsReadyRef.current ||
-              reduced ||
-              hasUserStoppedRef.current ||
-              isHoveredRef.current ||
-              isFocusedRef.current ||
-              isDraggingRef.current ||
-              isOffscreenRef.current ||
-              isTabHiddenRef.current
-            ) {
-              return;
-            }
-            stepToTarget(targetStepRef.current + 1, false);
-          }, AUTO_TURN_INTERVAL_MS);
-        }
+        markReadyAndWake();
       }
     };
 
@@ -693,23 +725,63 @@ export default function HeroFlavourWheel({
       cancelled = true;
       io.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
-      if (timerId !== null) window.clearInterval(timerId);
+      window.removeEventListener('pageshow', handlePageShow);
+      reducedMql.removeEventListener('change', handleReducedChange);
+      if (maxWaitTimer !== null) window.clearTimeout(maxWaitTimer);
+      removeDragListenersRef.current?.();
+      removeDragListenersRef.current = null;
+      stopLoop();
     };
-  }, [items.length, stepToTarget, syncVisualsFromAngle, ensureLoopRunning]);
+  }, [items.length, syncVisualsFromAngle, wake, stopLoop]);
 
-  const stopAutoOnEngage = useCallback(() => {
-    hasUserStoppedRef.current = true;
-  }, []);
+  const finishDrag = useCallback(
+    (pointerId?: number, cancelSwipe = false) => {
+      const ds = dragStateRef.current;
+      if (ds && pointerId !== undefined && pointerId !== ds.pointerId) return;
+      if (!ds && !isDraggingRef.current) return;
+
+      dragStateRef.current = null;
+      isDraggingRef.current = false;
+      removeDragListenersRef.current?.();
+      removeDragListenersRef.current = null;
+
+      if (ds && stageRef.current) {
+        try {
+          if (stageRef.current.hasPointerCapture(ds.pointerId)) {
+            stageRef.current.releasePointerCapture(ds.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
+
+      if (ds?.moved && !cancelSwipe) {
+        const projectedAngle = angleRef.current + velocityRef.current * 0.14;
+        const snappedStep = Math.round(projectedAngle / stepDeg);
+        stepToTarget(snappedStep);
+      } else {
+        waitForNextTurn(RESUME_AFTER_USER_MS);
+        ensureLoopRunning();
+      }
+
+      if (ds?.moved) {
+        window.setTimeout(() => {
+          dragSuppressClickRef.current = false;
+        }, 60);
+      } else {
+        dragSuppressClickRef.current = false;
+      }
+    },
+    [stepDeg, stepToTarget, waitForNextTurn, ensureLoopRunning]
+  );
 
   // Drag / Swipe handlers along the turntable stage
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    hasUserStoppedRef.current = true;
+    // Ignore a second finger while already tracking a pointer
+    if (dragStateRef.current !== null || isDraggingRef.current) return;
 
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
+    stopLoop();
 
     isDraggingRef.current = true;
     dragSuppressClickRef.current = false;
@@ -723,6 +795,18 @@ export default function HeroFlavourWheel({
       angleAtStart: angleRef.current,
       lockedHorizontal: false,
       moved: false,
+    };
+
+    const onWindowUp = (ev: PointerEvent) => finishDrag(ev.pointerId);
+    const onWindowCancel = (ev: PointerEvent) => finishDrag(ev.pointerId);
+    const onWindowBlur = () => finishDrag();
+    window.addEventListener('pointerup', onWindowUp);
+    window.addEventListener('pointercancel', onWindowCancel);
+    window.addEventListener('blur', onWindowBlur);
+    removeDragListenersRef.current = () => {
+      window.removeEventListener('pointerup', onWindowUp);
+      window.removeEventListener('pointercancel', onWindowCancel);
+      window.removeEventListener('blur', onWindowBlur);
     };
   };
 
@@ -743,9 +827,7 @@ export default function HeroFlavourWheel({
           // Safe fallback if capture is unavailable
         }
       } else if (e.pointerType !== 'mouse') {
-        isDraggingRef.current = false;
-        dragStateRef.current = null;
-        ensureLoopRunning();
+        finishDrag(e.pointerId, true);
         return;
       } else {
         return;
@@ -769,51 +851,22 @@ export default function HeroFlavourWheel({
     syncVisualsFromAngle(nextAngle);
   };
 
-  const handlePointerFinish = (e: React.PointerEvent<HTMLDivElement>) => {
-    const ds = dragStateRef.current;
-    if (!ds || e.pointerId !== ds.pointerId) return;
-
-    dragStateRef.current = null;
-    isDraggingRef.current = false;
-
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore release errors
-    }
-
-    if (!ds.moved) {
-      ensureLoopRunning();
-      return;
-    }
-
-    const projectedAngle = angleRef.current + velocityRef.current * 0.14;
-    const snappedStep = Math.round(projectedAngle / stepDeg);
-    stepToTarget(snappedStep, true);
-
-    window.setTimeout(() => {
-      dragSuppressClickRef.current = false;
-    }, 60);
-  };
-
   const handleWheelKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
-      stepToTarget(targetStepRef.current + 1, true);
+      stepToTarget(targetStepRef.current + 1);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault();
-      stepToTarget(targetStepRef.current - 1, true);
+      stepToTarget(targetStepRef.current - 1);
     }
   };
 
   const handleCupClick = (idx: number) => {
     if (dragSuppressClickRef.current) return;
-    hasUserStoppedRef.current = true;
 
     const currentWrapped = ((targetStepRef.current % total) + total) % total;
     if (idx === currentWrapped) {
+      waitForNextTurn(RESUME_AFTER_USER_MS);
       onSeeAllCategory(items[idx].category.slug);
       return;
     }
@@ -821,7 +874,7 @@ export default function HeroFlavourWheel({
     const diffSteps = Math.round(
       wrapSignedDeg((idx - currentWrapped) * stepDeg) / stepDeg
     );
-    stepToTarget(targetStepRef.current + diffSteps, true);
+    stepToTarget(targetStepRef.current + diffSteps);
   };
 
   const activeItem = items[activeIndex] ?? items[0];
@@ -843,23 +896,6 @@ export default function HeroFlavourWheel({
       ref={heroRef}
       className={styles.wheelHero}
       aria-label="51 Rainbow Flavour Collections"
-      onPointerEnter={() => {
-        isHoveredRef.current = true;
-      }}
-      onPointerLeave={() => {
-        isHoveredRef.current = false;
-        if (isAssetsReadyRef.current) ensureLoopRunning();
-      }}
-      onTouchStart={stopAutoOnEngage}
-      onFocusCapture={() => {
-        isFocusedRef.current = true;
-      }}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          isFocusedRef.current = false;
-          if (isAssetsReadyRef.current) ensureLoopRunning();
-        }
-      }}
     >
       {/* Single stable H1 for SEO (auto-turns stay silent for screen readers) */}
       <h1 className={styles.srOnly}>
@@ -876,8 +912,9 @@ export default function HeroFlavourWheel({
         onKeyDown={handleWheelKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerFinish}
-        onPointerCancel={handlePointerFinish}
+        onPointerUp={(e) => finishDrag(e.pointerId)}
+        onPointerCancel={(e) => finishDrag(e.pointerId)}
+        onLostPointerCapture={(e) => finishDrag(e.pointerId)}
       >
         <div ref={visualWrapRef} className={styles.wheelVisualWrap}>
           {/* 1A. Desktop / Landscape Wide Arch with layered mitered bottom rim (8px sand / 20px orange / 28px purple) */}
