@@ -511,7 +511,7 @@ export default function HeroSection() {
         <button type="button" className={styles.door} data-part="door" aria-label="Open the parlour" onClick={() => controls.current?.open()}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.plate} src="/home/hero/parlour/shutter-sign.webp" width={1196} height={943} alt="" draggable={false} />
-          <span className={styles.hint}>Scroll to open</span>
+          <span className={styles.hint}>Tap to open</span>
         </button>
         <div className={styles.frame} data-part="frame" aria-hidden="true">
           <i className={styles.rail} />

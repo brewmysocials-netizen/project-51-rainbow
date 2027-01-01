@@ -47,7 +47,7 @@ export default function BentoGridSection() {
         </div>
         <div className={styles.sloganTile} data-bento-slot="slogan">
           <Image
-            src="/home/bento/mango-lic.gif"
+            src="/home/bento/mango-lic.webp"
             alt="Mango ice cream"
             fill
             sizes="(max-width: 1000px) 25vw, 345px"
